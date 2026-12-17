@@ -1,0 +1,163 @@
+# 双人窝 · Phase 0 极空间部署蓝本
+# 在极空间 Docker → 项目 → 新建，选择项目目录为 couple-space 根目录，粘贴本文件。
+# 部署前请修改 POSTGRES_PASSWORD，并阅读 docs/极空间部署指南.md。
+name: couple-space
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: couple-caddy
+    restart: unless-stopped
+    ports:
+      # Phase 0 内网入口：http://NAS_IP:8088
+      # 固定 HTTPS 入口（域名/证书/中继）在 Phase 0 验证后配置
+      - "8088:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy/data:/data
+      - ./data/caddy/config:/config
+    depends_on:
+      - poc
+    networks:
+      - couple
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Phase 0 的同步观影 + 弹幕 POC（直接使用 node:22-alpine 运行项目代码，无需在 NAS 上构建镜像）
+  poc:
+    image: node:22-alpine
+    container_name: couple-poc
+    restart: unless-stopped
+    user: "0:0"
+    working_dir: /app
+    command: ["node", "pocs/sync-danmaku/server.mjs"]
+    environment:
+      PORT: "8787"
+      TZ: Asia/Shanghai
+    volumes:
+      - ./pocs:/app/pocs:ro
+      - ./node_modules:/app/node_modules:ro
+      - ./package.json:/app/package.json:ro
+    networks:
+      - couple
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8787/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: couple-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-couple}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-couple-password}
+      POSTGRES_DB: ${POSTGRES_DB:-couple}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    networks:
+      - couple
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-couple} -d ${POSTGRES_DB:-couple}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # 每日备份 PostgreSQL，保留 7 天；备份文件在 ./data/backups/
+  db-backup:
+    image: postgres:16-alpine
+    container_name: couple-db-backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-couple}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-couple-password}
+      POSTGRES_DB: ${POSTGRES_DB:-couple}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data/backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - couple
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          pg_dump -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c -f "/backups/couple-$$(date +%Y%m%d-%H%M%S).dump"
+          find /backups -type f -name 'couple-*.dump' -mtime +7 -delete
+          sleep 86400
+        done
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: couple-jellyfin
+    restart: unless-stopped
+    user: "0:0"
+    environment:
+      TZ: Asia/Shanghai
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_URL:-http://192.168.3.6:8096}
+    volumes:
+      - ./data/jellyfin/config:/config
+      - ./data/jellyfin/cache:/cache
+      - ./media:/media:ro
+    ports:
+      # Phase 0 临时直接暴露，便于完成初始化向导与媒体库验证；MVP 收回并只经 Caddy 访问
+      - "8096:8096"
+    networks:
+      - couple
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    container_name: couple-qbittorrent
+    restart: unless-stopped
+    environment:
+      PUID: "0"
+      PGID: "0"
+      TZ: Asia/Shanghai
+      WEBUI_PORT: "8080"
+    volumes:
+      - ./data/qbittorrent:/config
+      - ./downloads:/downloads
+    ports:
+      # Phase 0 临时直接暴露，便于验证 BT/磁力下载；MVP 收回并只由 core 通过内部网络访问
+      - "8081:8080"
+      - "6881:6881"
+      - "6881:6881/udp"
+    networks:
+      - couple
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  couple:
+    driver: bridge

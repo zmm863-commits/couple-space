@@ -1,0 +1,10 @@
+node_modules/
+.env
+*.log
+data/
+media/*
+!media/.gitkeep
+downloads/*
+!downloads/.gitkeep
+pocs/sync-danmaku/data/
+.DS_Store

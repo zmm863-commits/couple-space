@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d14" />
+    <title>双人窝 · 同步观影与弹幕 POC</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span aria-hidden="true">🎬</span> 双人窝
+        <span class="brand-tag">Phase 0 POC</span>
+      </div>
+      <div class="status">
+        <span id="connStatus" class="pill pill-off">连接中…</span>
+        <span id="roleStatus" class="pill">…</span>
+        <span class="meta" id="peersMeta">– 人在线</span>
+        <span class="meta">时钟偏差 <b id="clockOffset">–</b> ms</span>
+        <span class="meta">同步偏差 <b id="syncDiff">–</b> ms</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage-card">
+        <div class="stage" id="stage">
+          <video id="video" src="/media/demo.mp4" playsinline muted preload="auto"></video>
+          <div id="danmakuLayer" class="danmaku-layer" aria-hidden="true"></div>
+          <div class="stage-hint show" id="stageHint">房主点「播放」开始，两人同步观看</div>
+        </div>
+        <div class="controls">
+          <button id="playBtn" class="btn primary" type="button" disabled>播放</button>
+          <div class="seek-wrap">
+            <input
+              id="seekBar"
+              class="seek"
+              type="range"
+              min="0"
+              max="60000"
+              step="100"
+              value="0"
+              disabled
+              aria-label="播放进度"
+            />
+            <span id="timeLabel" class="time">00:00 / 01:00</span>
+          </div>
+          <label class="toggle"><input id="danmakuToggle" type="checkbox" checked /> 弹幕</label>
+          <button id="soundBtn" class="btn" type="button">开启声音</button>
+        </div>
+        <p class="hint-line" id="controlHint">连接中…</p>
+      </section>
+
+      <section class="danmaku-card">
+        <div class="danmaku-head">
+          <h2>弹幕</h2>
+          <span class="meta"><b id="danmakuCount">0</b> 条</span>
+        </div>
+        <div class="danmaku-form">
+          <input
+            id="danmakuInput"
+            type="text"
+            maxlength="60"
+            placeholder="说点什么…（60 字以内）"
+            autocomplete="off"
+          />
+          <div class="colors" id="colorRow" role="group" aria-label="弹幕颜色">
+            <button type="button" class="color-dot active" data-color="#ffffff" style="--c: #ffffff" aria-label="白色"></button>
+            <button type="button" class="color-dot" data-color="#ffd166" style="--c: #ffd166" aria-label="黄色"></button>
+            <button type="button" class="color-dot" data-color="#7bdff2" style="--c: #7bdff2" aria-label="青色"></button>
+            <button type="button" class="color-dot" data-color="#ff8fab" style="--c: #ff8fab" aria-label="粉色"></button>
+          </div>
+          <button id="sendBtn" class="btn primary" type="button">发送</button>
+        </div>
+        <ul id="historyList" class="history" aria-label="弹幕历史"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

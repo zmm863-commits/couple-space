@@ -1,0 +1,21 @@
+{
+  "name": "couple-space",
+  "version": "0.1.0",
+  "private": true,
+  "description": "两人自用的情侣空间：一起看电影、听音乐、聊天、玩游戏，部署在极空间 NAS 容器中。",
+  "type": "module",
+  "scripts": {
+    "poc:server": "node pocs/sync-danmaku/server.mjs",
+    "poc:test": "node --test pocs/sync-danmaku/test/poc.test.mjs",
+    "poc:media": "bash scripts/make-demo-media.sh"
+  },
+  "dependencies": {
+    "ws": "^8.23.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.2.0"
+  }
+}
