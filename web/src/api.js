@@ -1,0 +1,100 @@
+const TOKEN_KEY = "couple_token";
+
+export function getToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+export function setToken(token) {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* 忽略隐私模式下的存储失败 */
+  }
+}
+
+export const API_BASE = (() => {
+  const injected = import.meta.env.VITE_API_BASE;
+  if (injected) return String(injected).replace(/\/$/, "");
+  // Capacitor 打包后的 WebView 页面不在 NAS 源上，默认指向局域网地址（构建时可用 VITE_API_BASE 覆盖）
+  const isCapacitor =
+    window.location.protocol === "capacitor:" ||
+    (window.location.hostname === "localhost" && !window.location.port);
+  if (isCapacitor) return "http://192.168.3.6:8088";
+  return "";
+})();
+
+export async function api(path, { method = "GET", body, form, auth = true } = {}) {
+  const headers = {};
+  if (auth) {
+    const token = getToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  let payload;
+  if (form) {
+    payload = form;
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+  const res = await fetch(API_BASE + path, { method, headers, body: payload });
+  const text = await res.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
+  if (!res.ok) {
+    const error = new Error(data?.error || `请求失败（${res.status}）`);
+    error.status = res.status;
+    throw error;
+  }
+  return data;
+}
+
+export function mediaUrl(path) {
+  const token = getToken();
+  const sep = path.includes("?") ? "&" : "?";
+  return `${API_BASE}${path}${sep}token=${encodeURIComponent(token)}`;
+}
+
+export function wsUrl() {
+  const base = API_BASE || window.location.origin;
+  return `${base.replace(/^http/, "ws")}/ws?token=${encodeURIComponent(getToken())}`;
+}
+
+export function formatTime(ms) {
+  const total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = String(m).padStart(2, "0");
+  const ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
+}
+
+export function formatSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n <= 0) return "—";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
+  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} MB`;
+  return `${(n / 1024 ** 3).toFixed(2)} GB`;
+}
+
+export function formatClock(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return d.toLocaleString("zh-CN", {
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}

@@ -1,6 +1,6 @@
-# 双人窝 · Phase 0 网关配置（内网 HTTP）
+# 双人窝 · 应用网关（内网 HTTP）
 # 正式入口（HTTPS + 域名 + 中继）在 Phase 0 验证后按 docs/架构设计.md §4.7 选择方案配置。
 :80 {
 	encode zstd gzip
-	reverse_proxy poc:8787
+	reverse_proxy app:3000
 }

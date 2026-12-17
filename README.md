@@ -2,82 +2,124 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前阶段：**Phase 0 · 可行性验证**。同步观影 + 弹幕 POC 已通过本地自动化与浏览器双端验收；极空间 Compose 部署蓝本已就绪，待按部署指南在 NAS 上实机验证。
+> 当前状态：**Phase 1 MVP 已上线**。正式应用部署在极空间（`http://192.168.3.6:8088`），Android APK 已构建（`dist/双人窝-Android-debug.apk`），iOS 工程已生成（需 macOS + Xcode 构建签名）。
 
-## 已拍板的方向
+## 功能
 
-| 维度 | 结论 |
+- **一起看 / 一起听**：房主选片/选歌并控制播放、暂停、进度；跟随端自动同步（偏差 >1s 直接跳转，200ms–1s 微调速度），断线重连恢复；电影支持实时弹幕（按视频时间轴绑定、历史回放、多颜色、限流）。
+- **聊天**：文字、图片、语音消息；实时广播、历史记录、未读提示。
+- **游戏**：五子棋（15×15 服务端权威状态机）、默契问答（8 题、双方提交后揭晓计分）。
+- **媒体库**：Jellyfin 承载电影与音乐；应用内浏览、海报、流媒体代理（支持 Range 拖动）。
+- **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
+- **移动端**：Web/PWA 响应式；Capacitor Android APK；Capacitor iOS 工程。
+- **自托管**：Caddy 唯一入口、PostgreSQL、每日自动备份、Jellyfin、qBittorrent 全部跑在极空间容器里。
+
+## 访问与首次使用
+
+- 内网入口：`http://192.168.3.6:8088`
+- 公网 IPv6 入口（动态地址）：`http://[<NAS公网IPv6地址>]:8088`
+- 邀请码：部署文件 `.env` 的 `INVITE_CODE`（当前 `<见 .env 的 INVITE_CODE>`）
+- 首次打开为注册页：两人用同一个邀请码分别注册（满两位成员后关闭注册）。
+- 邀请码、Jellyfin 管理员密码、qBittorrent 密码都在 `.env` 中；Arcane 管理台密码在 `/root/办公/arcane/登录信息.txt`。
+
+## 截图
+
+![登录页](</root/办公/couple-space/docs/screenshots/full-login.png>)
+
+![一起看：同步播放与弹幕](</root/办公/couple-space/docs/screenshots/full-cinema.png>)
+
+![聊天](</root/办公/couple-space/docs/screenshots/full-chat.png>)
+
+![五子棋](</root/办公/couple-space/docs/screenshots/full-games.png>)
+
+![一起听](</root/办公/couple-space/docs/screenshots/full-music.png>)
+
+![默契问答](</root/办公/couple-space/docs/screenshots/full-quiz.png>)
+
+![下载与 RSS](</root/办公/couple-space/docs/screenshots/full-downloads.png>)
+
+## 技术栈
+
+| 层 | 实现 |
 | --- | --- |
-| 使用范围 | 两人自用，不做公开 SaaS |
-| 客户端 | Web/PWA + Android + iOS（React + Capacitor） |
-| 一起看电影 | 支持实时弹幕（按视频时间轴绑定） |
-| 内容来源 | 支持 BT、磁力、种子、RSS（不预置索引站，来源由用户提供） |
-| 服务端 | 极空间 NAS 容器：Caddy + NestJS core + PostgreSQL + Jellyfin + qBittorrent |
-| 远程访问 | 中继视情况可选（端口转发 / VPS frp / 隧道） |
-
-## 当前已完成（Phase 0）
-
-- **同步观影 + 弹幕 POC**：房间权威状态、时钟同步、漂移校正、房主控制、断线重连、弹幕实时广播与历史回放。
-- **自动化验收**：`npm run poc:test`（协议全流程）；`node scripts/verify-ui.mjs`（无头 Chrome 双端验收 + 截图）。
-- **极空间部署蓝本**：`docker-compose.yml` + `deploy/Caddyfile`，6 个容器一次拉起。
-- **文档**：架构设计、极空间部署指南、本周期技术文档。
-
-![房主端截图](docs/screenshots/poc-host.png)
-
-![跟随端截图](docs/screenshots/poc-follower.png)
+| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest）；Capacitor 8（Android / iOS） |
+| 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg`；模块化目录 `server/` |
+| 数据库 | PostgreSQL 16（会话、聊天、弹幕、房间状态、下载任务、RSS 规则、游戏状态） |
+| 媒体 | Jellyfin（媒体库/扫描/流媒体）；应用代理视频/音频流与海报 |
+| 下载 | qBittorrent 5.3（磁力/种子/RSS）；完成后硬链接入库 + Jellyfin 刷新 |
+| 入口 | Caddy 2（唯一入口，反代 app:3000） |
+| 备份 | `couple-db-backup` 容器每日 `pg_dump`，保留 7 天 |
+| 部署 | 极空间 Docker Compose（Arcane 管理台部署） |
 
 ## 目录结构
 
 ```text
 couple-space/
-├─ docker-compose.yml          # 极空间 Phase 0 部署蓝本
-├─ deploy/Caddyfile            # 网关（Phase 0 内网 HTTP）
-├─ .env.example                # 环境变量模板（.env 本地生成、不提交）
-├─ pocs/sync-danmaku/          # Phase 0 同步观影 + 弹幕 POC
-│  ├─ server.mjs               # Node + ws 服务端（内存存储）
-│  ├─ public/                  # Web 客户端（原生 HTML/CSS/JS）
-│  └─ test/poc.test.mjs        # 自动化测试
-├─ scripts/
-│  ├─ make-demo-media.sh       # 生成 60 秒测试视频
-│  └─ verify-ui.mjs            # 无头 Chrome 双端验收脚本
-├─ docs/
-│  ├─ 架构设计.md
-│  ├─ 极空间部署指南.md
-│  ├─ 开发周期-001-Phase0.md
-│  └─ screenshots/
-├─ media/                      # Jellyfin 媒体库（只读挂载）
-└─ downloads/                  # qBittorrent 下载目录
+├─ server/                  # 正式后端（Node ESM）
+│  ├─ index.mjs             # Express 路由、静态前端、启动
+│  ├─ ws.mjs                # WebSocket 房间 / 同步 / 弹幕 / 聊天 / 游戏广播
+│  ├─ auth.mjs              # 邀请码注册、登录、会话
+│  ├─ jellyfin.mjs          # Jellyfin 适配与流代理
+│  ├─ qbittorrent.mjs       # qBittorrent 下载、自动入库、RSS
+│  ├─ games.mjs             # 五子棋、默契问答
+│  ├─ db.mjs / schema.sql   # PostgreSQL 连接与表结构
+│  ├─ config.mjs
+│  └─ public/               # 前端构建产物（Web 静态文件）
+├─ web/                     # 前端源码（React + Vite）与 Capacitor 工程
+│  ├─ src/                  # App.jsx、api.js、components/*、styles.css
+│  ├─ android/              # Capacitor Android 工程
+│  └─ ios/                  # Capacitor iOS 工程
+├─ pocs/sync-danmaku/       # Phase 0 同步+弹幕 POC（保留作协议参考）
+├─ scripts/                 # 测试、验收、清理、媒体生成脚本
+├─ docs/                    # 架构、部署指南、周期文档、构建说明、截图
+├─ dist/                    # Android APK 等交付产物
+├─ docker-compose.yml       # 极空间正式部署（6 个容器）
+├─ deploy/Caddyfile         # 唯一入口反代 app:3000
+├─ .env.example             # 环境变量模板（.env 不提交）
+├─ media/                   # 媒体库（Jellyfin 只读挂载）
+├─ downloads/               # 下载目录（qBittorrent）
+└─ data/                    # 数据库、Jellyfin/qB 配置、上传、备份（不提交）
 ```
 
-## 本地运行 POC
+## 本地开发与测试
 
-要求 Node.js ≥ 20。
+后端与测试脚本需要 Node.js 20+；前端需要 Node.js 20+。
 
 ```bash
-npm install
-npm run poc:media   # 生成测试视频（已存在可跳过）
-npm run poc:server  # 启动 http://127.0.0.1:8787
+npm install                 # 根依赖（后端）
+cd web && npm install && npm run build && cd ..   # 构建前端到 server/public
+
+# 本地后端（需要临时给 Postgres 增加宿主端口映射 192.168.3.6:55432:5432）
+bash scripts/run-local-dev.sh
+
+# 自动化测试（需先启动本地后端）
+node scripts/test-api.mjs          # 23 项 API + WebSocket 集成测试
+node scripts/test-import.mjs       # 种子完成 → 自动入库 → Jellyfin 扫描
+TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-full.mjs
+TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-music-quiz.mjs
 ```
 
-浏览器打开 `http://127.0.0.1:8787`，再开一个窗口/设备打开同一地址：先进入的是房主（可控制播放），后进入的是跟随者。两人都能发弹幕。
-
-## 运行验收
+Phase 0 POC 仍可独立运行：
 
 ```bash
-npm run poc:test            # 协议自动化测试
-node scripts/verify-ui.mjs  # 双端浏览器验收（需先启动 POC 服务；本机需有 Chrome）
+npm run poc:media
+npm run poc:server   # http://127.0.0.1:8787
+npm run poc:test
 ```
 
-## 极空间部署
+## 部署与移动端
 
-见 [极空间部署指南](docs/极空间部署指南.md)。部署后按其中的 Phase 0 验收清单逐项验证，并记录外网可达性与带宽结果。
+- 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
+- Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
+- 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
+- 本周期完整记录：[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)
+- 上一个周期：[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 
-## 文档
+## 已知限制
 
-- [架构设计](docs/架构设计.md)
-- [极空间部署指南（Phase 0）](docs/极空间部署指南.md)
-- [开发周期 001 · Phase 0 技术文档](docs/开发周期-001-Phase0.md)
-
-## 下一阶段（Phase 1 · MVP）
-
-邀请配对与登录、双人聊天、Jellyfin 媒体浏览、一起看/听房间（含弹幕）、2 个小游戏、Web/PWA、BT/磁力基础下载与自动入库、备份；Capacitor Android 壳。
+- iOS 未在 Linux 上编译签名，需在 Mac + Xcode 中构建；Android APK 尚未在真机安装验证。
+- 当前公网入口是动态 IPv6 地址 + HTTP；长期使用建议 DDNS + 域名 + HTTPS，或 VPS frp 中继。
+- 推送通知（Web Push / APNs）尚未实现。
+- 媒体播放优先浏览器可直出的格式（H.264/AAC MP4、MP3）；其他编码依赖 Jellyfin 转码（当前流代理为直出）。
+- 默认不是端到端加密：NAS 管理员/数据库拥有者理论上可读聊天与弹幕。
+- 极空间管理界面（5055）、Arcane（3552）等既有服务当前可能对公网 IPv6 可达，建议自行收紧。

@@ -1,0 +1,12 @@
+{
+  "appId": "com.couplespace.app",
+  "appName": "双人窝",
+  "webDir": "../server/public",
+  "server": {
+    "cleartext": true,
+    "androidScheme": "http"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

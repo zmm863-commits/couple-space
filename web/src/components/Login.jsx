@@ -1,0 +1,138 @@
+import { useEffect, useState } from "react";
+import { api } from "../api.js";
+
+export default function Login({ onLogin }) {
+  const [mode, setMode] = useState("login");
+  const [status, setStatus] = useState(null);
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api("/api/auth/status", { auth: false })
+      .then((data) => {
+        setStatus(data);
+        if (data.userCount === 0) setMode("register");
+      })
+      .catch(() => {});
+  }, []);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    setError("");
+    if (!name.trim() || !password) {
+      setError("请填写昵称和口令");
+      return;
+    }
+    setBusy(true);
+    try {
+      const data =
+        mode === "login"
+          ? await api("/api/auth/login", {
+              method: "POST",
+              auth: false,
+              body: { name: name.trim(), password },
+            })
+          : await api("/api/auth/register", {
+              method: "POST",
+              auth: false,
+              body: { name: name.trim(), password, inviteCode: inviteCode.trim() },
+            });
+      await onLogin(data);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="login-page">
+      <div className="login-orb orb-1" />
+      <div className="login-orb orb-2" />
+      <div className="login-card">
+        <div className="login-brand">
+          <span aria-hidden="true">💞</span> 双人窝
+        </div>
+        <p className="login-sub">两个人，一个窝。一起看电影、听音乐、聊天、玩游戏。</p>
+
+        <div className="login-switch">
+          <button
+            type="button"
+            className={mode === "login" ? "active" : ""}
+            onClick={() => {
+              setMode("login");
+              setError("");
+            }}
+          >
+            登录
+          </button>
+          <button
+            type="button"
+            className={mode === "register" ? "active" : ""}
+            onClick={() => {
+              setMode("register");
+              setError("");
+            }}
+          >
+            创建账号
+          </button>
+        </div>
+
+        <form onSubmit={submit} className="login-form">
+          <label>
+            <span>昵称</span>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={20}
+              placeholder="例如：小明"
+              autoComplete="username"
+              autoFocus
+            />
+          </label>
+          <label>
+            <span>口令</span>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              maxLength={64}
+              placeholder="至少 4 位"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+            />
+          </label>
+          {mode === "register" && (
+            <label>
+              <span>邀请码</span>
+              <input
+                type="text"
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value)}
+                maxLength={40}
+                placeholder="部署时设置的邀请码（见 .env 的 INVITE_CODE）"
+                autoCapitalize="characters"
+              />
+            </label>
+          )}
+          {error && <div className="form-error">{error}</div>}
+          <button className="btn primary full" type="submit" disabled={busy}>
+            {busy ? "请稍候…" : mode === "login" ? "进入双人窝" : "创建账号并进入"}
+          </button>
+        </form>
+
+        <p className="login-hint">
+          {status?.full
+            ? "两位成员已经就位，直接登录即可。"
+            : "两人共用同一个邀请码注册；满两位成员后不能再注册。"}
+          <br />
+          邀请码在部署文件的 <code>.env</code>（<code>INVITE_CODE</code>）或服务启动日志里。
+        </p>
+      </div>
+      <p className="login-foot">自托管在极空间 · 只属于你们两个人</p>
+    </div>
+  );
+}

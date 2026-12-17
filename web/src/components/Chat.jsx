@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from "react";
+import { api, formatClock, mediaUrl } from "../api.js";
+
+export default function Chat({ messages, user, partner, online, send, showToast }) {
+  const [text, setText] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const listRef = useRef(null);
+  const fileRef = useRef(null);
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+
+  const partnerOnline = online.some((o) => o.id === partner?.id);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages]);
+
+  const submit = () => {
+    const value = text.trim();
+    if (!value) return;
+    if (send({ type: "chat:send", text: value })) setText("");
+  };
+
+  const uploadImage = async (file) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast("请选择图片文件");
+      return;
+    }
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const data = await api("/api/upload", { method: "POST", form });
+      send({ type: "chat:send", kind: "image", attachment: data.url, text: "" });
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
+  const toggleRecord = async () => {
+    if (recording) {
+      recorderRef.current?.stop();
+      return;
+    }
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        showToast("当前环境不支持语音录制");
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      chunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        setRecording(false);
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (!blob.size) return;
+        setUploading(true);
+        try {
+          const form = new FormData();
+          const ext = blob.type.includes("mp4") ? "m4a" : "webm";
+          form.append("file", blob, `voice.${ext}`);
+          const data = await api("/api/upload", { method: "POST", form });
+          send({ type: "chat:send", kind: "audio", attachment: data.url, text: "" });
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          setUploading(false);
+        }
+      };
+      recorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+    } catch (err) {
+      showToast(`无法使用麦克风：${err.message}`);
+    }
+  };
+
+  return (
+    <div className="chat-layout">
+      <div className="chat-head">
+        <div>
+          <h2>我们的聊天</h2>
+          <p className="muted">
+            {partner ? `${partner.name} ${partnerOnline ? "在线" : "不在线"}` : "等待另一位成员加入"}
+          </p>
+        </div>
+        <span className="meta">{messages.length} 条消息</span>
+      </div>
+
+      <div className="chat-list" ref={listRef}>
+        {messages.length === 0 && (
+          <div className="chat-empty">
+            <div className="chat-empty-icon">💬</div>
+            <p>还没有聊天记录，打个招呼吧～</p>
+          </div>
+        )}
+        {messages.map((message) => {
+          const mine = message.authorId === user.id;
+          return (
+            <div key={message.id} className={`chat-row ${mine ? "mine" : ""}`}>
+              <div className={`avatar ${mine ? "mine" : "partner"}`} aria-hidden="true">
+                {(message.authorName || "?").slice(0, 1)}
+              </div>
+              <div className="chat-bubble-wrap">
+                <div className="chat-meta">
+                  <span>{mine ? "我" : message.authorName}</span>
+                  <span>{formatClock(message.createdAt)}</span>
+                </div>
+                <div className={`chat-bubble ${message.kind}`}>
+                  {message.text && <div className="chat-text">{message.text}</div>}
+                  {message.kind === "image" && message.attachment && (
+                    <a href={mediaUrl(message.attachment)} target="_blank" rel="noreferrer">
+                      <img
+                        className="chat-image"
+                        src={mediaUrl(message.attachment)}
+                        alt="聊天图片"
+                        loading="lazy"
+                      />
+                    </a>
+                  )}
+                  {message.kind === "audio" && message.attachment && (
+                    <audio controls preload="none" src={mediaUrl(message.attachment)} />
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="chat-input-bar">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={(event) => uploadImage(event.target.files?.[0])}
+        />
+        <button
+          type="button"
+          className="btn icon"
+          title="发送图片"
+          onClick={() => fileRef.current?.click()}
+          disabled={uploading}
+        >
+          🖼️
+        </button>
+        <button
+          type="button"
+          className={`btn icon ${recording ? "recording" : ""}`}
+          title={recording ? "停止录音并发送" : "录一段语音"}
+          onClick={toggleRecord}
+          disabled={uploading}
+        >
+          {recording ? "⏹" : "🎤"}
+        </button>
+        <textarea
+          rows={1}
+          value={text}
+          maxLength={2000}
+          placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              submit();
+            }
+          }}
+        />
+        <button type="button" className="btn primary" onClick={submit} disabled={uploading}>
+          {uploading ? "发送中…" : "发送"}
+        </button>
+      </div>
+    </div>
+  );
+}

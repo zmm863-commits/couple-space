@@ -1,6 +1,7 @@
 # 双人窝 · Phase 0 极空间部署蓝本
 # 在极空间 Docker → 项目 → 新建，选择项目目录为 couple-space 根目录，粘贴本文件。
-# 部署前请修改 POSTGRES_PASSWORD，并阅读 docs/极空间部署指南.md。
+# 部署前请阅读 docs/极空间部署指南.md。
+# 说明：Arcane / Docker 通过宿主绝对路径挂载；若项目目录不同，请全局替换下面的宿主路径前缀。
 name: couple-space
 
 services:
@@ -13,11 +14,11 @@ services:
       # 固定 HTTPS 入口（域名/证书/中继）在 Phase 0 验证后配置
       - "8088:80"
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./data/caddy/data:/data
-      - ./data/caddy/config:/config
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/caddy/data:/data
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/caddy/config:/config
     depends_on:
-      - poc
+      - app
     networks:
       - couple
     logging:
@@ -26,25 +27,46 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # Phase 0 的同步观影 + 弹幕 POC（直接使用 node:22-alpine 运行项目代码，无需在 NAS 上构建镜像）
-  poc:
+  # 正式应用：NestJS/Node 模块化单体（当前为轻量 Node 实现）+ 静态前端
+  app:
     image: node:22-alpine
-    container_name: couple-poc
+    container_name: couple-app
     restart: unless-stopped
     user: "0:0"
     working_dir: /app
-    command: ["node", "pocs/sync-danmaku/server.mjs"]
+    command: ["node", "server/index.mjs"]
     environment:
-      PORT: "8787"
+      PORT: "3000"
       TZ: Asia/Shanghai
+      DATABASE_URL: postgres://${POSTGRES_USER:-couple}:${POSTGRES_PASSWORD:-change-me-couple-password}@postgres:5432/${POSTGRES_DB:-couple}
+      DATA_DIR: /data
+      MEDIA_DIR: /media
+      DOWNLOADS_DIR: /downloads
+      JELLYFIN_URL: http://jellyfin:8096
+      JELLYFIN_API_KEY: ${JELLYFIN_API_KEY}
+      JELLYFIN_ADMIN_USER: admin
+      JELLYFIN_ADMIN_PASSWORD: ${JELLYFIN_ADMIN_PASSWORD}
+      QB_URL: http://qbittorrent:8080
+      QB_USERNAME: admin
+      QB_PASSWORD: ${QB_PASSWORD}
+      INVITE_CODE: ${INVITE_CODE}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://192.168.3.6:8088}
     volumes:
-      - ./pocs:/app/pocs:ro
-      - ./node_modules:/app/node_modules:ro
-      - ./package.json:/app/package.json:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/server:/app/server:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/node_modules:/app/node_modules:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/package.json:/app/package.json:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data:/data
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/media:/media
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/downloads:/downloads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jellyfin:
+        condition: service_started
     networks:
       - couple
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8787/healthz"]
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/api/health"]
       interval: 30s
       timeout: 5s
       retries: 3
@@ -64,7 +86,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-couple}
       TZ: Asia/Shanghai
     volumes:
-      - ./data/postgres:/var/lib/postgresql/data
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/postgres:/var/lib/postgresql/data
     networks:
       - couple
     healthcheck:
@@ -78,7 +100,7 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  # 每日备份 PostgreSQL，保留 7 天；备份文件在 ./data/backups/
+  # 每日备份 PostgreSQL，保留 7 天；备份文件在 /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/backups/
   db-backup:
     image: postgres:16-alpine
     container_name: couple-db-backup
@@ -89,7 +111,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-couple}
       TZ: Asia/Shanghai
     volumes:
-      - ./data/backups:/backups
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/backups:/backups
     depends_on:
       postgres:
         condition: service_healthy
@@ -100,7 +122,7 @@ services:
       - -c
       - |
         while true; do
-          pg_dump -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c -f "/backups/couple-$$(date +%Y%m%d-%H%M%S).dump"
+          PGPASSWORD="$$POSTGRES_PASSWORD" pg_dump -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c -f "/backups/couple-$$(date +%Y%m%d-%H%M%S).dump"
           find /backups -type f -name 'couple-*.dump' -mtime +7 -delete
           sleep 86400
         done
@@ -119,12 +141,12 @@ services:
       TZ: Asia/Shanghai
       JELLYFIN_PublishedServerUrl: ${JELLYFIN_URL:-http://192.168.3.6:8096}
     volumes:
-      - ./data/jellyfin/config:/config
-      - ./data/jellyfin/cache:/cache
-      - ./media:/media:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/jellyfin/config:/config
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/jellyfin/cache:/cache
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/media:/media:ro
     ports:
-      # Phase 0 临时直接暴露，便于完成初始化向导与媒体库验证；MVP 收回并只经 Caddy 访问
-      - "8096:8096"
+      # 只绑定内网 IPv4，供局域网管理 Jellyfin；不对公网 IPv6 暴露
+      - "192.168.3.6:8096:8096"
     networks:
       - couple
     logging:
@@ -143,11 +165,11 @@ services:
       TZ: Asia/Shanghai
       WEBUI_PORT: "8080"
     volumes:
-      - ./data/qbittorrent:/config
-      - ./downloads:/downloads
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/data/qbittorrent:/config
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/downloads:/downloads
     ports:
-      # Phase 0 临时直接暴露，便于验证 BT/磁力下载；MVP 收回并只由 core 通过内部网络访问
-      - "8081:8080"
+      # WebUI 只绑定内网 IPv4，供局域网管理；BT 端口保留用于做种/下载
+      - "192.168.3.6:8081:8080"
       - "6881:6881"
       - "6881:6881/udp"
     networks:

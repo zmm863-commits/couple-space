@@ -7,9 +7,18 @@
   "scripts": {
     "poc:server": "node pocs/sync-danmaku/server.mjs",
     "poc:test": "node --test pocs/sync-danmaku/test/poc.test.mjs",
-    "poc:media": "bash scripts/make-demo-media.sh"
+    "poc:media": "bash scripts/make-demo-media.sh",
+    "web:build": "cd web && npm run build",
+    "test:api": "node scripts/test-api.mjs",
+    "test:import": "node scripts/test-import.mjs",
+    "test:ui": "node scripts/verify-ui-full.mjs",
+    "reset:test": "node scripts/reset-test-data.mjs"
   },
   "dependencies": {
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
     "ws": "^8.23.3"
   },
   "engines": {

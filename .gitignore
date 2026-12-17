@@ -8,3 +8,15 @@ downloads/*
 !downloads/.gitkeep
 pocs/sync-danmaku/data/
 .DS_Store
+
+# 移动端构建产物
+web/android/.gradle/
+web/android/build/
+web/android/app/build/
+web/android/capacitor-cordova-android-plugins/build/
+web/android/local.properties
+web/ios/App/build/
+web/ios/DerivedData/
+web/ios/App/App.xcodeproj/xcuserdata/
+web/ios/App/App.xcworkspace/xcuserdata/
+web/ios/App/Pods/
