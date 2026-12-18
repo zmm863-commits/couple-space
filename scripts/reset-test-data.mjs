@@ -20,7 +20,7 @@ const pool = new pg.Pool({
   connectionString: `postgres://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@192.168.3.6:55432/${env.POSTGRES_DB}`,
 });
 await pool.query(
-  "truncate table sessions, messages, danmaku, rss_seen, rss_rules, users, photos, couple_dates, wishes, diaries, time_capsules, daily_answers, push_subscriptions, activity_draws, love_tree, love_tree_waterings restart identity cascade",
+  "truncate table sessions, messages, danmaku, rss_seen, rss_rules, users, photos, couple_dates, wishes, diaries, time_capsules, daily_answers, push_subscriptions, activity_draws, love_tree, love_tree_waterings, soothe_cards restart identity cascade",
 );
 await pool.query("insert into love_tree(id) values(1) on conflict (id) do nothing");
 await pool.query("delete from settings where key like 'push_%'").catch(() => {});
@@ -34,5 +34,5 @@ await pool.query("update game_state set game = null, state = '{}'::jsonb where i
 const uploads = path.join(__dirname, "..", "data", "uploads");
 fs.rmSync(uploads, { recursive: true, force: true });
 fs.mkdirSync(uploads, { recursive: true });
-console.log("测试数据已清理：用户/会话/聊天/弹幕/RSS/房间状态/游戏状态/上传文件/回忆与 Phase 3 数据（爱情树已重置）");
+console.log("测试数据已清理：用户/会话/聊天/弹幕/RSS/房间状态/游戏状态/上传文件/回忆与 Phase 3 数据（爱情树已重置）/哄哄台阶卡");
 await pool.end();

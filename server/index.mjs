@@ -33,6 +33,7 @@ import { initGameState } from "./games.mjs";
 import { attachWebSocket, initRoom } from "./ws.mjs";
 import { registerMemoryRoutes } from "./memories.mjs";
 import { registerExtraRoutes } from "./extras.mjs";
+import { registerSootheRoutes } from "./soothe.mjs";
 import { initPushScheduler } from "./push.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -418,6 +419,7 @@ app.post(
 // —— 回忆模块：相册 / 纪念日 / 愿望清单 / 日记 ——
 registerMemoryRoutes(app, { asyncRoute });
 registerExtraRoutes(app, { asyncRoute });
+registerSootheRoutes(app, { asyncRoute });
 
 // —— 数据导出 ——
 app.get(

@@ -209,3 +209,8 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 纯 Web 新增（`web/src/components/LoveStudio.jsx`、Memories 入口、styles）；已 `npm run build` 上线 Web（`index-DzUUoM5k.js`）；后端无改动；**APK 未重建**（打包前按约定先确认）。
 - 重建时：`npx cap sync` 带入新前端与 `assets/public/LICENSE`；Canvas 模板中中文衬线字体在 iOS/Android WebView 可能回退为系统字体（不影响布局）；emoji 贴纸用系统彩色 emoji；`crossOrigin="anonymous"` 加载 `/uploads?...token=`（Capacitor 指向 LAN/HTTPS API 跨域时依赖服务端 `Access-Control-Allow-Origin: *`，当前已设置）。
 - 旧 APK 仍可用（无同款工坊与上轮缓冲协同）；建议与周期 009 的 APK 重建一起做，避免多次出包；禁止精简包。
+
+## 周期 011（2026-12-18）：哄哄急救站（台阶卡）
+
+- 新增 `server/soothe.mjs`（服务端，随 app 容器重启生效并自动建表）+ `web/src/components/Soothe.jsx` + App/Chat 接入 + 样式；Web 构建已上线（`index-DjidOH2y.js` / `index-DE6gBX3N.css`）；**APK 未重建**（打包前按约定确认，旧 APK 无此 UI）。
+- 重建时 `npx cap sync` 带入新前端；无需新权限/新插件（WS、离线推送已存在）；输入框在软键盘弹出时的滚动位置需真机确认。

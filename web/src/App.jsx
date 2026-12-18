@@ -8,6 +8,7 @@ import Games from "./components/Games.jsx";
 import Downloads from "./components/Downloads.jsx";
 import Memories from "./components/Memories.jsx";
 import CallOverlay from "./CallOverlay.jsx";
+import SootheLayer from "./components/Soothe.jsx";
 import { callBus } from "./callBus.js";
 import { Petals } from "./components/Decor.jsx";
 import { getPushStatus, enablePush, disablePush, sendTestPush } from "./push.js";
@@ -128,6 +129,8 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [mediaTick, setMediaTick] = useState(0);
   const [pushState, setPushState] = useState({ supported: false, subscribed: false, permission: "default", secure: false });
+  const [sootheCards, setSootheCards] = useState([]);
+  const [sootheOpen, setSootheOpen] = useState(false);
 
   const wsRef = useRef(null);
   const roomRef = useRef(null);
@@ -263,6 +266,9 @@ export default function App() {
     const handleMessage = (msg) => {
       switch (msg.type) {
         case "welcome":
+          api("/api/soothe")
+            .then((d) => setSootheCards(d.items || []))
+            .catch(() => {});
           roomRef.current = msg.roomState;
           setRoomState(msg.roomState);
           setDanmaku(msg.danmaku || []);
@@ -307,6 +313,25 @@ export default function App() {
         case "couple:changed":
           setMemoriesTick((n) => n + 1);
           break;
+        case "soothe:new":
+        case "soothe:update": {
+          setSootheCards((prev) => {
+            const exists = prev.some((c) => c.id === msg.card.id);
+            return exists ? prev.map((c) => (c.id === msg.card.id ? msg.card : c)) : [msg.card, ...prev];
+          });
+          if (msg.type === "soothe:new" && msg.card.fromId === user?.id) {
+            showToast("台阶卡已送出，等她的回应 💌");
+          }
+          if (msg.type === "soothe:update" && msg.card.fromId === user?.id) {
+            const notes = {
+              more: "她还在生气，但愿意再给你一次机会——继续哄哄她 🥺",
+              soft: "她回了「勉强原谅你」😌 快谢谢她，好好表现！",
+              love: "她回「好啦，不气了」💗 和好啦！",
+            };
+            showToast(notes[msg.card.reaction] || "她回应了你的台阶卡");
+          }
+          break;
+        }
         case "player:buffer":
           setBufferStates((prev) => ({
             ...prev,
@@ -548,6 +573,8 @@ export default function App() {
             online={online}
             send={send}
             showToast={showToast}
+            sootheCards={sootheCards}
+            onOpenSoothe={() => setSootheOpen(true)}
           />
         )}
         {tab === "games" && (
@@ -578,6 +605,16 @@ export default function App() {
         partner={partner}
         online={online}
         connected={connected}
+      />
+
+      <SootheLayer
+        cards={sootheCards}
+        setCards={setSootheCards}
+        user={user}
+        partner={partner}
+        showToast={showToast}
+        open={sootheOpen}
+        onOpenChange={setSootheOpen}
       />
 
       {toast && (

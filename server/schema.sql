@@ -195,3 +195,21 @@ CREATE TABLE IF NOT EXISTS love_tree_waterings (
 );
 
 INSERT INTO love_tree(id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+
+-- 周期 011：哄哄急救站（台阶卡）
+CREATE TABLE IF NOT EXISTS soothe_cards (
+  id BIGSERIAL PRIMARY KEY,
+  from_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  to_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  scene TEXT NOT NULL DEFAULT '',
+  tone TEXT NOT NULL DEFAULT 'gentle',
+  apology TEXT NOT NULL,
+  gift_emoji TEXT NOT NULL DEFAULT '🧋',
+  gift TEXT NOT NULL DEFAULT '',
+  gift_claimed BOOLEAN NOT NULL DEFAULT false,
+  reaction TEXT,
+  reply TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reacted_at TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS soothe_cards_created_idx ON soothe_cards (created_at DESC);

@@ -4,7 +4,7 @@ import { api, formatClock, mediaUrl } from "../api.js";
 import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
 import { isNativeApp, pickNativeImage } from "../photo.js";
 
-export default function Chat({ messages, user, partner, online, send, showToast }) {
+export default function Chat({ messages, user, partner, online, send, showToast, sootheCards = [], onOpenSoothe }) {
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -16,6 +16,8 @@ export default function Chat({ messages, user, partner, online, send, showToast 
   const chunksRef = useRef([]);
 
   const partnerOnline = online.some((o) => o.id === partner?.id);
+  const pendingSoothe =
+    (sootheCards || []).filter((c) => c.toId === user.id && !c.reaction).sort((a, b) => b.id - a.id)[0] || null;
 
   useEffect(() => {
     const el = listRef.current;
@@ -119,6 +121,30 @@ export default function Chat({ messages, user, partner, online, send, showToast 
         </div>
         <span className="meta">{messages.length} 条消息</span>
       </div>
+
+      {onOpenSoothe && (
+        <button
+          type="button"
+          className={`soothe-banner ${pendingSoothe ? "pending" : ""}`}
+          onClick={onOpenSoothe}
+        >
+          <span className="soothe-banner-emoji" aria-hidden="true">{pendingSoothe ? "💌" : "🧸"}</span>
+          <span className="soothe-banner-text">
+            {pendingSoothe ? (
+              <>
+                <strong>{pendingSoothe.fromName || "TA"} 递给你一张台阶卡</strong>
+                <em>看看 TA 说了什么，再决定要不要原谅～</em>
+              </>
+            ) : (
+              <>
+                <strong>她生气了？先别讲道理</strong>
+                <em>写张认错信 + 补偿券，递一张台阶卡给她</em>
+              </>
+            )}
+          </span>
+          <span className="soothe-banner-go">{pendingSoothe ? "去收信 →" : "哄哄急救站 →"}</span>
+        </button>
+      )}
 
       <div className="chat-list" ref={listRef}>
         {messages.length === 0 && (
