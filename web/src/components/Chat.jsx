@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, formatClock, mediaUrl } from "../api.js";
+import { isNativeApp, pickNativeImage } from "../photo.js";
 
 export default function Chat({ messages, user, partner, online, send, showToast }) {
   const [text, setText] = useState("");
@@ -7,6 +8,7 @@ export default function Chat({ messages, user, partner, online, send, showToast 
   const [recording, setRecording] = useState(false);
   const listRef = useRef(null);
   const fileRef = useRef(null);
+  const cameraRef = useRef(null);
   const recorderRef = useRef(null);
   const chunksRef = useRef([]);
 
@@ -41,6 +43,20 @@ export default function Chat({ messages, user, partner, online, send, showToast 
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
     }
+  };
+
+  const takePhoto = async () => {
+    if (isNativeApp()) {
+      try {
+        const file = await pickNativeImage("camera");
+        if (file) await uploadImage(file);
+      } catch (err) {
+        const message = String(err?.message || err || "");
+        if (!/cancel/i.test(message)) showToast(`打开相机失败：${message}`);
+      }
+      return;
+    }
+    cameraRef.current?.click();
   };
 
   const toggleRecord = async () => {
@@ -144,12 +160,37 @@ export default function Chat({ messages, user, partner, online, send, showToast 
           type="file"
           accept="image/*"
           hidden
-          onChange={(event) => uploadImage(event.target.files?.[0])}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            uploadImage(file);
+          }}
+        />
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            uploadImage(file);
+          }}
         />
         <button
           type="button"
           className="btn icon"
-          title="发送图片"
+          title="拍照发送"
+          onClick={takePhoto}
+          disabled={uploading}
+        >
+          📷
+        </button>
+        <button
+          type="button"
+          className="btn icon"
+          title="从相册选图片发送"
           onClick={() => fileRef.current?.click()}
           disabled={uploading}
         >

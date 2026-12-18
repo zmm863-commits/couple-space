@@ -39,10 +39,11 @@ ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk \
 
 产物：`web/android/app/build/outputs/apk/debug/app-debug.apk`
 
-本周期已构建并放到：`dist/双人窝-Android-debug.apk`
+已构建并放到：`dist/双人窝-Android-debug.apk`
 - 包名：`com.couplespace.app`，应用名：双人窝，versionName 1.0
-- 大小约 4.2 MB，Debug 签名（可直接安装）
-- sha256：`c3fd3bec33d8652586149a19a888bf68b66008a791fa781dc7caf08a3bd6ea00`
+- 大小约 9.5 MB（2026-12-18 起含 `@capacitor/camera` 原生相机插件），Debug 签名（可直接安装）
+- sha256：`e13e41e2b4d104ed3629551ee4302d26a123bac1d526e9a50ac2078729d9eba5`
+- 2026-12-18 版本包含：拍照分享/共享相册、聊天拍照、「回忆」页（相册/纪念日/一起做的事/日记）；前端资产为 `index-wG7hb3qe.js`
 
 ### 2.3 安装到手机
 
@@ -52,6 +53,8 @@ ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk \
 ### 2.4 已做的原生配置
 
 - `AndroidManifest.xml`：`android:usesCleartextTraffic="true"`（允许访问 `http://192.168.3.6:8088`）；`INTERNET` 与 `RECORD_AUDIO` 权限。
+- 相机：`web/package.json` 已加入 `@capacitor/camera`（8.2.8）；`npx cap sync android` 会把插件注册进 Android 工程（`android/capacitor.settings.gradle`、`app/capacitor.build.gradle`），APK 内已包含 `com.capacitorjs.plugins.camera`；插件的系统相机/选图 Intent 通过 `<queries>` 声明，不需要 `CAMERA` 权限（不调用 saveToGallery）。
+- 拍照流程：原生端「拍照」按钮调用系统相机（`CameraSource.Camera` / `Photos` / `Prompt`），Web 端使用 `<input type="file" accept="image/*" capture="environment">` 降级；Web 端已验证（浏览器模拟文件选择），**原生端系统相机与权限弹窗需在真机上确认**。
 - 语音消息：浏览器端已验证；Android WebView 的麦克风运行时授权需在真机上确认（首次录音会弹出权限请求）。
 - App 默认访问局域网地址 `http://192.168.3.6:8088`。如果在外网使用，需要用公网 HTTPS 地址重新构建（见第一节），并确保手机能访问该地址。
 
@@ -71,7 +74,8 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 
 - `web/ios/App/`（Capacitor 8，使用 Swift Package Manager 管理依赖，无 CocoaPods Podfile）
 - 已同步前端资产到 `web/ios/App/App/public/`
-- 已配置 `Info.plist`：ATS 允许明文 HTTP（`NSAllowsArbitraryLoads`）、麦克风权限描述（`NSMicrophoneUsageDescription`）、本地网络权限描述（`NSLocalNetworkUsageDescription`）
+- 已配置 `Info.plist`：ATS 允许明文 HTTP（`NSAllowsArbitraryLoads`）、相机（`NSCameraUsageDescription`）、照片库（`NSPhotoLibraryUsageDescription`、`NSPhotoLibraryAddUsageDescription`）、麦克风（`NSMicrophoneUsageDescription`）、本地网络（`NSLocalNetworkUsageDescription`）用途描述
+- 相机插件已通过 `npx cap sync ios` 写入 `ios/App/CapApp-SPM/Package.swift`（`CapacitorCamera` 依赖），wasm/SPM 会在 Xcode 中自动解析；首次打开工程需等待包依赖解析完成
 
 ### 3.2 在 macOS 上构建
 
@@ -114,3 +118,6 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 | App 打开后一直「重连中」 | API 地址不可达（手机不在局域网/地址错误） | 确认手机能访问 `http://192.168.3.6:8088`；外网使用需用公网地址重新构建 |
 | App 内图片/媒体不加载 | 明文 HTTP 被拦截 | 已加 `usesCleartextTraffic="true"`；若改用 HTTPS 需重新构建 |
 | 跟随端音乐不播放 | 自动播放策略 | 点击画面上的「点一下继续播放」 |
+| Android 点「拍照」没反应/闪退 | 旧 APK 未包含相机插件，或系统相机不可用 | 安装最新 APK（9.5 MB，含 `@capacitor/camera`）；确认手机系统相机可正常打开；首次使用允许相机权限 |
+| iOS 拍照崩溃/提示无权限 | `Info.plist` 缺少相机/照片库用途描述或同步了旧工程 | 确认 `Info.plist` 包含 3 条相机/照片权限描述；用 Xcode 重新构建安装 |
+| Web 点「拍照」弹出文件选择 | HTTP 非安全上下文不能用 `getUserMedia`；桌面浏览器忽略 `capture` | 正常降级行为；手机浏览器会调起系统相机；原生 App 用原生相机；启用 HTTPS 后可做应用内取景 |

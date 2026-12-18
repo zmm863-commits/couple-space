@@ -75,5 +75,11 @@
 	<string>录制语音消息需要使用麦克风</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>连接家里的双人窝服务需要使用本地网络</string>
+	<key>NSCameraUsageDescription</key>
+	<string>拍照并分享照片给 TA 需要使用相机</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>从相册选择照片分享需要使用照片库</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>保存分享的照片需要使用照片库</string>
 </dict>
 </plist>

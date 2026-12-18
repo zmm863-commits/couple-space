@@ -30,6 +30,7 @@ import {
 } from "./qbittorrent.mjs";
 import { initGameState } from "./games.mjs";
 import { attachWebSocket, initRoom } from "./ws.mjs";
+import { registerMemoryRoutes } from "./memories.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "public");
@@ -411,6 +412,9 @@ app.post(
   }),
 );
 
+// —— 回忆模块：相册 / 纪念日 / 愿望清单 / 日记 ——
+registerMemoryRoutes(app, { asyncRoute });
+
 // —— 数据导出 ——
 app.get(
   "/api/export",
@@ -422,6 +426,12 @@ app.get(
     const danmaku = await query("select * from danmaku order by id");
     const downloads = await query("select * from download_tasks order by id");
     const rssRules = await query("select * from rss_rules order by id");
+    const photos = await query(
+      "select p.id, p.url, p.caption, p.author_id, u.name as author_name, p.created_at from photos p join users u on u.id = p.author_id order by p.id",
+    );
+    const coupleDates = await query("select * from couple_dates order by id");
+    const wishes = await query("select * from wishes order by id");
+    const diaries = await query("select * from diaries order by id");
     res.setHeader("Content-Disposition", 'attachment; filename="couple-space-export.json"');
     res.json({
       exportedAt: new Date().toISOString(),
@@ -429,6 +439,10 @@ app.get(
       danmaku: danmaku.rows,
       downloads: downloads.rows,
       rssRules: rssRules.rows,
+      photos: photos.rows,
+      coupleDates: coupleDates.rows,
+      wishes: wishes.rows,
+      diaries: diaries.rows,
     });
   }),
 );

@@ -5,12 +5,14 @@ import Cinema from "./components/Cinema.jsx";
 import Chat from "./components/Chat.jsx";
 import Games from "./components/Games.jsx";
 import Downloads from "./components/Downloads.jsx";
+import Memories from "./components/Memories.jsx";
 
 const TABS = [
   { id: "cinema", label: "一起看", icon: "🎬" },
   { id: "music", label: "一起听", icon: "🎵" },
   { id: "chat", label: "聊天", icon: "💬" },
   { id: "games", label: "游戏", icon: "🎮" },
+  { id: "memories", label: "回忆", icon: "🖼️" },
   { id: "downloads", label: "下载", icon: "⬇️" },
 ];
 
@@ -20,6 +22,8 @@ export default function App() {
   const [partner, setPartner] = useState(null);
   const [tab, setTab] = useState("cinema");
   const [unread, setUnread] = useState(0);
+  const [memoriesUnread, setMemoriesUnread] = useState(0);
+  const [memoriesTick, setMemoriesTick] = useState(0);
   const [connected, setConnected] = useState(false);
   const [online, setOnline] = useState([]);
   const [roomState, setRoomState] = useState(null);
@@ -156,6 +160,20 @@ export default function App() {
         case "game:state":
           setGame(msg.state || null);
           break;
+        case "photo:new":
+        case "photo:removed":
+          setMemoriesTick((n) => n + 1);
+          if (
+            msg.type === "photo:new" &&
+            tabRef.current !== "memories" &&
+            msg.photo?.authorId !== user?.id
+          ) {
+            setMemoriesUnread((n) => n + 1);
+          }
+          break;
+        case "couple:changed":
+          setMemoriesTick((n) => n + 1);
+          break;
         case "presence":
         case "peer:join":
         case "peer:leave":
@@ -256,6 +274,7 @@ export default function App() {
     setGame(null);
     setOnline([]);
     setUnread(0);
+    setMemoriesUnread(0);
     setTab("cinema");
   }, []);
 
@@ -296,8 +315,10 @@ export default function App() {
             type="button"
             className={`tab ${tab === t.id ? "active" : ""}`}
             onClick={() => {
+              tabRef.current = t.id;
               setTab(t.id);
               if (t.id === "chat") setUnread(0);
+              if (t.id === "memories") setMemoriesUnread(0);
             }}
           >
             <span className="tab-icon" aria-hidden="true">
@@ -305,6 +326,9 @@ export default function App() {
             </span>
             <span>{t.label}</span>
             {t.id === "chat" && unread > 0 && <span className="badge">{unread > 99 ? "99+" : unread}</span>}
+            {t.id === "memories" && memoriesUnread > 0 && (
+              <span className="badge">{memoriesUnread > 99 ? "99+" : memoriesUnread}</span>
+            )}
           </button>
         ))}
       </nav>
@@ -340,6 +364,14 @@ export default function App() {
         )}
         {tab === "games" && (
           <Games game={game} user={user} partner={partner} send={send} showToast={showToast} />
+        )}
+        {tab === "memories" && (
+          <Memories
+            refreshTick={memoriesTick}
+            user={user}
+            partner={partner}
+            showToast={showToast}
+          />
         )}
         {tab === "downloads" && <Downloads showToast={showToast} />}
       </main>

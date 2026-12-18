@@ -97,3 +97,39 @@ CREATE TABLE IF NOT EXISTS game_state (
   state JSONB NOT NULL DEFAULT '{}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Phase 2（开发周期 003）：拍照分享与回忆
+CREATE TABLE IF NOT EXISTS photos (
+  id BIGSERIAL PRIMARY KEY,
+  url TEXT NOT NULL,
+  caption TEXT,
+  author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS couple_dates (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  date_text TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'custom',
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wishes (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  done BOOLEAN NOT NULL DEFAULT false,
+  done_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  done_at TIMESTAMPTZ,
+  created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS diaries (
+  id BIGSERIAL PRIMARY KEY,
+  author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  mood TEXT NOT NULL DEFAULT '😊',
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

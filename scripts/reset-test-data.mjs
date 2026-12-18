@@ -18,7 +18,7 @@ const env = Object.fromEntries(
 const pool = new pg.Pool({
   connectionString: `postgres://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@192.168.3.6:55432/${env.POSTGRES_DB}`,
 });
-await pool.query("truncate table sessions, messages, danmaku, rss_seen, rss_rules, users restart identity cascade");
+await pool.query("truncate table sessions, messages, danmaku, rss_seen, rss_rules, users, photos, couple_dates, wishes, diaries restart identity cascade");
 await pool.query(
   `update room_state set media_id = null, media_type = null, media_title = null, media_artist = null,
      media_duration_ms = null, playing = false, position_ms = 0, playback_rate = 1,
