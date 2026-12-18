@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import QRCode from "qrcode";
 import { api } from "../api.js";
 
 export default function Login({ onLogin }) {
@@ -6,7 +7,11 @@ export default function Login({ onLogin }) {
   const [status, setStatus] = useState(null);
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [inviteCode, setInviteCode] = useState("");
+  const [inviteCode, setInviteCode] = useState(
+    () => new URLSearchParams(window.location.search).get("invite") || "",
+  );
+  const [qrDataUrl, setQrDataUrl] = useState("");
+  const [qrTarget, setQrTarget] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -14,10 +19,34 @@ export default function Login({ onLogin }) {
     api("/api/auth/status", { auth: false })
       .then((data) => {
         setStatus(data);
-        if (data.userCount === 0) setMode("register");
+        if (data.userCount === 0 || (inviteCode && !data.full)) setMode("register");
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 扫码打开：登录模式只打开站点；注册模式且已填邀请码时把邀请码带进二维码
+  useEffect(() => {
+    let active = true;
+    const url = new URL(window.location.origin + window.location.pathname);
+    if (mode === "register" && inviteCode.trim()) url.searchParams.set("invite", inviteCode.trim());
+    setQrTarget(url.toString());
+    QRCode.toDataURL(url.toString(), {
+      width: 240,
+      margin: 1,
+      errorCorrectionLevel: "M",
+      color: { dark: "#0b0f17", light: "#ffffff" },
+    })
+      .then((dataUrl) => {
+        if (active) setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl("");
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode, inviteCode]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -123,6 +152,22 @@ export default function Login({ onLogin }) {
             {busy ? "请稍候…" : mode === "login" ? "进入双人窝" : "创建账号并进入"}
           </button>
         </form>
+
+        {qrDataUrl && (
+          <div className="login-qr">
+            <img src={qrDataUrl} alt="扫码在手机上打开双人窝" />
+            <div className="login-qr-text">
+              <strong>手机扫码打开</strong>
+              <span className="muted">
+                用手机浏览器扫码访问；在 HTTPS 地址下可用应用内相机、视频通话与系统通知。
+              </span>
+              {mode === "register" && inviteCode.trim() && (
+                <span className="muted">二维码已包含邀请码，对方扫码打开后会自动填入。</span>
+              )}
+              <code className="login-qr-url">{qrTarget.replace(/^https?:\/\//, "")}</code>
+            </div>
+          </div>
+        )}
 
         <p className="login-hint">
           {status?.full

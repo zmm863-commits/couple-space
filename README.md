@@ -10,9 +10,11 @@
 - **聊天**：文字、图片、语音消息；实时广播、历史记录、未读提示；支持拍照后直接发送。
 - **拍照分享与回忆**：共享相册（拍照/从相册选、写一句话、实时同步、灯箱大图、保存原图、删除自己的照片）；在一起天数与纪念日倒计时（生日/自定义纪念日）；「一起做的事」愿望清单（完成打勾并记录完成人）；情侣日记/心情（emoji + 文字，双方可见）。
 - **相册增强**：视频上传/播放（从相册选，最大 200 MB）；收藏（★ / 收藏过滤）与灯箱内幻灯片播放、上一张/下一张；HTTPS 下「拍照」使用应用内实时相机（前后摄像头切换、镜像自拍）。
-- **通话与屏幕共享**：顶栏 📞 发起 1v1 语音/视频通话（WebRTC 点对点）、接听/拒绝/取消/挂断、静音、关闭摄像头、共享屏幕；来电浮层在任何页签都会出现；需要 HTTPS。
+- **通话与屏幕共享**：顶栏 📞 发起 1v1 语音/视频通话（WebRTC 点对点）、接听/拒绝/取消/挂断、静音、关闭摄像头、共享屏幕；来电浮层在任何页签都会出现；视频通话中可切换「省流模式」（降低码率与分辨率，适合移动网络，可随时切回高清）；需要 HTTPS。
 - **系统通知**：顶栏 🔔 开启 Web Push（HTTPS 浏览器）：对方离线时的新聊天/照片/日记/愿望完成推送；纪念日/生日/周年、时间胶囊解锁、每日一问的定时提醒；点击通知回到应用。
 - **更多玩法**：抽活动卡（宅家/出门两堆共 24 张，抽卡不重复、收藏、历史）；每日一问（30 题库按日轮换，先答后见对方答案、历史记录）；时间胶囊（给未来/给 TA 的惊喜信，解锁前对方看不到内容，到期提醒）；时光轴（照片/视频、日记、完成的愿望、已解锁胶囊按日聚合）；爱情树（双方每日浇水成长）。入口在「回忆」页与「游戏」页。
+- **扫码打开**：登录/注册页底部有二维码；注册模式填入邀请码后二维码自动带上 `?invite=`，对方扫码打开后邀请码自动预填。
+- **AI 助手 / 命令行**：`node scripts/couple-cli.mjs status|links|export|reset|help`（Key: Value 输出，`npm run couple -- status`）；项目根 `SKILL.md` 是给 AI 编程助手/DSH 使用的 Agent Skill（部署、备份、排障、交接）。
 - **游戏**：五子棋（15×15 服务端权威状态机）、默契问答（8 题、双方提交后揭晓计分）。
 - **媒体库**：Jellyfin 承载电影与音乐；应用内浏览、海报、流媒体代理（支持 Range 拖动）。
 - **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
@@ -65,7 +67,7 @@
 
 | 层 | 实现 |
 | --- | --- |
-| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享） |
+| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享）；`qrcode`（登录页扫码） |
 | 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg` + `web-push`（VAPID）；模块化目录 `server/` |
 | 数据库 | PostgreSQL 16（会话、聊天、弹幕、房间状态、下载任务、RSS 规则、游戏状态） |
 | 媒体 | Jellyfin（媒体库/扫描/流媒体）；应用代理视频/音频流与海报 |
@@ -124,6 +126,9 @@ node scripts/test-memories-api.mjs         # 回忆模块 17 项 API + 广播测
 TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-memories.mjs
 node scripts/test-extras-api.mjs           # Phase 3 26 项 API + 广播测试
 node scripts/verify-ui-extras.mjs          # Phase 3 全功能 UI 验收（默认走 HTTPS 入口，使用假摄像头/麦克风；需本地后端已含新表）
+node scripts/verify-ui-scan-saver.mjs      # 登录页二维码/邀请码链接 + 通话省流模式 UI 验收（HTTPS 入口）
+node scripts/couple-cli.mjs status         # 命令行诊断（Key: Value）：Health/Users/HTTPS 等
+node scripts/couple-cli.mjs links          # 入口链接与邀请码（仅发给对方本人）
 ```
 
 Phase 0 POC 仍可独立运行：
@@ -139,8 +144,9 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
-- 上一个周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
+- 本周期完整记录：[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)
+- 上一个周期：[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
 

@@ -12,7 +12,8 @@
     "test:api": "node scripts/test-api.mjs",
     "test:import": "node scripts/test-import.mjs",
     "test:ui": "node scripts/verify-ui-full.mjs",
-    "reset:test": "node scripts/reset-test-data.mjs"
+    "reset:test": "node scripts/reset-test-data.mjs",
+    "couple": "node scripts/couple-cli.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",

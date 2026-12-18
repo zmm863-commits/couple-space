@@ -14,6 +14,7 @@ const EMPTY = {
   camOn: true,
   sharing: false,
   remoteSharing: false,
+  dataSaver: false,
   error: "",
 };
 
@@ -223,6 +224,29 @@ export default function CallOverlay({ send, showToast, user, partner, online, co
           : "call:hangup";
     sendSignal({ type });
     cleanup();
+  }
+
+  async function applyDataSaver(enabled) {
+    const pc = pcRef.current;
+    const sender = pc?.getSenders?.().find((s) => s.track && s.track.kind === "video");
+    if (sender) {
+      try {
+        const params = sender.getParameters();
+        if (params.encodings && params.encodings.length > 0) {
+          params.encodings[0].maxBitrate = enabled ? 200000 : 2500000;
+          params.encodings[0].scaleResolutionDownBy = enabled ? 2 : 1;
+          params.degradationPreference = enabled ? "maintain-framerate" : "balanced";
+          await sender.setParameters(params);
+        }
+      } catch {
+        /* 部分浏览器不允许修改发送参数时，仅切换界面状态 */
+      }
+    }
+    updateView({ dataSaver: enabled });
+  }
+
+  function toggleDataSaver() {
+    applyDataSaver(!viewRef.current.dataSaver);
   }
 
   function toggleMute() {
@@ -456,6 +480,7 @@ export default function CallOverlay({ send, showToast, user, partner, online, co
           data-pc={view.connectionState}
           data-mode={view.mode}
           data-sharing={view.sharing ? "1" : "0"}
+          data-saver={view.dataSaver ? "1" : "0"}
           role="dialog"
           aria-modal="true"
           aria-label="通话"
@@ -522,6 +547,16 @@ export default function CallOverlay({ send, showToast, user, partner, online, co
                   {view.mode === "video" && view.phase === "active" && (
                     <button type="button" className="btn" onClick={toggleScreenShare}>
                       {view.sharing ? "停止共享" : "共享屏幕"}
+                    </button>
+                  )}
+                  {view.mode === "video" && view.phase === "active" && (
+                    <button
+                      type="button"
+                      className={`btn ${view.dataSaver ? "primary" : ""}`}
+                      onClick={toggleDataSaver}
+                      title="省流模式：降低视频码率与分辨率，适合移动网络；可随时切回高清"
+                    >
+                      {view.dataSaver ? "省流中 · 切高清" : "省流模式"}
                     </button>
                   )}
                   {view.phase === "connecting" && (

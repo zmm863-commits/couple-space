@@ -3245,3 +3245,44 @@ a.btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* —— 登录页扫码打开（Phase 4） —— */
+.login-qr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--border);
+}
+
+.login-qr img {
+  width: 104px;
+  height: 104px;
+  border-radius: 8px;
+  background: #fff;
+  flex: 0 0 auto;
+}
+
+.login-qr-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.login-qr-text strong {
+  font-size: 13px;
+}
+
+.login-qr-url {
+  font-size: 11px;
+  color: var(--muted);
+  word-break: break-all;
+  background: transparent;
+  padding: 0;
+}
