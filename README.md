@@ -2,7 +2,7 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级已上线**（2026-12-18）。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、极光渐变背景、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标（180/192/512）。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
+> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题已上线**（2026-12-18）。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
@@ -12,13 +12,14 @@
 - **相册增强**：视频上传/播放（从相册选，最大 200 MB）；收藏（★ / 收藏过滤）与灯箱内幻灯片播放、上一张/下一张；HTTPS 下「拍照」使用应用内实时相机（前后摄像头切换、镜像自拍）。
 - **通话与屏幕共享**：顶栏 📞 发起 1v1 语音/视频通话（WebRTC 点对点）、接听/拒绝/取消/挂断、静音、关闭摄像头、共享屏幕；来电浮层在任何页签都会出现；视频通话中可切换「省流模式」（降低码率与分辨率，适合移动网络，可随时切回高清）；需要 HTTPS。
 - **系统通知**：顶栏 🔔 开启 Web Push（HTTPS 浏览器）：对方离线时的新聊天/照片/日记/愿望完成推送；纪念日/生日/周年、时间胶囊解锁、每日一问的定时提醒；点击通知回到应用。
+- **外观与主题（社区手账风）**：默认「奶油蜜桃」亮色主题（奶油纸底 + 玫瑰粉/蜜桃橙/薰衣草、白玻璃卡 + 暖边暖影、衬线大标题）；回忆页最近照片做封面 hero + 双人头像 + 大天数 + 今日情话（本地 15 句按日轮换）；相册默认**拍立得**（白框 + 米色胶带 + 轻微旋转 + 衬线图注），可一键切网格（记住选择）；8 片漂浮爱心/花瓣粒子（降动效关闭）；纪念日当天彩带；顶栏 🌙/☀️ 一键切换「夜幕极光」深色（`couple_theme` 记住）；全屏通话/相机/灯箱保持深色沉浸。
 - **更多玩法**：抽活动卡（宅家/出门两堆共 24 张，抽卡不重复、收藏、历史）；每日一问（30 题库按日轮换，先答后见对方答案、历史记录）；时间胶囊（给未来/给 TA 的惊喜信，解锁前对方看不到内容，到期提醒）；时光轴（照片/视频、日记、完成的愿望、已解锁胶囊按日聚合）；爱情树（双方每日浇水成长）。入口在「回忆」页与「游戏」页。
 - **扫码打开**：登录/注册页底部有二维码；注册模式填入邀请码后二维码自动带上 `?invite=`，对方扫码打开后邀请码自动预填。
 - **AI 助手 / 命令行**：`node scripts/couple-cli.mjs status|links|export|reset|help`（Key: Value 输出，`npm run couple -- status`）；项目根 `SKILL.md` 是给 AI 编程助手/DSH 使用的 Agent Skill（部署、备份、排障、交接）。
 - **游戏**：五子棋（15×15 服务端权威状态机）、默契问答（8 题、双方提交后揭晓计分）。
 - **媒体库**：Jellyfin 承载电影与音乐；应用内浏览、海报、流媒体代理（支持 Range 拖动）。
 - **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
-- **移动端**：Web/PWA（悬浮玻璃 Dock、SVG 线性图标、极光渐变背景、毛玻璃卡片、全屏通话/相机/灯箱、PNG 主屏图标 + standalone 安全区适配）；Capacitor Android APK；Capacitor iOS 工程。
+- **移动端**：Web/PWA（双主题：默认奶油蜜桃手账风 / 夜幕极光，悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏通话/相机/灯箱、拍立得相册、PNG 主屏图标 + standalone 安全区适配）；Capacitor Android APK；Capacitor iOS 工程。
 - **自托管**：Caddy 唯一入口、PostgreSQL、每日自动备份、Jellyfin、qBittorrent 全部跑在极空间容器里。
 
 ## 访问与首次使用
@@ -65,6 +66,14 @@
 
 ### 手机客户端
 
+默认「奶油蜜桃」主题（顶栏 🌙 可切回夜幕极光）；截图为 390×844 手机视口的实际渲染。
+
+![手机端：登录（奶油蜜桃主题）](</root/办公/couple-space/docs/screenshots/theme-sweet-login.png>)
+
+![奶油蜜桃 · 回忆：封面 hero + 双人头像 + 今日情话](</root/办公/couple-space/docs/screenshots/theme-sweet-memories.png>)
+
+![拍立得相册（默认视图，可一键切网格）](</root/办公/couple-space/docs/screenshots/theme-sweet-polaroid.png>)
+
 ![手机端：登录](</root/办公/couple-space/docs/screenshots/mobile-login.png>)
 
 ![手机端：播放器（一起看 / 一起听）](</root/办公/couple-space/docs/screenshots/mobile-cinema.png>)
@@ -79,11 +88,13 @@
 
 ![手机端：视频通话（全屏）](</root/办公/couple-space/docs/screenshots/mobile-call.png>)
 
+![桌面端 · 奶油蜜桃回忆页（1440×900）](</root/办公/couple-space/docs/screenshots/theme-sweet-desktop-memories.png>)
+
 ## 技术栈
 
 | 层 | 实现 |
 | --- | --- |
-| 前端 | React 19 + Vite 7 + 原生 CSS（移动端悬浮 Dock / 毛玻璃 / 极光背景 / 全屏浮层；PWA PNG 图标 / manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享）；`qrcode`（登录页扫码） |
+| 前端 | React 19 + Vite 7 + 原生 CSS（双主题：奶油蜜桃手账亮色 / 夜幕极光深色；移动端悬浮 Dock / 毛玻璃 / 极光背景 / 全屏浮层 / 拍立得相册 / 衬线标题 / 漂浮粒子；PWA PNG 图标 / manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享）；`qrcode`（登录页扫码） |
 | 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg` + `web-push`（VAPID）；模块化目录 `server/` |
 | 数据库 | PostgreSQL 16（会话、聊天、弹幕、房间状态、下载任务、RSS 规则、游戏状态） |
 | 媒体 | Jellyfin（媒体库/扫描/流媒体）；应用代理视频/音频流与海报 |
@@ -145,6 +156,7 @@ node scripts/verify-ui-extras.mjs          # Phase 3 全功能 UI 验收（默�
 node scripts/verify-ui-scan-saver.mjs      # 登录页二维码/邀请码链接 + 通话省流模式 UI 验收（HTTPS 入口）
 node scripts/seed-demo.mjs                 # 生成演示数据（仅用于外观验收/截图/体验；用完 reset-test-data 清理）
 node scripts/verify-ui-mobile.mjs          # 手机端布局验收（390×844@2x，21 张截图）+ 桌面回归
+node scripts/verify-ui-theme.mjs           # 主题验收：默认奶油蜜桃/衬线/粒子/拍立得切换/深色切换与持久化/桌面（20 张 theme-*.png）
 node scripts/verify-ui-desktop.mjs         # 桌面端回归（6 个 tab、无溢出、无页面错误）
 node scripts/couple-cli.mjs status         # 命令行诊断（Key: Value）：Health/Users/HTTPS 等
 node scripts/couple-cli.mjs links          # 入口链接与邀请码（仅发给对方本人）
@@ -163,8 +175,8 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)
-- 上一个周期：[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 本周期完整记录：[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)
+- 上一个周期：[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
 - 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
@@ -176,7 +188,7 @@ npm run poc:test
 - **系统通知（Web Push）**：真实投递需在 HTTPS 浏览器中允许通知并用顶栏 🔔 订阅；iOS 需把站点「添加到主屏幕」后在 PWA 中允许通知（iOS 16.4+）。Android App 的 WebView 不支持 Web Push；App 内系统通知需另做 FCM 原生推送（未做）。
 - **通话**：仅使用公共 STUN，未部署 TURN；复杂 NAT/部分移动网络可能无法直连。屏幕共享需在真实桌面浏览器中选共享源（自动化只验证了视频通话的 WebRTC 连通与界面）。通话与屏幕共享都需要 HTTPS。
 - **媒体流**：经 Cloudflare 隧道的 HTTPS 入口可能受带宽/服务条款影响；一起看/听等大流量仍建议用局域网或公网 IPv6 直连。HTTPS 入口主要用于安全上下文能力与远程访问。
-- **手机端视觉**：在无头 Chrome（390×844 @2x）验证布局与样式；iOS Safari / 独立 PWA 的安全区、字体与 emoji 渲染、Android WebView 观感需真机确认；平板/横屏/720–960px 小窗口未专门优化。
+- **手机端视觉 / 双主题**：在无头 Chrome（390×844 @2x 与桌面 1440×900）验证布局、主题切换与持久化；iOS Safari / 独立 PWA 的安全区、中文衬线字体回退、emoji 渲染、亮色状态栏与 Android WebView 观感需真机确认；平板/横屏/720–960px 小窗口未专门优化。浅色主题下全屏通话/相机/灯箱保持深色（有意）；五子棋/默契问答等游戏内部页未逐一做浅色重排；今日情话为前端本地 15 句按日轮换、不可自定义；拍立得对照片做方形裁切（可切网格或灯箱看原图）。
 - Android APK 约 9.5 MB（含相机插件与 `CAMERA/RECORD_AUDIO/INTERNET` 权限，Debug 签名）；当前 APK 默认指向局域网地址，外网使用需用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建（应用内相机/通话可用；系统通知在 WebView 中不可用）。
 - 测试数据已清理；首次打开为注册页，邀请码见 `.env` 的 `INVITE_CODE`。
 - 推送通知（Web Push / APNs）尚未实现。

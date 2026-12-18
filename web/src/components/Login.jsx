@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { api } from "../api.js";
+import { Petals } from "./Decor.jsx";
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
   const [mode, setMode] = useState("login");
   const [status, setStatus] = useState(null);
   const [name, setName] = useState("");
@@ -79,8 +80,20 @@ export default function Login({ onLogin }) {
 
   return (
     <div className="login-page">
+      <Petals />
       <div className="login-orb orb-1" />
       <div className="login-orb orb-2" />
+      {onToggleTheme && (
+        <button
+          type="button"
+          className="login-theme-toggle"
+          aria-label="切换主题"
+          title={theme === "sweet" ? "切换到夜幕极光" : "切换到奶油蜜桃"}
+          onClick={onToggleTheme}
+        >
+          {theme === "sweet" ? "🌙" : "☀️"}
+        </button>
+      )}
       <div className="login-card">
         <div className="login-brand">
           <span aria-hidden="true">💞</span> 双人窝

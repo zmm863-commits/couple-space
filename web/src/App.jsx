@@ -8,7 +8,18 @@ import Downloads from "./components/Downloads.jsx";
 import Memories from "./components/Memories.jsx";
 import CallOverlay from "./CallOverlay.jsx";
 import { callBus } from "./callBus.js";
+import { Petals } from "./components/Decor.jsx";
 import { getPushStatus, enablePush, disablePush, sendTestPush } from "./push.js";
+
+const THEME_KEY = "couple_theme";
+
+function getInitialTheme() {
+  try {
+    return localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "sweet";
+  } catch {
+    return "sweet";
+  }
+}
 
 const TABS = [
   { id: "cinema", label: "一起看", icon: "cinema" },
@@ -85,6 +96,22 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [partner, setPartner] = useState(null);
   const [tab, setTab] = useState("cinema");
+  const [theme, setTheme] = useState(getInitialTheme);
+  const toggleTheme = useCallback(() => {
+    setTheme((t) => (t === "sweet" ? "dark" : "sweet"));
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {
+      /* 隐私模式等忽略 */
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "sweet" ? "#fff8f3" : "#0b0d14");
+  }, [theme]);
+
   const [unread, setUnread] = useState(0);
   const [memoriesUnread, setMemoriesUnread] = useState(0);
   const [memoriesTick, setMemoriesTick] = useState(0);
@@ -388,7 +415,7 @@ export default function App() {
     return <div className="boot">正在打开双人窝…</div>;
   }
   if (!user) {
-    return <Login onLogin={handleLogin} />;
+    return <Login onLogin={handleLogin} theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   const movies = media.items.filter((m) => m.type === "movie");
@@ -397,11 +424,21 @@ export default function App() {
 
   return (
     <div className="app">
+      <Petals />
       <header className="topbar">
         <div className="brand">
           <span aria-hidden="true">💞</span> 双人窝
         </div>
         <div className="topbar-right">
+          <button
+            type="button"
+            className="btn icon theme-toggle"
+            title={theme === "sweet" ? "切换到夜幕极光" : "切换到奶油蜜桃"}
+            aria-label="切换主题"
+            onClick={toggleTheme}
+          >
+            {theme === "sweet" ? "🌙" : "☀️"}
+          </button>
           <button
             type="button"
             className="btn icon"

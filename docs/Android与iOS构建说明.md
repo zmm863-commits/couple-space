@@ -180,3 +180,12 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 | 手机主屏图标没变 | 系统缓存了旧图标 | 删除主屏图标后重新「添加到主屏幕」/重新安装 APK |
 | 手机端通话/相机不可用 | App WebView 或 HTTP 地址非安全上下文 | 原生 App 内相机用 Capacitor Camera；视频通话在 HTTPS 浏览器使用；App 内通话权限待真机确认 |
 | 通知在 App 内不可用 | WebView 不支持 Web Push | 使用 HTTPS 浏览器访问 `https://couple.ppcat.online` 并允许通知 |
+
+## Phase 6（2026-12-18）更新：奶油蜜桃主题 + 拍立得相册
+
+- 新 APK：`dist/双人窝-Android-debug.apk`，9.5 MB（9,907,045 字节），Debug 签名；sha256 `96f61c1476932f29d665dba69225e4f2b1876aa88bb0bb106ce6f8ea530f01e2`。
+- 内含最新前端：`index-DCcgJdh5.js`（366,136 字节）、`index-ClWCxcQT.css`（86,033 字节）、新版 manifest/图标；默认主题「奶油蜜桃」，拍立得相册、封面 hero、双人头像、今日情话、粒子。
+- 本轮无新原生权限/插件；`npx cap sync` 已同步 Android/iOS；`assembleDebug --no-daemon` 成功（8s，27 tasks executed）。
+- 真机确认项（同前）：WebView 的 `theme-color` 状态栏、浅色主题下中文衬线（Songti/Noto Serif）是否回退、emoji 渲染、安全区与键盘（聊天输入栏）、`prefers-reduced-motion` 是否隐藏花瓣；如衬线回退成黑体属系统缺字体，不影响布局。
+- 主题切换/拍立得偏好存在 WebView 的 localStorage：清除应用数据会回到默认「奶油蜜桃 + 拍立得」。
+- iOS：`cap sync ios` 已同步；需 Mac + Xcode 签名构建；亮色主题下 `apple-mobile-web-app-status-bar-style` 沿用 `black-translucent`（状态栏文字为浅色）；如真机在亮色主题下看不清状态栏，后续可改为按主题切 `default`（需真机验证后决定）。

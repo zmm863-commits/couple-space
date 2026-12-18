@@ -5,6 +5,44 @@ import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
 
 const MOODS = ["😊", "😍", "🥰", "😢", "😴", "🤔", "😡", "🥳", "🌧️", "☀️"];
 
+const PHOTO_VIEW_KEY = "couple_photo_view";
+const LOVE_QUOTES = [
+  "想把每一个普通的日子，都和你过成纪念日。",
+  "世界很大，幸福很小，有你在刚刚好。",
+  "和你在一起之后，连晚风都变甜了。",
+  "日子很长，我们慢慢走，每一程都有彼此。",
+  "所谓浪漫，就是和你一起把柴米油盐过成诗。",
+  "晚霞很好看，但不如你笑起来的样子。",
+  "想把快乐都存起来，留着以后和你一起慢慢花。",
+  "希望以后的每一次日落，都有人陪我一起看。",
+  "我见过最好的风景，是和你并肩走过的那条路。",
+  "你是我平淡生活里，最闪闪发光的那一部分。",
+  "愿我们像现在这样，一年又一年，一直在一起。",
+  "只要想到你，连等待都变成了甜的。",
+  "最好的事情，是明天醒来还能和你说早安。",
+  "陪你把日子过成我们喜欢的样子。",
+  "今天也想认真告诉你：遇见你真好。",
+];
+
+function todayQuote() {
+  const d = new Date();
+  const dayNo = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+  return LOVE_QUOTES[((dayNo % LOVE_QUOTES.length) + LOVE_QUOTES.length) % LOVE_QUOTES.length];
+}
+
+function todayDateText() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function getInitialPhotoView() {
+  try {
+    return localStorage.getItem(PHOTO_VIEW_KEY) === "grid" ? "grid" : "polaroid";
+  } catch {
+    return "polaroid";
+  }
+}
+
 function parseDateText(value) {
   const [y, m, d] = String(value || "").split("-").map(Number);
   return new Date(y, (m || 1) - 1, d || 1);
@@ -91,6 +129,19 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
   const capsulePhotoRef = useRef(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [photoFilter, setPhotoFilter] = useState("all");
+  const [photoView, setPhotoView] = useState(getInitialPhotoView);
+
+  const togglePhotoView = useCallback(() => {
+    setPhotoView((view) => {
+      const next = view === "polaroid" ? "grid" : "polaroid";
+      try {
+        localStorage.setItem(PHOTO_VIEW_KEY, next);
+      } catch {
+        /* 忽略 */
+      }
+      return next;
+    });
+  }, []);
   const [slideshow, setSlideshow] = useState(false);
   const [timeline, setTimeline] = useState([]);
   const [capsules, setCapsules] = useState([]);
@@ -613,10 +664,44 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
     return item.title;
   }
 
+
+  const coverPhoto = photos.find((photo) => photo.mediaType !== "video") || photos[0] || null;
+  const todayLove = todayQuote();
+  const celebrating = upcoming.some((item) => item.next.days === 0);
   return (
     <div className="memories-page">
+      {celebrating && (
+        <div className="celebrate" aria-hidden="true">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <span
+              key={i}
+              className="confetti-piece"
+              style={{
+                left: `${4 + i * 8}%`,
+                animationDelay: `${(i % 4) * 0.22}s`,
+                background: ["#f472b6", "#fb923c", "#a78bfa", "#facc15", "#34d399"][i % 5],
+              }}
+            />
+          ))}
+        </div>
+      )}
       <div className="memories-hero">
         <div className="together-card">
+          {coverPhoto && (
+            <>
+              <div
+                className="together-cover"
+                style={{ backgroundImage: `url(${mediaUrl(coverPhoto.url)})` }}
+                aria-hidden="true"
+              />
+              <div className="together-cover-shade" aria-hidden="true" />
+            </>
+          )}
+          <div className="couple-avatars" aria-hidden="true">
+            <span className="couple-avatar mine">{user?.name?.slice(-1) || "我"}</span>
+            <span className="couple-heart">💞</span>
+            <span className="couple-avatar partner">{partner?.name?.slice(-1) || "TA"}</span>
+          </div>
           {together ? (
             togetherDays !== null ? (
               <>
@@ -638,6 +723,9 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
               </button>
             </>
           )}
+          <div className="together-names">
+            {user?.name || "我"} <span aria-hidden="true">❤</span> {partner?.name || "等 TA 来"}
+          </div>
         </div>
         <div className="anniversary-panel">
           <div className="anniversary-title">最近的纪念日</div>
@@ -660,6 +748,12 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
           )}
         </div>
       </div>
+
+      <figure className="love-quote">
+        <span className="love-quote-mark" aria-hidden="true">“</span>
+        <blockquote>{todayLove}</blockquote>
+        <figcaption>今日情话 · {formatDateCN(todayDateText())}</figcaption>
+      </figure>
 
       <div className="section-tabs" role="tablist" aria-label="回忆分类">
         {[
@@ -709,7 +803,18 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
                 </button>
               </div>
             </div>
-            <span className="meta">拍下此刻，第一时间分享给 TA · 共 {photos.length} 张</span>
+            <div className="photo-bar">
+              <span className="meta">拍下此刻，第一时间分享给 TA · 共 {photos.length} 张</span>
+              <button
+                type="button"
+                className="btn small photo-view-btn"
+                onClick={togglePhotoView}
+                aria-label={photoView === "polaroid" ? "切换为网格视图" : "切换为拍立得视图"}
+                title={photoView === "polaroid" ? "切换为网格视图" : "切换为拍立得视图"}
+              >
+                {photoView === "polaroid" ? "▦ 网格" : "📷 拍立得"}
+              </button>
+            </div>
           </div>
           <input
             ref={cameraInputRef}
@@ -783,7 +888,7 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
                   还没有收藏的照片。点照片右上角的 ☆ 收藏喜欢的照片吧。
                 </div>
               ) : (
-                <div className="photo-grid">
+                <div className={`photo-grid ${photoView === "polaroid" ? "polaroid" : ""}`}>
                   {visiblePhotos.map((photo) => (
                     <div
                       key={photo.id}
@@ -809,6 +914,9 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
                           alt={photo.caption || "我们的照片"}
                           loading="lazy"
                         />
+                      )}
+                      {photo.mediaType === "video" && (
+                        <span className="photo-video-badge" aria-hidden="true">▶</span>
                       )}
                       {photo.caption && <span className="photo-caption">{photo.caption}</span>}
                       <span className="photo-meta">
