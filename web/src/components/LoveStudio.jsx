@@ -4,6 +4,7 @@
 // 所有模板与装饰均为本项目 Canvas 自绘（系统字体 + emoji）；无外部素材、无网络字体。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, mediaUrl } from "../api.js";
+import VideoStudio from "./VideoStudio.jsx";
 
 const SANS = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 const SERIF = '"Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
@@ -1002,6 +1003,7 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
   const [commentSending, setCommentSending] = useState(false);
   const [liking, setLiking] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [mode, setMode] = useState("image");
   const canvasRef = useRef(null);
   const fileRef = useRef(null);
   const drawSeqRef = useRef(0);
@@ -1407,8 +1409,48 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
     }
   }
 
+  const modeTabs = (
+    <div className="studio-modes" role="tablist" aria-label="同款方式">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={mode === "image"}
+        className={`studio-mode ${mode === "image" ? "active" : ""}`}
+        onClick={() => setMode("image")}
+      >
+        🖼️ 图片同款
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={mode === "video"}
+        className={`studio-mode ${mode === "video" ? "active" : ""}`}
+        onClick={() => setMode("video")}
+      >
+        🎬 视频同款 <em>NEW</em>
+      </button>
+    </div>
+  );
+
+  if (mode === "video") {
+    return (
+      <div className="studio">
+        {modeTabs}
+        <VideoStudio
+          photos={photos}
+          user={user}
+          partner={partner}
+          togetherDays={togetherDays}
+          onPublished={onPublished}
+          showToast={showToast}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="studio">
+      {modeTabs}
       <section className="studio-hero">
         <div className="studio-hero-kicker">LOVE STUDIO · 甜窝同款</div>
         <h2>
@@ -1499,7 +1541,14 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                 title={w.caption || "同款作品"}
                 onClick={() => setWorkId(w.id)}
               >
-                <img src={mediaUrl(w.url)} alt={w.caption || "同款作品"} loading="lazy" />
+                {w.mediaType === "video" ? (
+                  <>
+                    <video className="studio-work-video" src={`${mediaUrl(w.url)}#t=0.1`} muted playsInline preload="metadata" aria-hidden="true" />
+                    <span className="studio-work-play" aria-hidden="true">▶</span>
+                  </>
+                ) : (
+                  <img src={mediaUrl(w.url)} alt={w.caption || "同款作品"} loading="lazy" />
+                )}
                 <span className="studio-work-stats" aria-hidden="true">
                   <i>❤ {w.likeCount || 0}</i>
                   <i>💬 {w.commentCount || 0}</i>
@@ -1793,7 +1842,11 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
             </div>
             <div className="studio-work-body">
               <div className="studio-work-photo">
-                <img src={mediaUrl(work.url)} alt={work.caption || "同款作品"} />
+                {work.mediaType === "video" ? (
+                  <video src={`${mediaUrl(work.url)}#t=0.1`} controls playsInline preload="metadata" />
+                ) : (
+                  <img src={mediaUrl(work.url)} alt={work.caption || "同款作品"} />
+                )}
               </div>
               <div className="studio-work-side">
                 <div className="studio-work-actions">

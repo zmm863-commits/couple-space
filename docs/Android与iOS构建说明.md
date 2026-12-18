@@ -247,3 +247,10 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 重建命令同前：`cd web && npm run build && npx cap sync android` → `JAVA_HOME=/opt/jdk21 … ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.installations.paths=/opt/jdk21` → 复制 `app/build/outputs/apk/debug/app-debug.apk` 到 `dist/双人小窝-Android-debug.apk` → `adb -s <ip:port> install -r …` → 启动 → `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` → `node scripts/verify-android-device.mjs`（需 seed）。
 - 真机（XT2551-3 / 192.168.3.7:36969）：12 模板、胶片滤镜生效、自由贴纸 1 枚、作品小窗（已喜欢 1 / 留言 1）、哄哄 18 选项、pageErrors 0；竖屏 373×913（测前若横屏，锁 accelerometer_rotation=0/user_rotation=0，测后恢复 accelerometer_rotation=1）。
 - 新增 `scripts/verify-ui-studio2.mjs`（Web 端 2.0 验收）；`scripts/verify-ui-studio.mjs` 更新为 12 模板。
+
+## 周期 015（2026-12-19）：视频同款 APK
+
+- **当前 APK**：`dist/双人小窝-Android-debug.apk`，**9,907,116 字节**，sha256 `d95563fbb6ca1359b6a17ff58a883d2db075107c376d7a094c0ea2c3777e227a`；Debug 签名；application-label「双人小窝」；内嵌 `assets/public/assets/index-DFn5KWYE.js`（459,047 B）、`index-DcOFAHcX.css`（120,035 B）、`LICENSE`（34,523 B）。旧 014 包（sha 5c885e94…）被替换。
+- 构建同前（`npm run build && npx cap sync android` → `JAVA_HOME=/opt/jdk21 … ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.installations.paths=/opt/jdk21`，增量 ~7s）。
+- 真机（XT2551-3 / 192.168.3.7:36969）视频同款实测：视频模板 3 张；心动卡点静态首帧 720×1280；点生成 → 9.7 秒后得到 720×1280 / 1.95MB WEBM（readyState 4）并发布到相册（mediaType video）。脚本 `scripts/verify-android-device.mjs` 已含视频步骤；注意真机页面 origin 是 `http://localhost`，脚本里直接 `fetch` API 必须写绝对地址 `http://192.168.3.6:8088/...`（产品代码 `api()` 自带 base）。
+- 兼容性：Android WebView（Chrome）支持 `captureStream`+`MediaRecorder`（webm/vp9+opus 已验）；iOS Safari 的 MP4 回退未真机验证；旧 WebView 不支持时会提示「这台设备暂不支持视频生成」。生成期间保持应用在前台约 8–10 秒。生成结果视频带 poster 帧（录制后画一帧 JPEG）；作品墙/小窗视频用 `#t=0.1` 显示首帧。

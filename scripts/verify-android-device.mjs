@@ -226,6 +226,39 @@ async function main() {
       await evaluate(`document.querySelector(".studio-work-sheet .studio-close")?.click()`);
       await waitFor(`!document.querySelector(".studio-modal")`, 5000, "关闭作品小窗");
 
+      // 视频同款（周期 015）：视频模板 3 张 → 心动卡点 → 本地生成视频 → 发布
+      await evaluate(`(() => { [...document.querySelectorAll(".studio-mode")].find((x) => x.textContent.includes("视频同款"))?.click(); return true; })()`);
+      await waitFor(`document.querySelectorAll(".vstudio-grid .vstudio-card").length === 3`, 8000, "视频模板 3 张");
+      await evaluate(`(() => { [...document.querySelectorAll(".vstudio-card")].find((x) => x.textContent.includes("心动卡点"))?.click(); return true; })()`);
+      await waitFor(`Boolean(document.querySelector(".vstudio-canvas-wrap canvas"))`, 8000, "视频编辑器");
+      await sleep(1100);
+      let videoStatic = null;
+      for (let i = 0; i < 20; i += 1) {
+        videoStatic = await evaluate(`(() => { const c = document.querySelector(".vstudio-canvas-wrap canvas"); if (!c) return null; try { return { w: c.width, h: c.height, len: c.toDataURL("image/png").length }; } catch (e) { return { error: String(e && e.message) }; } })()`);
+        if (videoStatic && !videoStatic.error && videoStatic.len > 30000) break;
+        await sleep(300);
+      }
+      report.videoStatic = videoStatic;
+      const vt0 = Date.now();
+      await evaluate(`document.querySelector(".vstudio-generate-btn")?.click()`);
+      const gotResult = await waitFor(`Boolean(document.querySelector(".vstudio-result"))`, 45000, "生成视频结果");
+      await sleep(1000);
+      const vRes = await evaluate(`(() => { const v = document.querySelector(".vstudio-result-video"); return { hasResult: Boolean(document.querySelector(".vstudio-result")), title: document.querySelector(".vstudio-result-title")?.textContent || "", videoWidth: v?.videoWidth || 0, videoHeight: v?.videoHeight || 0, readyState: v?.readyState ?? -1, errText: document.querySelector(".vstudio-modal .form-error")?.textContent || "" }; })()`);
+      report.videoResult = { ...vRes, ms: Date.now() - vt0, gotResult };
+      if (!vRes.hasResult || vRes.videoWidth !== 720 || vRes.videoHeight !== 1280) failures.push(`真机视频生成异常：${JSON.stringify(report.videoResult)}`);
+      await evaluate(`document.querySelector(".vstudio-result")?.scrollIntoView({ block: "center" })`);
+      await sleep(600);
+      await shot("device-video.png");
+      if (vRes.hasResult) {
+        const beforeCount = await evaluate(`(async () => { const t = localStorage.getItem("couple_token"); const r = await fetch("http://192.168.3.6:8088/api/photos", { headers: { Authorization: "Bearer " + t } }); return ((await r.json()).items || []).length; })()`);
+        await evaluate(`document.querySelector(".vstudio-publish-btn")?.click()`);
+        await waitFor(`!document.querySelector(".vstudio-modal")`, 30000, "发布视频后关闭");
+        await sleep(1000);
+        const pub = await evaluate(`(async () => { const t = localStorage.getItem("couple_token"); const r = await fetch("http://192.168.3.6:8088/api/photos", { headers: { Authorization: "Bearer " + t } }); const items = (await r.json()).items || []; return { count: items.length, first: { mediaType: items[0]?.mediaType, caption: items[0]?.caption || "", url: items[0]?.url || "" } }; })()`);
+        report.videoPublish = { before: beforeCount, ...pub };
+        if (pub.count !== beforeCount + 1 || pub.first.mediaType !== "video") failures.push(`真机视频发布异常：${JSON.stringify(report.videoPublish)}`);
+      }
+
       // 聊天 → 哄哄急救站入口 → 写台阶卡
       await click("聊天", ".tabs .tab");
       await waitFor(`Boolean(document.querySelector(".soothe-banner"))`, 10000, "聊天页哄哄入口");
@@ -262,7 +295,7 @@ async function main() {
     for (const f of failures) console.log(" -", f);
     process.exitCode = 1;
   } else {
-    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊（12 模板 / Canvas / 胶片滤镜 / 自由贴纸 / 作品小窗）+ 哄哄入口与写卡面板");
+    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊（12 模板 / Canvas / 胶片滤镜 / 自由贴纸 / 作品小窗）+ 视频同款（本地生成 720×1280 / 发布）+ 哄哄入口与写卡面板");
   }
 }
 

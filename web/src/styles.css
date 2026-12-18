@@ -8273,3 +8273,414 @@ html[data-theme="dark"] .studio-comments {
     flex-basis: 100%;
   }
 }
+
+/* ===== 周期 015：视频同款（模式切换 / 视频模板广场 / 编辑器 / 作品视频） ===== */
+.studio-modes {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--border);
+}
+
+html[data-theme="dark"] .studio-modes {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.studio-mode {
+  border: 0;
+  background: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.studio-mode.active {
+  color: #fff;
+  background: linear-gradient(135deg, #f472b6, #fb923c);
+  box-shadow: 0 6px 14px rgba(244, 114, 182, 0.3);
+}
+
+.studio-mode em {
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  margin-left: 3px;
+  vertical-align: 1px;
+}
+
+.studio-work-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #1c1424;
+  pointer-events: none;
+}
+
+.studio-work-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(20, 10, 25, 0.56);
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.studio-work-photo video {
+  display: block;
+  width: 100%;
+  max-height: 68dvh;
+  border-radius: 16px;
+  background: #000;
+  object-fit: contain;
+}
+
+/* 视频模板广场 */
+.vstudio {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vstudio-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(244, 114, 182, 0.16) 55%, rgba(251, 146, 60, 0.16));
+  box-shadow: var(--shadow);
+}
+
+.vstudio-hero::after {
+  content: "🎬";
+  position: absolute;
+  right: 6px;
+  top: 4px;
+  font-size: 90px;
+  transform: rotate(12deg);
+  opacity: 0.2;
+  pointer-events: none;
+}
+
+.vstudio-hero h2 {
+  margin: 8px 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.32;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.vstudio-hero p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.vstudio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vstudio-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: inherit;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(190, 110, 90, 0.12);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-theme="dark"] .vstudio-card {
+  background: rgba(22, 26, 42, 0.82);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+.vstudio-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px rgba(190, 110, 90, 0.18);
+}
+
+.vstudio-card:active {
+  transform: scale(0.985);
+}
+
+.vstudio-card-art {
+  position: relative;
+  display: block;
+  height: 132px;
+  overflow: hidden;
+}
+
+.vstudio-card-emoji {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  font-size: 48px;
+  transform: rotate(8deg);
+  filter: drop-shadow(0 6px 10px rgba(40, 20, 50, 0.22));
+}
+
+.vstudio-card-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.82);
+  color: #c2416b;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(80, 30, 60, 0.2);
+  padding-left: 3px;
+}
+
+.vstudio-card-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 12, 24, 0.55);
+  color: #fff;
+}
+
+/* 视频编辑器 */
+.vstudio-sheet {
+  width: min(1000px, 100%);
+}
+
+.vstudio-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  padding: 14px 16px 18px;
+  align-items: start;
+}
+
+.vstudio-preview-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vstudio-canvas-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px dashed var(--border-strong);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+html[data-theme="dark"] .vstudio-canvas-wrap {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.vstudio-canvas-wrap canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 62dvh;
+  border-radius: 16px;
+  background: #1c1424;
+  box-shadow: 0 14px 32px rgba(40, 20, 50, 0.28);
+}
+
+.vstudio-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 2;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(20, 10, 25, 0.72);
+  color: #fff;
+}
+
+.vstudio-preview-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.vstudio-preview-actions .btn {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 14px;
+  font-size: 13px;
+}
+
+.vstudio-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+}
+
+html[data-theme="dark"] .vstudio-progress {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.vstudio-progress i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #f472b6, #fb923c);
+  transition: width 0.2s linear;
+}
+
+.vstudio-result {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+html[data-theme="dark"] .vstudio-result {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.vstudio-result-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vstudio-result-video {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 44dvh;
+  border-radius: 12px;
+  background: #000;
+}
+
+.vstudio-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.vstudio-result-actions .btn {
+  flex: 1;
+  min-height: 40px;
+  font-size: 12px;
+  border-radius: 12px;
+}
+
+.vstudio-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+
+.vstudio-upload-music {
+  border-style: dashed;
+}
+
+.vstudio-tip {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+@media (max-width: 860px) {
+  .vstudio-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vstudio-card {
+    flex-direction: row;
+  }
+
+  .vstudio-card-art {
+    width: 118px;
+    min-width: 118px;
+    height: auto;
+    min-height: 128px;
+  }
+
+  .vstudio-card-play {
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+  }
+
+  .vstudio-card-emoji {
+    right: 6px;
+    top: 6px;
+    font-size: 34px;
+  }
+
+  .vstudio-card .studio-card-body {
+    padding: 10px 12px;
+  }
+
+  .vstudio-card .studio-card-body em {
+    min-height: 0;
+  }
+
+  .vstudio-body {
+    grid-template-columns: 1fr;
+    padding: 10px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+    gap: 12px;
+  }
+
+  .vstudio-canvas-wrap canvas {
+    max-height: 46dvh;
+  }
+
+  .vstudio-result-video {
+    max-height: 40dvh;
+  }
+}
