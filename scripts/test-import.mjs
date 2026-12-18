@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 验证「种子完成 → 自动入库 → Jellyfin 扫描」链路：
 // 用 demo.mp4 现场生成一个种子，文件预置在下载目录让 qBittorrent 校验完成，再通过后端上传种子。
 import fs from "node:fs";

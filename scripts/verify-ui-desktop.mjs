@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 桌面端回归冒烟（1440×900）：确认 Phase 5 移动端样式未破坏桌面布局与各页渲染
 import fs from "node:fs";
 import path from "node:path";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Web Push 前端工具：注册 Service Worker、申请权限、订阅/取消、发送测试
 import { api } from "./api.js";
 

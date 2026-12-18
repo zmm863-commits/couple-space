@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { query } from "./db.mjs";
 import { listUsers } from "./auth.mjs";
 

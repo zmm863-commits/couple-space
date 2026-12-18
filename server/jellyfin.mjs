@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { Readable } from "node:stream";
 import { config } from "./config.mjs";
 import { getSetting, setSetting } from "./db.mjs";

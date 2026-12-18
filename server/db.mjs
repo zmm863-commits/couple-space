@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import pg from "pg";
 import fs from "node:fs";
 import path from "node:path";

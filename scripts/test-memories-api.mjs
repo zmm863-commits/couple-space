@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 回忆模块 API + WebSocket 广播测试（相册/纪念日/愿望/日记/导出）
 import fs from "node:fs";
 import path from "node:path";

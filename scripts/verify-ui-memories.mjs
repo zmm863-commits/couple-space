@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 开发周期 003 验收：拍照分享相册、聊天拍照、纪念日、一起做的事、情侣日记（两个独立浏览器进程）
 import fs from "node:fs";
 import path from "node:path";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 开发周期 007 验收：社区手账风落地（奶油蜜桃默认主题 + 夜幕极光）+ 拍立得相册 + 双人头像 + 今日情话 + 粒子
 // 前置：测试用户小明/小红 + 演示数据（node scripts/seed-demo.mjs）
 import fs from "node:fs";

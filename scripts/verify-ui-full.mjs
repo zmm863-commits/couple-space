@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 正式版前端端到端验收：两个独立浏览器进程分别登录两位成员，验证一起看、弹幕、聊天、五子棋、下载页。
 import fs from "node:fs";
 import path from "node:path";

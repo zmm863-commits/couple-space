@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Phase 0 POC 浏览器端验收：用无头 Chrome 打开房主与跟随者两个页面，
 // 验证播放同步、弹幕广播/渲染、拖动进度同步，并保存截图。
 import assert from "node:assert/strict";

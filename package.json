@@ -2,6 +2,7 @@
   "name": "couple-space",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-only",
   "description": "两人自用的情侣空间：一起看电影、听音乐、聊天、玩游戏，部署在极空间 NAS 容器中。",
   "type": "module",
   "scripts": {

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import crypto from "node:crypto";
 import { query, getSetting, setSetting } from "./db.mjs";
 import { config } from "./config.mjs";

@@ -1,5 +1,7 @@
 # 双人窝（couple-space）
 
+[![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-c0392b.svg)](LICENSE)
+
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
 > 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题已上线**（2026-12-18）。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
@@ -175,11 +177,22 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)
-- 上一个周期：[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 本周期完整记录：[开发周期 008 · 开源许可证 AGPL-3.0-only](</root/办公/couple-space/docs/开发周期-008-开源许可证AGPL-3.0.md>)、[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)
+- 上一个周期：[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)、[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
 - 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
+
+## 开源许可证（AGPL-3.0-only）
+
+本项目以 **GNU Affero General Public License v3.0 only（SPDX：`AGPL-3.0-only`）** 发布——OSI 认可的开源许可证中 copyleft 最强、约束最严的一种（锁定 3.0 版本，不启用 “or-later”）。完整条款见 [LICENSE](</root/办公/couple-space/LICENSE>)；Web 部署后亦可通过 `/LICENSE` 访问（`web/public/LICENSE`）。
+
+- 修改、复制、分发本项目及其衍生作品，必须以 AGPL-3.0-only 或兼容的更强 copyleft 条款提供完整对应源代码，并保留许可与版权声明。
+- **网络交互同样触发义务**（AGPL 第 13 条）：修改本程序并通过网络向用户提供服务（包括自托管 Web / API 实例）时，必须向这些用户提供获取对应源代码的显著方式（如页面源码链接）。
+- 不得附加额外法律条款或技术措施限制用户行使 AGPL 授予的权利；衍生作品不得改为闭源或更宽松的许可证。
+- AGPL **允许商业使用**，但商业使用同样必须履行上述开源义务（它不是“禁止商用”的许可证；若要限制商业/云厂商使用，需改用 SSPL、BSL 等非 OSI 开源许可——本项目不采用）。
+- 本程序按“现状”提供、不附带任何担保（详见 LICENSE 第 15–17 条）。版权归 2026 zmm863-commits 及贡献者所有。
+- 分发 APK / 安装包或公开部署实例时，请随附或显著提供 LICENSE 与对应源代码；本仓库即对应源代码。当前仓库尚未配置公开远程地址，登录页源码链接与 APK 内嵌许可的落地事项见[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)。
 
 ## 已知限制
 

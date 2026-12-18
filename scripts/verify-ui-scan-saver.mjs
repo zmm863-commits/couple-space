@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 开发周期 005 验收：登录页扫码/邀请码链接 + 视频通话省流模式
 import fs from "node:fs";
 import path from "node:path";

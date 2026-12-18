@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 清理测试产生的业务数据（保留媒体文件与已入库的下载记录）
 import fs from "node:fs";
 import path from "node:path";

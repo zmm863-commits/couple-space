@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 拍照 / 选择图片：原生 App 使用 Capacitor Camera 插件，Web 由调用方使用 <input type="file">
 import { Capacitor } from "@capacitor/core";
 import { Camera, CameraResultType, CameraSource } from "@capacitor/camera";

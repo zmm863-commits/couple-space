@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Phase 3 API 测试：时间胶囊 / 每日一问 / 活动卡 / 爱情树 / 相册收藏与视频 / Web Push 订阅 / 导出
 import WebSocket from "ws";
 

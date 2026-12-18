@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 开发周期 006 验收：手机客户端视觉/布局验收（390×844，2x，触屏模拟）+ 截图 + 桌面回归
 // 前置：测试用户 小明/小红 已注册并有演示数据（node scripts/seed-demo.mjs）
 import fs from "node:fs";

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 /* 双人窝 Service Worker：接收 Web Push 并展示通知 */
 self.addEventListener("install", () => {
   self.skipWaiting();

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, getToken, setToken, wsUrl } from "./api.js";
 import Login from "./components/Login.jsx";

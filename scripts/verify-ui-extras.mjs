@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 开发周期 004 验收：通过 HTTPS 入口验证实时相机、相册增强、时光轴、时间胶囊、爱情树、抽活动卡、每日一问、视频通话
 import fs from "node:fs";
 import path from "node:path";

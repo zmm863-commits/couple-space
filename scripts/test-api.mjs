@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 正式后端 API + WebSocket 集成测试（本地开发用，需先启动 scripts/run-local-dev.sh）
 import fs from "node:fs";
 import path from "node:path";

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-only
 // 生成演示数据（用于移动端外观验收/截图与手工体验；不要在正式数据上运行）
 // 前置：测试用户小明/小红可登录（或由本脚本用 .env 的 INVITE_CODE 注册）；运行后请用 reset-test-data.mjs 清理
 // 用法：node scripts/seed-demo.mjs

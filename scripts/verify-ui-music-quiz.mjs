@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 补充验收：一起听音乐同步 + 默契问答完整流程（需已注册测试用户小明/小红）
 import fs from "node:fs";
 import path from "node:path";

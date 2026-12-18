@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import fsp from "node:fs/promises";
 import path from "node:path";
 import { XMLParser } from "fast-xml-parser";

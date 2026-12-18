@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 扩展模块：时间胶囊、每日一问、抽活动卡、爱情树、Web Push 订阅
 import { query } from "./db.mjs";
 import { authMiddleware } from "./auth.mjs";

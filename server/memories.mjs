@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 回忆模块：共享相册（拍照分享）、纪念日、一起做的事、情侣日记
 import { query } from "./db.mjs";
 import { authMiddleware } from "./auth.mjs";

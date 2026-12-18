@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import puppeteer from "puppeteer-core";
 const BASE = "http://192.168.3.6:8088";
 const browser = await puppeteer.launch({ executablePath: "/usr/local/bin/google-chrome", headless: true, args: ["--no-sandbox", "--disable-setuid-sandbox", "--window-size=1440,900"] });

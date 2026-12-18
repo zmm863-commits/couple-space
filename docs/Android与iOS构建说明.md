@@ -189,3 +189,10 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 真机确认项（同前）：WebView 的 `theme-color` 状态栏、浅色主题下中文衬线（Songti/Noto Serif）是否回退、emoji 渲染、安全区与键盘（聊天输入栏）、`prefers-reduced-motion` 是否隐藏花瓣；如衬线回退成黑体属系统缺字体，不影响布局。
 - 主题切换/拍立得偏好存在 WebView 的 localStorage：清除应用数据会回到默认「奶油蜜桃 + 拍立得」。
 - iOS：`cap sync ios` 已同步；需 Mac + Xcode 签名构建；亮色主题下 `apple-mobile-web-app-status-bar-style` 沿用 `black-translucent`（状态栏文字为浅色）；如真机在亮色主题下看不清状态栏，后续可改为按主题切 `default`（需真机验证后决定）。
+
+## 开源许可与分发合规（2026-12-18，周期 008）
+
+- 项目为 **AGPL-3.0-only**。APK 对外分发时必须同时提供 LICENSE 与对应源代码获取方式（链接或源码包），不能只发 APK；修改后通过网络提供服务的场合需遵守第 13 条。构建/发布 Release 时打 tag 并附许可与源码链接。
+- 下次构建前请确认 `web/public/LICENSE` 存在（已加入仓库）→ `npx cap sync` 会带入 APK 的 `assets/public/LICENSE`；当前仓库里该文件已放置，但尚未重新构建 APK（按约定打包前先确认）。
+- 本轮未重建 APK/未同步原生工程（仅加许可与文档）；既有 `dist/双人窝-Android-debug.apk` 仍为上一轮产物，不应对外发布（未含补充许可声明）。重建完整包时勿出精简包。
+- 第三方依赖：直接依赖 MIT，除 web-push（MPL-2.0，未修改，保留其许可）；本项目无打包第三方字体/图片/代码。

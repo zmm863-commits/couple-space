@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // 轻量装饰层：几片慢速飘落的爱心/花瓣/小星星（纯 CSS 动画，不拦截指针，降低动效设置下关闭）
 const PETALS = [
   { l: 6, d: 0, t: 15, s: 14, k: "heart", o: 0.5 },

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 # 双人窝 HTTPS 入口（Cloudflare 命名隧道 couplespace）
 # 凭证文件不提交到 git（deploy/cloudflared/*.json 已在 .gitignore 中忽略）；
 # 部署前需把 cloudflared tunnel create 生成的凭证放到本目录，文件名与 tunnel 一致。

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { WebSocketServer } from "ws";
 import { query } from "./db.mjs";
 import { extractToken, getUserByToken } from "./auth.mjs";

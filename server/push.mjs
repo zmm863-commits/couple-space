@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 // Web Push：VAPID 配置、订阅、向用户/对方发送、纪念日/时间胶囊/每日一问提醒
 import { setVapidDetails, sendNotification } from "web-push";
 import { query, getSetting, setSetting } from "./db.mjs";

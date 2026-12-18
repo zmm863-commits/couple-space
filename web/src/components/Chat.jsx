@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useRef, useState } from "react";
 import { api, formatClock, mediaUrl } from "../api.js";
 import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
