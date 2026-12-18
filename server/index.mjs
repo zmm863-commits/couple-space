@@ -34,6 +34,7 @@ import { attachWebSocket, initRoom } from "./ws.mjs";
 import { registerMemoryRoutes } from "./memories.mjs";
 import { registerExtraRoutes } from "./extras.mjs";
 import { registerSootheRoutes } from "./soothe.mjs";
+import { registerStudioRoutes } from "./studio.mjs";
 import { initPushScheduler } from "./push.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -420,6 +421,7 @@ app.post(
 registerMemoryRoutes(app, { asyncRoute });
 registerExtraRoutes(app, { asyncRoute });
 registerSootheRoutes(app, { asyncRoute });
+registerStudioRoutes(app, { asyncRoute });
 
 // —— 数据导出 ——
 app.get(

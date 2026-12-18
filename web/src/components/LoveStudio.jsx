@@ -18,6 +18,27 @@ const PALETTES = {
 
 const STICKERS = ["🎀", "💗", "🧸", "🍓", "🌸", "🦋", "✨", "🫧"];
 
+const FILTERS = [
+  { id: "none", label: "原图", css: "none" },
+  { id: "cream", label: "奶油", css: "brightness(1.06) saturate(1.08) sepia(0.08)" },
+  { id: "film", label: "胶片", css: "contrast(1.08) saturate(0.92) sepia(0.18)" },
+  { id: "pink", label: "粉黛", css: "hue-rotate(-8deg) saturate(1.12) brightness(1.04)" },
+  { id: "cool", label: "冷白", css: "brightness(1.08) saturate(0.92) hue-rotate(8deg)" },
+  { id: "bw", label: "黑白", css: "grayscale(1) contrast(1.06)" },
+];
+
+// 只作用于照片的滤镜（不影响文字/背景/贴纸）；Canvas 2D filter，Chrome/Android WebView 支持，不支持时自动忽略
+let activePhotoFilterCss = "none";
+
+const EXTRA_POSITIONS = [
+  [0.16, 0.16],
+  [0.84, 0.18],
+  [0.17, 0.82],
+  [0.82, 0.84],
+  [0.5, 0.1],
+  [0.5, 0.9],
+];
+
 const TEMPLATES = [
   {
     id: "duo",
@@ -114,6 +135,54 @@ const TEMPLATES = [
     size: [1080, 1080],
     defaultTitle: "",
     defaultQuote: "",
+  },
+  {
+    id: "travel",
+    name: "旅行小记",
+    tag: "旅行",
+    need: 2,
+    emoji: "🧳",
+    desc: "两张沿途 / 合照 + 地点感手账",
+    palette: "mint",
+    size: [1080, 1440],
+    defaultTitle: "和你去看过的风景",
+    defaultQuote: "想去的地方很多，最想和你一起。",
+  },
+  {
+    id: "ootd",
+    name: "今日 OOTD",
+    tag: "OOTD",
+    need: 1,
+    emoji: "👗",
+    desc: "今日穿搭 + 手写标签 + 可爱贴纸",
+    palette: "ballet",
+    size: [1080, 1440],
+    defaultTitle: "今日份好看",
+    defaultQuote: "今天的可爱，也是特意穿给你看的。",
+  },
+  {
+    id: "birthday",
+    name: "生日小卡",
+    tag: "生日",
+    need: 1,
+    emoji: "🎂",
+    desc: "一张照片 + 生日祝福 + 蛋糕与小旗",
+    palette: "soda",
+    size: [1080, 1440],
+    defaultTitle: "生日快乐呀",
+    defaultQuote: "又陪你长大一岁，新的一年也请多指教。",
+  },
+  {
+    id: "note",
+    name: "手账便签",
+    tag: "手账",
+    need: 2,
+    emoji: "📒",
+    desc: "两张照片手账拼贴 + 胶带便签纸",
+    palette: "peach",
+    size: [1080, 1440],
+    defaultTitle: "我们的小日子",
+    defaultQuote: "把今天记下来，等以后一起翻。",
   },
 ];
 
@@ -238,7 +307,9 @@ function drawImageCover(ctx, img, x, y, w, h, r = 0) {
     const scale = Math.max(w / iw, h / ih);
     const dw = iw * scale;
     const dh = ih * scale;
+    ctx.filter = activePhotoFilterCss || "none";
     ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.filter = "none";
   } else {
     ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
     ctx.fillRect(x, y, w, h);
@@ -549,7 +620,9 @@ function drawAvatar(ctx, W, H, tpl, o) {
       const iw = img.naturalWidth || img.width || 1;
       const ih = img.naturalHeight || img.height || 1;
       const s = Math.max((r * 2) / iw, (r * 2) / ih);
+      ctx.filter = activePhotoFilterCss || "none";
       ctx.drawImage(img, cx - (iw * s) / 2, cy - (ih * s) / 2, iw * s, ih * s);
+      ctx.filter = "none";
     } else {
       ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
@@ -691,7 +764,9 @@ function drawNine(ctx, W, H, tpl, o) {
     const iw = imgs[0].naturalWidth || imgs[0].width || 1;
     const ih = imgs[0].naturalHeight || imgs[0].height || 1;
     const scale = Math.max(S / iw, S / ih);
+    ctx.filter = activePhotoFilterCss || "none";
     ctx.drawImage(imgs[0], X + (S - iw * scale) / 2, Y + (S - ih * scale) / 2, iw * scale, ih * scale);
+    ctx.filter = "none";
   } else {
     ctx.fillStyle = hexA(pal.card, 0.8);
     ctx.fillRect(X, Y, S, S);
@@ -713,6 +788,111 @@ function drawNine(ctx, W, H, tpl, o) {
   ctx.lineWidth = 12;
   rrPath(ctx, X, Y, S, S, 8);
   ctx.stroke();
+}
+
+function drawTravel(ctx, W, H, tpl, o) {
+  const { pal, imgs, title, quote, sticker, names, dateText } = o;
+  paintBackdrop(ctx, W, H, pal);
+  drawText(ctx, "O U R   L I T T L E   J O U R N E Y", W / 2, 86, { size: 21, weight: 600, color: pal.soft });
+  fitText(ctx, title, W / 2, 170, 860, { size: 76, weight: 800, family: SERIF, color: pal.ink });
+  drawEmoji(ctx, sticker, 944, 150, 88, 10);
+  drawEmoji(ctx, "✈️", 112, 150, 60, -10);
+  drawPhotoFrame(ctx, imgs[0], 370, 590, 560, 470, -3, pal, { frame: 14, radius: 24, placeholder: "选第 1 张风景 / 合照" });
+  drawPhotoFrame(ctx, imgs[1], 720, 760, 440, 420, 3, pal, { frame: 14, radius: 24, placeholder: "选第 2 张风景 / 合照" });
+  drawPill(ctx, `📍 ${(title || "下一站").slice(0, 14)}`, 320, 948, { size: 28, bg: pal.card, color: pal.accent, border: hexA(pal.accent, 0.3) });
+  drawEmoji(ctx, "🧳", 100, 980, 56, -8);
+  drawWrap(ctx, quote, W / 2, 1092, 820, { size: 38, weight: 600, family: SERIF, color: hexA(pal.ink, 0.88), lineHeight: 58, maxLines: 2 });
+  drawText(ctx, `${names.mine}  ❤  ${names.partner}`, W / 2, 1242, { size: 38, weight: 700, family: SERIF, color: pal.ink });
+  drawPill(ctx, `旅行小记 · ${dateText}`, W / 2, 1320, { size: 26, bg: pal.card, color: pal.accent });
+}
+
+function drawOotd(ctx, W, H, tpl, o) {
+  const { pal, imgs, title, quote, sticker, names, dateText } = o;
+  paintBackdrop(ctx, W, H, pal);
+  drawText(ctx, "T O D A Y ' S   O O T D", W / 2, 84, { size: 22, weight: 600, color: pal.soft });
+  fitText(ctx, title, W / 2, 172, 860, { size: 80, weight: 800, family: SERIF, color: pal.ink });
+  drawPhotoFrame(ctx, imgs[0], 540, 680, 620, 850, -2, pal, { frame: 18, radius: 30, placeholder: "选一张今天的穿搭 / 自拍" });
+  drawEmoji(ctx, sticker, 76, 264, 76, -14);
+  drawEmoji(ctx, "🫧", 1008, 244, 62, 12);
+  drawEmoji(ctx, "👗", 86, 1140, 66, -8);
+  drawEmoji(ctx, "✨", 990, 1136, 64, 10);
+  drawPill(ctx, "今日份漂亮 · 好好爱自己", 540, 1124, { size: 28, bg: pal.card, color: pal.accent, border: hexA(pal.accent, 0.35) });
+  drawWrap(ctx, quote, W / 2, 1222, 820, { size: 34, weight: 600, family: SERIF, color: hexA(pal.ink, 0.86), lineHeight: 50, maxLines: 2 });
+  drawText(ctx, `${names.mine}  ❤  ${names.partner}  ·  ${dateText}`, W / 2, 1340, { size: 26, weight: 600, color: pal.soft });
+}
+
+function drawBirthday(ctx, W, H, tpl, o) {
+  const { pal, imgs, title, quote, sticker, names, dateText } = o;
+  paintBackdrop(ctx, W, H, pal);
+  drawEmoji(ctx, "🎈", 104, 132, 78, -8);
+  drawEmoji(ctx, "🎉", 992, 120, 80, 10);
+  drawEmoji(ctx, "🎂", 540, 96, 72, 0);
+  drawText(ctx, "H A P P Y   B I R T H D A Y", W / 2, 168, { size: 22, weight: 600, color: pal.soft });
+  fitText(ctx, title, W / 2, 262, 900, { size: 92, weight: 800, family: SERIF, color: pal.ink });
+  drawPhotoFrame(ctx, imgs[0], 540, 680, 600, 620, -2, pal, {
+    frame: 18, radius: 36, placeholder: "选一张寿星 / 合照", caption: "生日快乐 🎂", captionSize: 32, frameBottom: 84,
+  });
+  drawEmoji(ctx, sticker, 900, 880, 84, 12);
+  drawEmoji(ctx, "🎁", 150, 880, 68, -10);
+  drawWrap(ctx, quote, W / 2, 1060, 840, { size: 38, weight: 600, family: SERIF, color: hexA(pal.ink, 0.88), lineHeight: 58, maxLines: 2 });
+  drawText(ctx, `${names.mine}  ❤  ${names.partner}`, W / 2, 1224, { size: 40, weight: 700, family: SERIF, color: pal.ink });
+  drawPill(ctx, `又长一岁啦 · ${dateText}`, W / 2, 1304, { size: 26, bg: pal.card, color: pal.accent, border: hexA(pal.accent, 0.3) });
+}
+
+function drawNote(ctx, W, H, tpl, o) {
+  const { pal, imgs, title, quote, sticker, names, dateText } = o;
+  paintBackdrop(ctx, W, H, pal);
+  ctx.save();
+  ctx.shadowColor = "rgba(90, 40, 55, 0.22)";
+  ctx.shadowBlur = 44;
+  ctx.shadowOffsetY = 22;
+  fillRR(ctx, 64, 96, 952, 1252, 30, "#fffdf8");
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle = hexA(pal.accent, 0.22);
+  ctx.lineWidth = 2;
+  for (let y = 330; y <= 1290; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(150, y);
+    ctx.lineTo(966, y);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = hexA(pal.accent, 0.38);
+  ctx.beginPath();
+  ctx.moveTo(150, 150);
+  ctx.lineTo(150, 1310);
+  ctx.stroke();
+  for (let y = 170; y <= 1290; y += 120) {
+    ctx.beginPath();
+    ctx.arc(104, y, 12, 0, Math.PI * 2);
+    ctx.fillStyle = hexA(pal.ink, 0.14);
+    ctx.fill();
+  }
+  ctx.restore();
+  drawTape(ctx, 470, 108, 150, 34, -4);
+  drawTape(ctx, 760, 108, 150, 34, 4);
+  fitText(ctx, title, 568, 190, 760, { size: 62, weight: 800, family: SERIF, color: pal.ink });
+  drawEmoji(ctx, sticker, 944, 196, 76, 10);
+  drawPhotoFrame(ctx, imgs[0], 336, 480, 360, 380, -4, pal, { frame: 12, radius: 16, placeholder: "选第 1 张" });
+  drawPhotoFrame(ctx, imgs[1], 700, 690, 400, 430, 3, pal, { frame: 12, radius: 16, placeholder: "选第 2 张" });
+  drawTape(ctx, 430, 316, 110, 28, -6);
+  drawTape(ctx, 780, 506, 110, 28, 6);
+  drawWrap(ctx, quote, 565, 1010, 700, { size: 38, weight: 600, family: SERIF, color: hexA(pal.ink, 0.9), lineHeight: 58, maxLines: 2 });
+  drawText(ctx, `${names.mine}  ❤  ${names.partner}`, 750, 1176, { size: 36, weight: 700, family: SERIF, color: pal.ink });
+  drawText(ctx, dateText, 750, 1238, { size: 24, weight: 500, color: pal.soft });
+  drawEmoji(ctx, "📒", 890, 1210, 62, 8);
+}
+
+function drawFreeExtras(ctx, W, H, extras = []) {
+  const minSide = Math.min(W, H);
+  for (const ex of extras) {
+    ctx.save();
+    ctx.font = `${Math.round((ex.size || 0.075) * minSide)}px "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(ex.emoji, ex.x * W, ex.y * H);
+    ctx.restore();
+  }
 }
 
 function drawTemplate(ctx, W, H, tpl, opts) {
@@ -740,6 +920,18 @@ function drawTemplate(ctx, W, H, tpl, opts) {
       break;
     case "nine":
       drawNine(ctx, W, H, tpl, opts);
+      break;
+    case "travel":
+      drawTravel(ctx, W, H, tpl, opts);
+      break;
+    case "ootd":
+      drawOotd(ctx, W, H, tpl, opts);
+      break;
+    case "birthday":
+      drawBirthday(ctx, W, H, tpl, opts);
+      break;
+    case "note":
+      drawNote(ctx, W, H, tpl, opts);
       break;
     default:
       paintBackdrop(ctx, W, H, opts.pal);
@@ -774,6 +966,16 @@ function dateTextOf(iso) {
   return m ? `${m[1]}.${m[2]}.${m[3]}` : "";
 }
 
+function formatWhen(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return `${d.getMonth() + 1}月${d.getDate()}日 ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function cleanWorkTitle(caption) {
+  return String(caption || "").replace(/^#同款\s*/, "").replace(/｜.*$/, "").trim() || "我们的同款";
+}
+
 /* ------------------------------ 组件 ------------------------------ */
 export default function LoveStudio({ photos = [], user, partner, togetherDays, together, onPublished, showToast, onOpenAlbum }) {
   const [tag, setTag] = useState("全部");
@@ -789,9 +991,22 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [canvasReady, setCanvasReady] = useState(false);
+  const [filterId, setFilterId] = useState("none");
+  const [extras, setExtras] = useState([]);
+  const [selectedExtra, setSelectedExtra] = useState(null);
+  const [ghost, setGhost] = useState(null);
+  const [uses, setUses] = useState({});
+  const [workId, setWorkId] = useState(null);
+  const [workComments, setWorkComments] = useState([]);
+  const [commentText, setCommentText] = useState("");
+  const [commentSending, setCommentSending] = useState(false);
+  const [liking, setLiking] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const canvasRef = useRef(null);
   const fileRef = useRef(null);
   const drawSeqRef = useRef(0);
+  const dragRef = useRef(null);
+  const extraIdRef = useRef(1);
 
   const photoPool = useMemo(() => {
     // 相册里的原始照片优先排前面；之前生成的「#同款」成品放最后（仍可手动选作素材）
@@ -809,6 +1024,9 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
     () => (photos || []).filter((p) => String(p.caption || "").startsWith("#同款")).slice(0, 8),
     [photos],
   );
+  const filter = FILTERS.find((f) => f.id === filterId) || FILTERS[0];
+  const work = workId != null ? (photos || []).find((p) => p.id === workId) || null : null;
+  const shareSupported = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const tpl = editorTpl;
   const pal = PALETTES[paletteId] || PALETTES.peach;
@@ -842,6 +1060,11 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
     setQuote(tplItem.defaultQuote || "");
     setPaletteId(tplItem.palette || "peach");
     setSticker(tplItem.id === "purikura" ? "🧸" : tplItem.id === "polaroid" ? "🎀" : tplItem.id === "film" ? "🎞️" : "💗");
+    setFilterId("none");
+    setExtras([]);
+    setSelectedExtra(null);
+    setGhost(null);
+    dragRef.current = null;
     setError("");
     setCanvasReady(false);
   };
@@ -868,6 +1091,7 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
       );
       if (cancelled || drawSeqRef.current !== seq) return;
       ctx.clearRect(0, 0, W, H);
+      activePhotoFilterCss = filter.css;
       drawTemplate(ctx, W, H, tpl, {
         pal,
         paletteId,
@@ -880,19 +1104,22 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
         sinceText,
         dateText,
       });
+      drawFreeExtras(ctx, W, H, extras);
       setCanvasReady(true);
     })();
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tpl, slots, paletteId, title, quote, sticker, togetherDays, sinceText, dateText, names]);
+  }, [tpl, slots, paletteId, title, quote, sticker, togetherDays, sinceText, dateText, names, filterId, extras]);
 
   // ESC 关闭
   useEffect(() => {
-    if (!tpl) return undefined;
+    if (!tpl && workId == null) return undefined;
     const onKey = (e) => {
-      if (e.key === "Escape") closeEditor();
+      if (e.key !== "Escape") return;
+      if (!tpl && workId != null) setWorkId(null);
+      else closeEditor();
     };
     window.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -901,7 +1128,33 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [tpl, closeEditor]);
+  }, [tpl, workId, closeEditor]);
+
+  // 模板累计「已拍 N 次」（两人合计）
+  useEffect(() => {
+    api("/api/studio/stats")
+      .then((d) => setUses(d.uses || {}))
+      .catch(() => {});
+  }, []);
+
+  // 打开作品小窗时读取留言
+  useEffect(() => {
+    if (workId == null) {
+      setWorkComments([]);
+      setCommentText("");
+      return undefined;
+    }
+    let cancelled = false;
+    setCommentText("");
+    api(`/api/photos/${workId}/comments`)
+      .then((d) => {
+        if (!cancelled) setWorkComments(d.items || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [workId]);
 
   const pickPhoto = (photo) => {
     if (activeSlot == null) {
@@ -1003,6 +1256,9 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
         method: "POST",
         body: { url: uploaded.url, caption, mediaType: "image" },
       });
+      api("/api/studio/used", { method: "POST", body: { templateId: tpl.id } })
+        .then((d) => setUses((prev) => ({ ...prev, [tpl.id]: d.uses })))
+        .catch(() => {});
       showToast?.("已发到我们的相册 💗 TA 马上也能看到");
       closeEditor();
       await onPublished?.();
@@ -1011,6 +1267,143 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
       showToast?.(err.message || "发布失败");
     } finally {
       setPublishing(false);
+    }
+  }
+
+  const addExtra = () => {
+    if (!tpl) return;
+    if (extras.length >= 8) {
+      showToast?.("最多贴 8 枚自由贴纸啦～");
+      return;
+    }
+    const pos = EXTRA_POSITIONS[extras.length % EXTRA_POSITIONS.length];
+    const id = extraIdRef.current;
+    extraIdRef.current += 1;
+    setExtras((prev) => [...prev, { id, emoji: sticker, x: pos[0], y: pos[1], size: 0.075 }]);
+    setSelectedExtra(id);
+  };
+
+  const removeSelectedExtra = () => {
+    if (selectedExtra == null) return;
+    setExtras((prev) => prev.filter((ex) => ex.id !== selectedExtra));
+    setSelectedExtra(null);
+  };
+
+  const clampPos = (v) => Math.min(0.97, Math.max(0.03, v));
+
+  function onCanvasPointerDown(e) {
+    if (!tpl) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    if (px < 0 || px > 1 || py < 0 || py > 1) return;
+    const minSide = Math.min(rect.width, rect.height);
+    let hit = null;
+    for (let i = extras.length - 1; i >= 0; i -= 1) {
+      const ex = extras[i];
+      const dx = (ex.x - px) * rect.width;
+      const dy = (ex.y - py) * rect.height;
+      if (Math.hypot(dx, dy) <= ex.size * minSide * 0.75) {
+        hit = ex;
+        break;
+      }
+    }
+    if (!hit) {
+      setSelectedExtra(null);
+      return;
+    }
+    dragRef.current = { id: hit.id, offX: hit.x - px, offY: hit.y - py };
+    setSelectedExtra(hit.id);
+    setGhost({ ...hit, dispMin: minSide });
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+    e.preventDefault();
+  }
+
+  function onCanvasPointerMove(e) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = clampPos((e.clientX - rect.left) / rect.width + drag.offX);
+    const py = clampPos((e.clientY - rect.top) / rect.height + drag.offY);
+    setGhost((prev) => (prev ? { ...prev, x: px, y: py } : prev));
+    e.preventDefault();
+  }
+
+  function onCanvasPointerUp(e) {
+    const drag = dragRef.current;
+    if (!drag) return;
+    dragRef.current = null;
+    const g = ghost;
+    if (g && g.id === drag.id) {
+      setExtras((prev) => prev.map((ex) => (ex.id === drag.id ? { ...ex, x: g.x, y: g.y } : ex)));
+    }
+    setGhost(null);
+    try {
+      canvasRef.current?.releasePointerCapture?.(e.pointerId);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function shareImage() {
+    if (!tpl || sharing) return;
+    if (slots.slice(0, tpl.need).some((s) => !s)) {
+      showToast?.("先把照片都选好哦～");
+      return;
+    }
+    setSharing(true);
+    try {
+      const blob = await canvasToBlob();
+      if (!blob) throw new Error("生成图片失败，请重试");
+      const file = new File([blob], `双人小窝-${tpl.name}-${Date.now()}.png`, { type: "image/png" });
+      if (typeof navigator.canShare === "function" && !navigator.canShare({ files: [file] })) {
+        throw new Error("这台设备不支持直接分享图片，可以先保存图片再发送");
+      }
+      await navigator.share({ files: [file], title: `双人小窝 · ${tpl.name}`, text: `我们做的「${tpl.name}」💗` });
+      showToast?.("已打开分享～");
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      showToast?.(err?.message || "分享失败，可先保存图片");
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  async function toggleLike() {
+    if (workId == null || liking) return;
+    setLiking(true);
+    try {
+      await api(`/api/photos/${workId}/like`, { method: "POST" });
+      await onPublished?.();
+    } catch (err) {
+      showToast?.(err.message || "操作失败，请重试");
+    } finally {
+      setLiking(false);
+    }
+  }
+
+  async function postComment() {
+    const text = commentText.trim();
+    if (workId == null || !text || commentSending) return;
+    setCommentSending(true);
+    try {
+      const data = await api(`/api/photos/${workId}/comments`, { method: "POST", body: { text } });
+      if (data.comment) setWorkComments((prev) => [...prev, data.comment]);
+      setCommentText("");
+      showToast?.("留言已送达 💬");
+      await onPublished?.();
+    } catch (err) {
+      showToast?.(err.message || "留言失败，请重试");
+    } finally {
+      setCommentSending(false);
     }
   }
 
@@ -1023,12 +1416,13 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
           <br />
           做成头像、壁纸和小海报
         </h2>
-        <p>选一个模板，放进你们的照片，写一句想说的话——一键生成，发到相册 TA 马上能看到。</p>
+        <p>选一个模板，放进照片、挑个滤镜、把贴纸拖到喜欢的位置，写句话——一键生成，发到相册 TA 马上能看到。</p>
         <div className="studio-hero-pills" aria-hidden="true">
           <span>🎀 情头配对</span>
           <span>🖼️ 心动壁纸</span>
           <span>🎞️ 恋爱胶卷</span>
-          <span>💌 纪念日信笺</span>
+          <span>🧳 旅行小记</span>
+          <span>🎂 生日小卡</span>
         </div>
       </section>
 
@@ -1075,7 +1469,7 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                 <strong>{item.name}</strong>
                 <em>{item.desc}</em>
                 <span className="studio-card-foot">
-                  <span className="studio-card-need">需要 {item.need} 张照片</span>
+                  <span className="studio-card-need">{uses[item.id] ? `已拍 ${uses[item.id]} 次` : `需要 ${item.need} 张照片`}</span>
                   <span className="studio-card-go">拍同款 →</span>
                 </span>
               </span>
@@ -1103,10 +1497,16 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                 type="button"
                 className="studio-work"
                 title={w.caption || "同款作品"}
-                onClick={() => onOpenAlbum?.()}
+                onClick={() => setWorkId(w.id)}
               >
                 <img src={mediaUrl(w.url)} alt={w.caption || "同款作品"} loading="lazy" />
-                <span>{String(w.caption || "").replace(/^#同款\s*/, "").replace(/｜.*$/, "") || "同款"}</span>
+                <span className="studio-work-stats" aria-hidden="true">
+                  <i>❤ {w.likeCount || 0}</i>
+                  <i>💬 {w.commentCount || 0}</i>
+                </span>
+                <span className="studio-work-title">
+                  {String(w.caption || "").replace(/^#同款\s*/, "").replace(/｜.*$/, "") || "同款"}
+                </span>
               </button>
             ))}
           </div>
@@ -1137,10 +1537,38 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
             </div>
             <div className="studio-sheet-body">
               <div className="studio-preview">
-                <canvas ref={canvasRef} width={tpl.size[0]} height={tpl.size[1]} aria-label={`${tpl.name} 预览`} />
+                <div className="studio-canvas-wrap">
+                  <canvas
+                    ref={canvasRef}
+                    width={tpl.size[0]}
+                    height={tpl.size[1]}
+                    aria-label={`${tpl.name} 预览`}
+                    data-filter={filterId}
+                    onPointerDown={onCanvasPointerDown}
+                    onPointerMove={onCanvasPointerMove}
+                    onPointerUp={onCanvasPointerUp}
+                    onPointerCancel={onCanvasPointerUp}
+                  />
+                  {ghost && (
+                    <span
+                      className="studio-ghost"
+                      aria-hidden="true"
+                      style={{
+                        left: `${ghost.x * 100}%`,
+                        top: `${ghost.y * 100}%`,
+                        fontSize: `${Math.max(12, ghost.size * (ghost.dispMin || 40))}px`,
+                      }}
+                    >
+                      {ghost.emoji}
+                    </span>
+                  )}
+                </div>
                 {!canvasReady && <span className="studio-preview-loading">正在生成预览…</span>}
               </div>
-              <div className="studio-controls">
+              <div
+                className="studio-controls"
+                data-extras={JSON.stringify(extras.map((e) => [e.emoji, Math.round(e.x * 1000), Math.round(e.y * 1000)]))}
+              >
                 <div className="studio-field">
                   <span className="studio-field-label">
                     照片（{slots.slice(0, tpl.need).filter(Boolean).length}/{tpl.need}）
@@ -1241,6 +1669,23 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                 </div>
 
                 <div className="studio-field">
+                  <span className="studio-field-label">滤镜</span>
+                  <div className="studio-chips studio-filters">
+                    {FILTERS.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className={`studio-chip ${filterId === f.id ? "active" : ""}`}
+                        aria-pressed={filterId === f.id}
+                        onClick={() => setFilterId(f.id)}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="studio-field">
                   <span className="studio-field-label">贴纸</span>
                   <div className="studio-stickers">
                     {STICKERS.map((s) => (
@@ -1258,6 +1703,32 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                   </div>
                 </div>
 
+                <div className="studio-extra-row">
+                  <button type="button" className="btn small studio-extra-add" onClick={addExtra} disabled={extras.length >= 8}>
+                    ＋ 贴到画面上（{sticker}）
+                  </button>
+                  {extras.length > 0 && (
+                    <>
+                      <span className="studio-extra-hint">已贴 {extras.length} 枚 · 可在预览上拖动</span>
+                      {extras.map((ex) => (
+                        <button
+                          key={ex.id}
+                          type="button"
+                          className={`studio-extra-chip ${selectedExtra === ex.id ? "active" : ""}`}
+                          aria-label={`自由贴纸 ${ex.emoji}`}
+                          aria-pressed={selectedExtra === ex.id}
+                          onClick={() => setSelectedExtra(ex.id)}
+                        >
+                          {ex.emoji}
+                        </button>
+                      ))}
+                      <button type="button" className="studio-extra-remove" onClick={removeSelectedExtra} disabled={selectedExtra == null}>
+                        移除选中
+                      </button>
+                    </>
+                  )}
+                </div>
+
                 {error && (
                   <div className="form-error" role="alert">
                     {error}
@@ -1272,7 +1743,17 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
                     {publishing ? "发布中…" : "发到我们的相册 💗"}
                   </button>
                 </div>
-                <p className="studio-note">发布后 TA 马上能在相册看到；保存下来的图还能当情侣头像 / 手机壁纸。</p>
+                {shareSupported && (
+                  <button
+                    type="button"
+                    className="btn full studio-share-btn"
+                    onClick={shareImage}
+                    disabled={sharing || publishing || saving}
+                  >
+                    {sharing ? "准备分享…" : "📤 分享图片（发给好友 / 朋友圈）"}
+                  </button>
+                )}
+                <p className="studio-note">发布后 TA 马上能在相册看到；保存下来的图还能当情侣头像 / 手机壁纸。滤镜与自由贴纸只作用在作品上，不会改动相册原图。</p>
               </div>
             </div>
           </div>
@@ -1287,6 +1768,102 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
               uploadMaterial(file);
             }}
           />
+        </div>
+      )}
+
+      {work && !tpl && (
+        <div
+          className="studio-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="同款作品"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setWorkId(null);
+          }}
+        >
+          <div className="studio-sheet studio-work-sheet">
+            <div className="studio-sheet-head">
+              <div>
+                <div className="studio-sheet-kicker">💗 我们的同款作品 · {work.authorName || "我们"}</div>
+                <h3>{cleanWorkTitle(work.caption)}</h3>
+              </div>
+              <button type="button" className="btn icon studio-close" aria-label="关闭" onClick={() => setWorkId(null)}>
+                ✕
+              </button>
+            </div>
+            <div className="studio-work-body">
+              <div className="studio-work-photo">
+                <img src={mediaUrl(work.url)} alt={work.caption || "同款作品"} />
+              </div>
+              <div className="studio-work-side">
+                <div className="studio-work-actions">
+                  <button
+                    type="button"
+                    className={`btn studio-like-btn ${work.likedByMe ? "liked" : ""}`}
+                    onClick={toggleLike}
+                    disabled={liking}
+                    aria-pressed={Boolean(work.likedByMe)}
+                  >
+                    {work.likedByMe ? "❤ 已喜欢" : "🤍 喜欢"} <em>{work.likeCount || 0}</em>
+                  </button>
+                  {onOpenAlbum && (
+                    <button type="button" className="btn" onClick={onOpenAlbum}>
+                      去相册看大图
+                    </button>
+                  )}
+                </div>
+                <p className="studio-work-meta">{formatWhen(work.createdAt)} · 来自我们的相册</p>
+                <div className="studio-comments">
+                  <div className="studio-comments-title">
+                    💬 留言 <em>{workComments.length}</em>
+                  </div>
+                  {workComments.length === 0 ? (
+                    <p className="muted studio-comments-empty">还没有留言～说点什么甜甜的吧</p>
+                  ) : (
+                    <div className="studio-comment-list">
+                      {workComments.map((c) => (
+                        <div key={c.id} className="studio-comment">
+                          <span className="studio-comment-avatar" aria-hidden="true">
+                            {String(c.authorName || "?").slice(0, 1)}
+                          </span>
+                          <div>
+                            <strong>
+                              {c.authorName}
+                              <time>{formatWhen(c.createdAt)}</time>
+                            </strong>
+                            <p>{c.text}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  <div className="studio-comment-form">
+                    <input
+                      type="text"
+                      maxLength={120}
+                      value={commentText}
+                      placeholder="夸夸这张 / 留句话给 TA…"
+                      onChange={(e) => setCommentText(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          postComment();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn primary"
+                      onClick={postComment}
+                      disabled={!commentText.trim() || commentSending}
+                    >
+                      {commentSending ? "发送中…" : "留言"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

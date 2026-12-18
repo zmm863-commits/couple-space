@@ -273,7 +273,7 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
     let active = true;
     (async () => {
       setLoading(true);
-      if (section === "photos") await loadPhotos();
+      if (section === "photos" || section === "studio") await loadPhotos();
       else if (section === "dates") await loadDates();
       else if (section === "wishes") await loadWishes();
       else if (section === "diaries") await loadDiaries();

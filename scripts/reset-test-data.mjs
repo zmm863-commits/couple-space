@@ -20,7 +20,7 @@ const pool = new pg.Pool({
   connectionString: `postgres://${env.POSTGRES_USER}:${env.POSTGRES_PASSWORD}@192.168.3.6:55432/${env.POSTGRES_DB}`,
 });
 await pool.query(
-  "truncate table sessions, messages, danmaku, rss_seen, rss_rules, users, photos, couple_dates, wishes, diaries, time_capsules, daily_answers, push_subscriptions, activity_draws, love_tree, love_tree_waterings, soothe_cards restart identity cascade",
+  "truncate table sessions, messages, danmaku, rss_seen, rss_rules, users, photos, photo_likes, photo_comments, studio_uses, couple_dates, wishes, diaries, time_capsules, daily_answers, push_subscriptions, activity_draws, love_tree, love_tree_waterings, soothe_cards restart identity cascade",
 );
 await pool.query("insert into love_tree(id) values(1) on conflict (id) do nothing");
 await pool.query("delete from settings where key like 'push_%'").catch(() => {});

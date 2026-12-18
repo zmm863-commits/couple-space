@@ -160,7 +160,7 @@ async function main() {
       await waitFor(`Boolean(document.querySelector(".memories-page"))`, 10000, "回忆页");
       await sleep(700);
       await click("同款", ".section-tab");
-      await waitFor(`document.querySelectorAll(".studio-card").length === 8`, 10000, "同款模板卡 8 张");
+      await waitFor(`document.querySelectorAll(".studio-card").length === 12`, 10000, "同款模板卡 12 张");
       await sleep(500);
       const t0 = Date.now();
       await click("双向奔赴", ".studio-card");
@@ -178,9 +178,53 @@ async function main() {
       }
       report.studio = { openMs: Date.now() - t0, renderMs: Date.now() - t1, canvas: canvasInfo };
       if (!canvasInfo || canvasInfo.error || canvasInfo.len < 500000) failures.push(`真机同款 Canvas 渲染异常：${JSON.stringify(canvasInfo)}`);
+      // 同款 2.0 真机：胶片滤镜 + 自由贴纸
+      const preFilterLen = canvasInfo.len;
+      await evaluate(`(() => { [...document.querySelectorAll(".studio-chip")].find((x) => x.textContent.trim() === "胶片")?.click(); return true; })()`);
+      await sleep(1000);
+      const filmInfo = await evaluate(`(() => {
+        const c = document.querySelector(".studio-preview canvas");
+        if (!c) return null;
+        try { return { w: c.width, h: c.height, len: c.toDataURL("image/png").length, filter: c.dataset.filter }; } catch (e) { return { error: String(e && e.message) }; }
+      })()`);
+      await evaluate(`document.querySelector(".studio-extra-add")?.click()`);
+      await sleep(1000);
+      const extraInfo = await evaluate(`(() => {
+        const c = document.querySelector(".studio-preview canvas");
+        const extras = JSON.parse(document.querySelector(".studio-controls")?.dataset.extras || "[]");
+        return { count: extras.length, extras, len: c ? c.toDataURL("image/png").length : 0 };
+      })()`);
+      report.studio2 = {
+        filmFilter: filmInfo?.filter,
+        filmChanged: filmInfo?.len !== preFilterLen,
+        extraCount: extraInfo.count,
+        extras: extraInfo.extras,
+        extraChanged: extraInfo.len !== filmInfo?.len,
+        filterChips: await evaluate(`document.querySelectorAll(".studio-filter, .studio-filters .studio-chip").length`),
+      };
+      if (filmInfo?.filter !== "film" || filmInfo?.error || !report.studio2.filmChanged) failures.push(`真机胶片滤镜未生效：${JSON.stringify(filmInfo)}`);
+      if (extraInfo.count !== 1 || !report.studio2.extraChanged) failures.push(`真机自由贴纸未生效：${JSON.stringify(extraInfo)}`);
       await shot("device-studio.png");
       await evaluate(`document.querySelector(".studio-close")?.click()`);
       await waitFor(`!document.querySelector(".studio-modal")`, 5000, "关闭同款编辑器");
+
+      // 作品小窗（大图 + 喜欢 + 留言入口）
+      await evaluate(`document.querySelector(".studio-works")?.scrollIntoView({ block: "center" })`);
+      await sleep(500);
+      await evaluate(`document.querySelector(".studio-work")?.click()`);
+      await waitFor(`Boolean(document.querySelector(".studio-work-sheet"))`, 6000, "作品小窗");
+      await sleep(700);
+      const workInfo = await evaluate(`({
+        title: document.querySelector(".studio-work-sheet .studio-sheet-head h3")?.textContent || "",
+        like: document.querySelector(".studio-like-btn")?.textContent.replace(/\\s+/g, " ").trim() || "",
+        hasCommentForm: Boolean(document.querySelector(".studio-comment-form input")),
+        commentCount: document.querySelectorAll(".studio-comment").length,
+      })`);
+      report.work = workInfo;
+      if (!workInfo.like.includes("喜欢") || !workInfo.hasCommentForm) failures.push(`真机作品小窗异常：${JSON.stringify(workInfo)}`);
+      await shot("device-work.png");
+      await evaluate(`document.querySelector(".studio-work-sheet .studio-close")?.click()`);
+      await waitFor(`!document.querySelector(".studio-modal")`, 5000, "关闭作品小窗");
 
       // 聊天 → 哄哄急救站入口 → 写台阶卡
       await click("聊天", ".tabs .tab");
@@ -218,7 +262,7 @@ async function main() {
     for (const f of failures) console.log(" -", f);
     process.exitCode = 1;
   } else {
-    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊 Canvas + 哄哄入口与写卡面板");
+    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊（12 模板 / Canvas / 胶片滤镜 / 自由贴纸 / 作品小窗）+ 哄哄入口与写卡面板");
   }
 }
 

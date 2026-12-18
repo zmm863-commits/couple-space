@@ -240,3 +240,10 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - **本次真机修复**：`Login.jsx` 在原生 App 隐藏「手机扫码打开」二维码（原在 APK 内指向 `localhost/`）；Web 登录页仍保留。修复后重新 build/sync/APK 构建/安装/真机复验通过。
 - 真机验收结果：登录页/标题/顶栏新名、无旧名/无 QR/无溢出；WS 已连接；同款工坊真机 Canvas 1080×1440 渲染 162–363ms（toDataURL 1,675,242 字符）；哄哄写卡 18 chips/185 字/预览卡；pageErrors 0；4 张真机截图 `docs/screenshots/device-{login,home,studio,soothe}.png`。
 - iOS：未在 Xcode 构建（无签名环境）。
+
+## 周期 014（2026-12-19）：同款 2.0 APK 重建 / 真机
+
+- **当前 APK**：`dist/双人小窝-Android-debug.apk`，**9,907,116 字节**，sha256 `5c885e94beb1f6ec8317cd89ac4870890beff1ddba67f7aa4bf58248d54ccf2d`；Debug 签名；application-label「双人小窝」；内嵌 `assets/public/assets/index-yRyTqBTE.js`（429,435 B）、`index-BqC7x8Ji.css`（114,405 B）、`LICENSE`（34,523 B）、manifest/sw/index.html。旧 013 包（sha fc05de37…）已被替换。
+- 重建命令同前：`cd web && npm run build && npx cap sync android` → `JAVA_HOME=/opt/jdk21 … ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.installations.paths=/opt/jdk21` → 复制 `app/build/outputs/apk/debug/app-debug.apk` 到 `dist/双人小窝-Android-debug.apk` → `adb -s <ip:port> install -r …` → 启动 → `adb forward tcp:9223 localabstract:webview_devtools_remote_<pid>` → `node scripts/verify-android-device.mjs`（需 seed）。
+- 真机（XT2551-3 / 192.168.3.7:36969）：12 模板、胶片滤镜生效、自由贴纸 1 枚、作品小窗（已喜欢 1 / 留言 1）、哄哄 18 选项、pageErrors 0；竖屏 373×913（测前若横屏，锁 accelerometer_rotation=0/user_rotation=0，测后恢复 accelerometer_rotation=1）。
+- 新增 `scripts/verify-ui-studio2.mjs`（Web 端 2.0 验收）；`scripts/verify-ui-studio.mjs` 更新为 12 模板。

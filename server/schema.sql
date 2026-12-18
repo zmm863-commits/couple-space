@@ -213,3 +213,27 @@ CREATE TABLE IF NOT EXISTS soothe_cards (
   reacted_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS soothe_cards_created_idx ON soothe_cards (created_at DESC);
+
+-- 周期 014：甜窝同款 2.0（滤镜/自由贴纸/互动）
+CREATE TABLE IF NOT EXISTS photo_likes (
+  photo_id BIGINT NOT NULL REFERENCES photos(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (photo_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS photo_comments (
+  id BIGSERIAL PRIMARY KEY,
+  photo_id BIGINT NOT NULL REFERENCES photos(id) ON DELETE CASCADE,
+  author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  text TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS photo_comments_photo_idx ON photo_comments (photo_id, id);
+
+CREATE TABLE IF NOT EXISTS studio_uses (
+  id BIGSERIAL PRIMARY KEY,
+  template_id TEXT NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

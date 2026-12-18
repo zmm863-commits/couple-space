@@ -103,8 +103,8 @@ async function main() {
       cardNames: [...document.querySelectorAll(".studio-card-body strong")].map((e) => e.textContent),
     }));
     report.square = square;
-    if (square.cards !== 8) failures.push(`模板卡数量 ${square.cards}（应 8）`);
-    if (square.tags < 9) failures.push(`分类 chips 数量 ${square.tags}`);
+    if (square.cards !== 12) failures.push(`模板卡数量 ${square.cards}（应 12）`);
+    if (square.tags < 13) failures.push(`分类 chips 数量 ${square.tags}`);
     if (square.overflowX) failures.push("studio 页面横向溢出");
     await page.evaluate(() => {
       const hero = document.querySelector(".studio-hero");
@@ -218,7 +218,7 @@ async function main() {
 
     // 8 个模板全部渲染（含尺寸）
     await openStudioSection(page);
-    const names = ["双向奔赴", "蝴蝶结拍立得", "甜妹大头贴", "恋爱胶卷", "情头配对", "心动壁纸", "纪念日信笺", "九宫格甜妹"];
+    const names = ["双向奔赴", "蝴蝶结拍立得", "甜妹大头贴", "恋爱胶卷", "情头配对", "心动壁纸", "纪念日信笺", "九宫格甜妹", "旅行小记", "今日 OOTD", "生日小卡", "手账便签"];
     for (const name of names) {
       await openTemplate(page, name);
       const info = await waitCanvas(page, 12000, 10000);
@@ -256,7 +256,7 @@ async function main() {
       overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
     report.desktop = dInfo;
-    if (dInfo.cards !== 8) failures.push("桌面模板卡数量异常");
+    if (dInfo.cards !== 12) failures.push("桌面模板卡数量异常");
     if (dInfo.overflowX) failures.push("桌面横向溢出");
     await desktop.screenshot({ path: path.join(SHOTS, "studio-desktop.png") });
     report.shots.push("studio-desktop.png");

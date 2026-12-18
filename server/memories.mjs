@@ -29,6 +29,20 @@ function mapPhoto(row) {
     favorite: Boolean(row.favorite),
     mediaType: row.media_type || "image",
     createdAt: row.created_at,
+    likeCount: Number(row.like_count || 0),
+    likedByMe: Boolean(row.liked_by_me),
+    commentCount: Number(row.comment_count || 0),
+  };
+}
+
+function mapPhotoComment(row) {
+  return {
+    id: Number(row.id),
+    photoId: Number(row.photo_id),
+    authorId: row.author_id,
+    authorName: row.author_name,
+    text: row.text,
+    createdAt: row.created_at,
   };
 }
 
@@ -81,11 +95,15 @@ function mapDiary(row) {
   };
 }
 
-async function fetchPhoto(id) {
-  const r = await query(
-    "select p.id, p.url, p.caption, p.author_id, p.created_at, p.favorite, p.media_type, u.name as author_name from photos p join users u on u.id = p.author_id where p.id = $1",
-    [id],
-  );
+// $1 = 当前查看者（用于 likedByMe）；无查看者时传 null
+const PHOTO_SELECT = `select p.id, p.url, p.caption, p.author_id, p.created_at, p.favorite, p.media_type, u.name as author_name,
+    (select count(*)::int from photo_likes l where l.photo_id = p.id) as like_count,
+    exists(select 1 from photo_likes l where l.photo_id = p.id and l.user_id = $1) as liked_by_me,
+    (select count(*)::int from photo_comments c where c.photo_id = p.id) as comment_count
+  from photos p join users u on u.id = p.author_id`;
+
+async function fetchPhoto(id, viewerId = null) {
+  const r = await query(`${PHOTO_SELECT} where p.id = $2`, [viewerId, id]);
   return r.rows[0] ? mapPhoto(r.rows[0]) : null;
 }
 
@@ -110,11 +128,8 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
   app.get(
     "/api/photos",
     authMiddleware,
-    asyncRoute(async (_req, res) => {
-      const r = await query(
-        `select p.id, p.url, p.caption, p.author_id, p.created_at, p.favorite, p.media_type, u.name as author_name
-         from photos p join users u on u.id = p.author_id order by p.id desc limit 300`,
-      );
+    asyncRoute(async (req, res) => {
+      const r = await query(`${PHOTO_SELECT} order by p.id desc limit 300`, [req.user.id]);
       res.json({ items: r.rows.map(mapPhoto) });
     }),
   );
@@ -138,7 +153,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
         "insert into photos(url, caption, author_id, media_type) values($1, $2, $3, $4) returning id",
         [url, text, req.user.id, mediaType],
       );
-      const photo = await fetchPhoto(r.rows[0].id);
+      const photo = await fetchPhoto(r.rows[0].id, req.user.id);
       notifyAll({ type: "photo:new", photo });
       notifyOfflinePartner(req.user.id, {
         title: "双人小窝 · 新照片",
@@ -164,7 +179,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
         res.status(404).json({ error: "照片不存在" });
         return;
       }
-      const photo = await fetchPhoto(id);
+      const photo = await fetchPhoto(id, req.user.id);
       notifyAll({ type: "couple:changed", scope: "photos" });
       res.json({ photo });
     }),
@@ -187,6 +202,94 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
       await query("delete from photos where id = $1", [id]);
       notifyAll({ type: "photo:removed", id });
       res.json({ ok: true });
+    }),
+  );
+
+  // —— 同款作品的喜欢（两人各自可点）与留言（周期 014） ——
+  app.post(
+    "/api/photos/:id/like",
+    authMiddleware,
+    asyncRoute(async (req, res) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: "作品编号不对" });
+        return;
+      }
+      const exists = await query("select id from photos where id = $1", [id]);
+      if (exists.rowCount === 0) {
+        res.status(404).json({ error: "作品不存在了" });
+        return;
+      }
+      const mine = await query("select 1 from photo_likes where photo_id = $1 and user_id = $2", [id, req.user.id]);
+      let liked;
+      if (mine.rowCount) {
+        await query("delete from photo_likes where photo_id = $1 and user_id = $2", [id, req.user.id]);
+        liked = false;
+      } else {
+        await query(
+          "insert into photo_likes(photo_id, user_id) values($1, $2) on conflict (photo_id, user_id) do nothing",
+          [id, req.user.id],
+        );
+        liked = true;
+      }
+      const cnt = await query("select count(*)::int as c from photo_likes where photo_id = $1", [id]);
+      const likeCount = cnt.rows[0].c;
+      notifyAll({ type: "photo:like", photoId: id, likeCount, liked, by: req.user.id });
+      res.json({ likedByMe: liked, likeCount });
+    }),
+  );
+
+  app.get(
+    "/api/photos/:id/comments",
+    authMiddleware,
+    asyncRoute(async (req, res) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: "作品编号不对" });
+        return;
+      }
+      const r = await query(
+        `select c.id, c.photo_id, c.author_id, c.text, c.created_at, u.name as author_name
+         from photo_comments c join users u on u.id = c.author_id
+         where c.photo_id = $1 order by c.id asc limit 100`,
+        [id],
+      );
+      res.json({ items: r.rows.map(mapPhotoComment) });
+    }),
+  );
+
+  app.post(
+    "/api/photos/:id/comments",
+    authMiddleware,
+    asyncRoute(async (req, res) => {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: "作品编号不对" });
+        return;
+      }
+      const text = cleanText((req.body || {}).text).slice(0, 200);
+      if (text.length < 1) {
+        res.status(400).json({ error: "写句话再留言吧" });
+        return;
+      }
+      const exists = await query("select id from photos where id = $1", [id]);
+      if (exists.rowCount === 0) {
+        res.status(404).json({ error: "作品不存在了" });
+        return;
+      }
+      const ins = await query(
+        "insert into photo_comments(photo_id, author_id, text) values($1, $2, $3) returning id",
+        [id, req.user.id, text],
+      );
+      const cr = await query(
+        `select c.id, c.photo_id, c.author_id, c.text, c.created_at, u.name as author_name
+         from photo_comments c join users u on u.id = c.author_id where c.id = $1`,
+        [ins.rows[0].id],
+      );
+      const comment = mapPhotoComment(cr.rows[0]);
+      const cnt = await query("select count(*)::int as c from photo_comments where photo_id = $1", [id]);
+      notifyAll({ type: "photo:comment", photoId: id, comment });
+      res.json({ comment, commentCount: cnt.rows[0].c });
     }),
   );
 

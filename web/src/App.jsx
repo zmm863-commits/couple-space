@@ -301,6 +301,8 @@ export default function App() {
           break;
         case "photo:new":
         case "photo:removed":
+        case "photo:like":
+        case "photo:comment":
           setMemoriesTick((n) => n + 1);
           if (
             msg.type === "photo:new" &&
