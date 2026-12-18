@@ -146,15 +146,17 @@ async function main() {
   ok("媒体流代理", `HTTP ${stream.status}，首段 ${streamBytes.length} 字节`);
 
   console.log("== WebSocket 房间 / 弹幕 / 聊天");
+  // 先让 A 连接并拿到 welcome，再连 B：避免两路 WS 同时握手时 B 先到成为房主（测试竞态）
   const wsA = connectWs(A.token);
-  const wsB = connectWs(B.token);
-  await Promise.all([wsA.open(), wsB.open()]);
+  await wsA.open();
   const welcomeA = await wsA.next((m) => m.type === "welcome");
+  const wsB = connectWs(B.token);
+  await wsB.open();
   const welcomeB = await wsB.next((m) => m.type === "welcome");
   assert(welcomeA.user.id === A.user.id && welcomeB.user.id === B.user.id, "welcome 用户不匹配");
   ok("welcome", `online=${welcomeA.online.length}`);
 
-  // 房主：确保 A 是房主（若 B 先连上可能成为房主，这里让先连的 A 成为房主）
+  // 房主：A 先连上，应为房主
   assert(welcomeA.roomState.hostId === A.user.id, `房主应为 A，实际 ${welcomeA.roomState.hostId}`);
   const rev0 = welcomeA.roomState.revision;
   wsA.send({

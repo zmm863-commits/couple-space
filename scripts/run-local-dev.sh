@@ -12,4 +12,6 @@ export DATA_DIR="$PWD/data"
 export MEDIA_DIR="$PWD/media"
 export DOWNLOADS_DIR="$PWD/downloads"
 export PORT="${PORT:-3100}"
+# 与线上容器一致：按北京时间计算「今日」（每日一问/推送日期键）；便于本地测试与线上读到同一天
+export TZ="${TZ:-Asia/Shanghai}"
 exec node server/index.mjs

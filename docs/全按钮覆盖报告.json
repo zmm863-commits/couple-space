@@ -1,0 +1,3517 @@
+{
+  "base": "http://127.0.0.1:3100",
+  "finishedAt": "2026-12-18T20:14:03.078Z",
+  "durationSec": 663,
+  "screens": [
+    {
+      "screen": "login",
+      "clicked": 4,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 切换主题",
+        "✓ 登录",
+        "✓ 创建账号",
+        "✓ 进入双人小窝"
+      ]
+    },
+    {
+      "screen": "topbar",
+      "clicked": 3,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 切换主题",
+        "✓ 通知",
+        "✓ 通话（calls 段）"
+      ]
+    },
+    {
+      "screen": "cinema",
+      "clicked": 14,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ ▶ 播放",
+        "✓ 开启声音",
+        "✓ on",
+        "✓ 颜色 #ffffff",
+        "✓ 颜色 #ffd166",
+        "✓ 颜色 #7bdff2",
+        "✓ 颜色 #ff8fab",
+        "✓ 颜色 #c4b5fd",
+        "✓ 颜色 #86efac",
+        "✓ 发送",
+        "✓ 刷新",
+        "✓ 播放这个",
+        "✓ 播放这个",
+        "✓ 播放这个"
+      ]
+    },
+    {
+      "screen": "music",
+      "clicked": 4,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ ▶ 播放",
+        "✓ 静音",
+        "✓ 刷新",
+        "✓ 播放这个"
+      ]
+    },
+    {
+      "screen": "chat",
+      "clicked": 6,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 🧸她生气了？先别讲道理写张认错信 + 补偿券，递一张台阶卡给她哄哄急救站 →",
+        "✓ ",
+        "✓ 拍照发送",
+        "✓ 从相册选图片发送",
+        "✓ 录一段语音",
+        "✓ 发送"
+      ]
+    },
+    {
+      "screen": "chat-flows",
+      "clicked": 5,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 文字发送（true）",
+        "✓ 从相册选图发送（true）",
+        "✓ 拍照发送（true）",
+        "✓ 开始录音（true）",
+        "✓ 停止录音并发送（true）"
+      ]
+    },
+    {
+      "screen": "memories-photos",
+      "clicked": 21,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 📷 拍照",
+        "✓ 🖼️ 从相册选",
+        "✓ 全部",
+        "✓ ★ 收藏",
+        "✓ 切换为网格视图",
+        "✓ 切换为拍立得视图",
+        "✓ ▶一起拍的两秒小片段小红 · 12月18日 20:02☆",
+        "✓ 收藏",
+        "✓ ▶一起拍的两秒小片段小红 · 12月18日 20:02★",
+        "✓ 取消收藏",
+        "✓ 巷子口那家常去的店小红 · 12月18日 20:02☆",
+        "✓ 收藏",
+        "✓ 巷子口那家常去的店小红 · 12月18日 20:02★",
+        "✓ 周末一起做的早餐小明 · 12月18日 20:02☆",
+        "✓ 海边捡到的贝壳小红 · 12月18日 20:02★",
+        "✓ 取消收藏",
+        "✓ 海边捡到的贝壳小红 · 12月18日 20:02☆",
+        "✓ 收藏",
+        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02★",
+        "✓ 取消收藏",
+        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02☆"
+      ]
+    },
+    {
+      "screen": "camera-modal",
+      "clicked": 4,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 关闭",
+        "✓ 切换摄像头",
+        "✓ 拍照",
+        "✓ 取消"
+      ]
+    },
+    {
+      "screen": "photos-flows",
+      "clicked": 6,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 从相册选→待发布→取消（true）",
+        "✓ 拍照→相机→切换摄像头→快门→待发布→分享（true）",
+        "✓ 相册 5→6"
+      ]
+    },
+    {
+      "screen": "lightbox",
+      "clicked": 8,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 保存原图",
+        "✓ ☆ 收藏",
+        "✓ ★ 已收藏",
+        "✓ 删除 → 照片已删除",
+        "✓ 关闭",
+        "✓ ◀ 上一张",
+        "✓ ▶ 播放幻灯片",
+        "✓ 下一张 ▶"
+      ]
+    },
+    {
+      "screen": "memories-studio-mall",
+      "clicked": 16,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 🖼️ 图片同款",
+        "✓ 🎬 视频同款 NEW",
+        "✓ 全部",
+        "✓ 情侣海报",
+        "✓ 拍立得",
+        "✓ 大头贴",
+        "✓ 胶片",
+        "✓ 情侣头像",
+        "✓ 壁纸",
+        "✓ 纪念日",
+        "✓ 拼图",
+        "✓ 旅行",
+        "✓ OOTD",
+        "✓ 生日",
+        "✓ 手账",
+        "✓ 去相册看全部 →"
+      ]
+    },
+    {
+      "screen": "memories-video-mall",
+      "clicked": 2,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 🖼️ 图片同款",
+        "✓ 🎬 视频同款 NEW"
+      ]
+    },
+    {
+      "screen": "studio-editor",
+      "clicked": 32,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 关闭",
+        "✓ 选择第 1 张照片",
+        "✓ 选择第 2 张照片",
+        "✓ ＋ 上传新照片",
+        "✓ 巷子口那家常去的店",
+        "✓ 周末一起做的早餐",
+        "✓ 海边捡到的贝壳",
+        "✓ 窗外的晚霞，像不像你喜欢的颜色？",
+        "✓ 配色 奶油蜜桃",
+        "✓ 配色 芭蕾粉",
+        "✓ 配色 多巴胺",
+        "✓ 配色 薄荷奶油",
+        "✓ 配色 晚霞紫",
+        "✓ 原图",
+        "✓ 奶油",
+        "✓ 胶片",
+        "✓ 粉黛",
+        "✓ 冷白",
+        "✓ 黑白",
+        "✓ 贴纸 🎀",
+        "✓ 贴纸 💗",
+        "✓ 贴纸 🧸",
+        "✓ 贴纸 🍓",
+        "✓ 贴纸 🌸",
+        "✓ 贴纸 🦋",
+        "✓ 贴纸 ✨",
+        "✓ 贴纸 🫧",
+        "✓ ＋ 贴到画面上（💗）",
+        "✓ 保存图片 → 已保存图片到本地（若没开始下载，可长按预览图保存）",
+        "✓ 发到我们的相册 💗 → 已发到我们的相册 💗 TA 马上也能看到",
+        "✓ #同款 双向奔赴｜世界很大，幸福很小，有你在刚刚好。",
+        "✓ 📤 分享图片（发给好友 / 朋友圈） → 已打开分享～"
+      ]
+    },
+    {
+      "screen": "studio-editor-extra",
+      "clicked": 26,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 关闭",
+        "✓ 配色 奶油蜜桃",
+        "✓ 配色 芭蕾粉",
+        "✓ 配色 多巴胺",
+        "✓ 配色 薄荷奶油",
+        "✓ 配色 晚霞紫",
+        "✓ 原图",
+        "✓ 奶油",
+        "✓ 胶片",
+        "✓ 粉黛",
+        "✓ 冷白",
+        "✓ 黑白",
+        "✓ 贴纸 🎀",
+        "✓ 贴纸 💗",
+        "✓ 贴纸 🧸",
+        "✓ 贴纸 🍓",
+        "✓ 贴纸 🌸",
+        "✓ 贴纸 🦋",
+        "✓ 贴纸 ✨",
+        "✓ 贴纸 🫧",
+        "✓ ＋ 贴到画面上（💗）",
+        "✓ 自由贴纸 💗",
+        "✓ 移除选中",
+        "✓ 保存图片 → 已保存图片到本地（若没开始下载，可长按预览图保存）",
+        "✓ 发到我们的相册 💗 → 已发到我们的相册 💗 TA 马上也能看到",
+        "✓ 📤 分享图片（发给好友 / 朋友圈） → 已打开分享～"
+      ]
+    },
+    {
+      "screen": "studio-works",
+      "clicked": 4,
+      "disabled": 1,
+      "error": 0,
+      "controls": [
+        "✓ 关闭",
+        "✓ 🤍 喜欢 0",
+        "✓ ❤ 已喜欢 1",
+        "✓ 去相册看大图",
+        "– 留言"
+      ]
+    },
+    {
+      "screen": "studio-works-comment",
+      "clicked": 1,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 输入留言并发送"
+      ]
+    },
+    {
+      "screen": "weekly",
+      "clicked": 10,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ ← 返回回忆",
+        "✓ 放大查看",
+        "✓ 🖨️ 打印 / 存为 PDF → 打印面板里选 A4 / 纵向 / 无边距，可另存为 PDF",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图",
+        "✓ 换这张做头版图"
+      ]
+    },
+    {
+      "screen": "memories-dates",
+      "clicked": 3,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 更新 → 已保存在一起的第一天",
+        "✓ 添加 → 请选择日期",
+        "✓ 删除"
+      ]
+    },
+    {
+      "screen": "memories-dates-flow",
+      "clicked": 2,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 新增纪念日",
+        "✓ 删除纪念日"
+      ]
+    },
+    {
+      "screen": "memories-wishes",
+      "clicked": 5,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 添加",
+        "✓ 标记为已完成",
+        "✓ 删除",
+        "✓ 标记为未完成",
+        "✓ 删除"
+      ]
+    },
+    {
+      "screen": "memories-wishes-flow",
+      "clicked": 2,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 新增愿望",
+        "✓ 切换完成"
+      ]
+    },
+    {
+      "screen": "memories-diaries",
+      "clicked": 12,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 心情 😊",
+        "✓ 心情 😍",
+        "✓ 心情 🥰",
+        "✓ 心情 😢",
+        "✓ 心情 😴",
+        "✓ 心情 🤔",
+        "✓ 心情 😡",
+        "✓ 心情 🥳",
+        "✓ 心情 🌧️",
+        "✓ 心情 ☀️",
+        "✓ 写下今天 → 写点什么再保存吧",
+        "✓ 删除"
+      ]
+    },
+    {
+      "screen": "memories-diaries-flow",
+      "clicked": 2,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 选心情",
+        "✓ 写下今天"
+      ]
+    },
+    {
+      "screen": "memories-capsules",
+      "clicked": 4,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 附一张照片（可选）",
+        "✓ 移除",
+        "✓ 封存时间胶囊（空→校验）",
+        "✓ 封存→删除"
+      ]
+    },
+    {
+      "screen": "memories-tree",
+      "clicked": 0,
+      "disabled": 1,
+      "error": 0,
+      "controls": [
+        "– 今天已浇水，明天再来"
+      ]
+    },
+    {
+      "screen": "soothe-modal",
+      "clicked": 24,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 关闭",
+        "✓ ✍️ 写台阶卡",
+        "✓ 🗂️ 台阶记录 0",
+        "✓ 没及时回消息",
+        "✓ 说话太直惹你难过",
+        "✓ 忘了答应你的事",
+        "✓ 游戏没让着你",
+        "✓ 约会迟到 / 放鸽子",
+        "✓ 太忙忽略了你",
+        "✓ 说不清，但先认错",
+        "✓ 把错说具体，女生最想听",
+        "✓ 认错但别油，只对她软",
+        "✓ 不擅长表达也能用的短版",
+        "✓ ✨ 换一版",
+        "✓ 🧋 奶茶券",
+        "✓ 🤗 超长抱抱券",
+        "✓ 🍲 大餐券",
+        "✓ 🎬 陪看一部券",
+        "✓ 🧹 家务全包券",
+        "✓ 🎁 心愿券",
+        "✓ 🛍️ 不喊累券",
+        "✓ 💌 认真检讨书",
+        "✓ 💌 递台阶 · 发给小红 → 台阶卡已送出，等她的回应 💌",
+        "✓ 🗂️ 台阶记录 1"
+      ]
+    },
+    {
+      "screen": "downloads",
+      "clicked": 3,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 添加磁力 / 种子地址 → 请填写磁力链接或种子地址",
+        "✓ 上传 .torrent 文件",
+        "✓ 添加规则 → 请填写规则名称和 RSS 地址"
+      ]
+    },
+    {
+      "screen": "downloads-flows",
+      "clicked": 3,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 磁力提交（已提交到下载器）",
+        "✓ 添加 RSS 规则",
+        "✓ 规则操作（下一步遍历）"
+      ]
+    },
+    {
+      "screen": "downloads-remove",
+      "clicked": 1,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 移除下载任务（allbtn-test）：{\"found\":true,\"clicked\":true} → 任务已移除"
+      ]
+    },
+    {
+      "screen": "downloads-rules",
+      "clicked": 7,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 添加磁力 / 种子地址 → 请填写磁力链接或种子地址",
+        "✓ 上传 .torrent 文件",
+        "✓ 添加规则 → 请填写规则名称和 RSS 地址",
+        "✓ 立即检查 → 检查完成，新增 0 个下载任务",
+        "✓ 停用",
+        "✓ 启用",
+        "✓ 删除"
+      ]
+    },
+    {
+      "screen": "games",
+      "clicked": 12,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 开始对局/落子/重新开始/返回游戏列表",
+        "✓ 开始问答/填写/提交答案/返回",
+        "✓ 去抽一张/宅家堆/收藏/再抽一张/返回",
+        "✓ 回答今天的问题/提交/修改回答/取消/返回"
+      ]
+    },
+    {
+      "screen": "calls",
+      "clicked": 11,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 通话面板/取消",
+        "✓ 语音通话/取消呼叫",
+        "✓ 视频通话/拒绝",
+        "✓ 接听",
+        "✓ 静音/取消静音",
+        "✓ 关闭摄像头/开启摄像头",
+        "✓ 共享屏幕/停止共享",
+        "✓ 省流模式/切高清",
+        "✓ 挂断"
+      ]
+    },
+    {
+      "screen": "logout",
+      "clicked": 1,
+      "disabled": 0,
+      "error": 0,
+      "controls": [
+        "✓ 退出 → 登录页"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "screen": "login",
+      "tag": "button",
+      "cls": "login-theme-toggle",
+      "label": "切换主题",
+      "action": "clicked",
+      "note": "已点击"
+    },
+    {
+      "screen": "login",
+      "tag": "button",
+      "cls": "active",
+      "label": "登录",
+      "action": "clicked",
+      "note": "切换已覆盖"
+    },
+    {
+      "screen": "login",
+      "tag": "button",
+      "cls": "",
+      "label": "创建账号",
+      "action": "clicked",
+      "note": "切换已覆盖"
+    },
+    {
+      "screen": "login",
+      "tag": "button",
+      "cls": "btn.primary.full",
+      "label": "进入双人小窝",
+      "action": "clicked",
+      "note": "表单提交已覆盖（空/错误邀请码/满员）"
+    },
+    {
+      "screen": "topbar",
+      "tag": "button",
+      "cls": "btn.icon.theme-toggle",
+      "label": "切换主题",
+      "action": "clicked",
+      "note": "主题 sweet→dark→sweet"
+    },
+    {
+      "screen": "topbar",
+      "tag": "button",
+      "cls": "btn.icon",
+      "label": "通话",
+      "action": "clicked",
+      "note": "通话面板入口（calls 段已验证）"
+    },
+    {
+      "screen": "topbar",
+      "tag": "button",
+      "cls": "btn.icon",
+      "label": "通知",
+      "action": "clicked",
+      "note": "🔔 状态 🔕→🔕→🔕；通知权限没有被允许，请在浏览器设置里重新允许"
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "▶ 播放",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "btn",
+      "label": "开启声音",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "input",
+      "cls": "",
+      "label": "on",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot.active",
+      "label": "颜色 #ffffff",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot",
+      "label": "颜色 #ffd166",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot",
+      "label": "颜色 #7bdff2",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot",
+      "label": "颜色 #ff8fab",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot",
+      "label": "颜色 #c4b5fd",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "color-dot",
+      "label": "颜色 #86efac",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "发送",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "刷新",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "media-item.active",
+      "label": "播放这个",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "media-item",
+      "label": "播放这个",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "media-item",
+      "label": "播放这个",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "music",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "▶ 播放",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "music",
+      "tag": "button",
+      "cls": "btn",
+      "label": "静音",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "music",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "刷新",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "music",
+      "tag": "button",
+      "cls": "media-item.active",
+      "label": "播放这个",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "button",
+      "cls": "soothe-banner",
+      "label": "🧸她生气了？先别讲道理写张认错信 + 补偿券，递一张台阶卡给她哄哄急救站 →",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "a",
+      "cls": "",
+      "label": "",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "button",
+      "cls": "btn.icon",
+      "label": "拍照发送",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".camera-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "button",
+      "cls": "btn.icon",
+      "label": "从相册选图片发送",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "button",
+      "cls": "btn.icon",
+      "label": "录一段语音",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "chat",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "发送",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "📷 拍照",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".camera-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn",
+      "label": "🖼️ 从相册选",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn.small.primary",
+      "label": "全部",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "★ 收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn.small.photo-view-btn",
+      "label": "切换为网格视图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "btn.small.photo-view-btn",
+      "label": "切换为拍立得视图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "▶一起拍的两秒小片段小红 · 12月18日 20:02☆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star",
+      "label": "收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "▶一起拍的两秒小片段小红 · 12月18日 20:02★",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star.active",
+      "label": "取消收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "巷子口那家常去的店小红 · 12月18日 20:02☆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star",
+      "label": "收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "巷子口那家常去的店小红 · 12月18日 20:02★",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "周末一起做的早餐小明 · 12月18日 20:02☆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "海边捡到的贝壳小红 · 12月18日 20:02★",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star.active",
+      "label": "取消收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "海边捡到的贝壳小红 · 12月18日 20:02☆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star",
+      "label": "收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02★",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "button",
+      "cls": "photo-star.active",
+      "label": "取消收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-photos",
+      "tag": "div",
+      "cls": "photo-card",
+      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02☆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "camera-modal",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "camera-modal",
+      "tag": "button",
+      "cls": "btn",
+      "label": "切换摄像头",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".camera-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "camera-modal",
+      "tag": "button",
+      "cls": "camera-shutter",
+      "label": "拍照",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".pending-photo"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "camera-modal",
+      "tag": "button",
+      "cls": "btn.ghost",
+      "label": "取消",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "a",
+      "cls": "btn.small",
+      "label": "保存原图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "☆ 收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small.primary",
+      "label": "★ 已收藏",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "照片已删除",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "◀ 上一张",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "▶ 播放幻灯片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "lightbox",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "下一张 ▶",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".lightbox"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-mode.active",
+      "label": "🖼️ 图片同款",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-mode",
+      "label": "🎬 视频同款 NEW",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag.active",
+      "label": "全部",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "情侣海报",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "拍立得",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "大头贴",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "胶片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "情侣头像",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "壁纸",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "纪念日",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "拼图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "旅行",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "OOTD",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "生日",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "studio-tag",
+      "label": "手账",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-studio-mall",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "去相册看全部 →",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-video-mall",
+      "tag": "button",
+      "cls": "studio-mode",
+      "label": "🖼️ 图片同款",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-video-mall",
+      "tag": "button",
+      "cls": "studio-mode.active",
+      "label": "🎬 视频同款 NEW",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn.icon.studio-close",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-slot.filled.active",
+      "label": "选择第 1 张照片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-slot.filled",
+      "label": "选择第 2 张照片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "＋ 上传新照片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pick",
+      "label": "巷子口那家常去的店",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pick",
+      "label": "周末一起做的早餐",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pick",
+      "label": "海边捡到的贝壳",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pick",
+      "label": "窗外的晚霞，像不像你喜欢的颜色？",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pal.active",
+      "label": "配色 奶油蜜桃",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 芭蕾粉",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 多巴胺",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 薄荷奶油",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 晚霞紫",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip.active",
+      "label": "原图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "奶油",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "胶片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "粉黛",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "冷白",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "黑白",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🎀",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker.active",
+      "label": "贴纸 💗",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🧸",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🍓",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🌸",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🦋",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 ✨",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🫧",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn.small.studio-extra-add",
+      "label": "＋ 贴到画面上（💗）",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn",
+      "label": "保存图片",
+      "action": "clicked",
+      "toast": "已保存图片到本地（若没开始下载，可长按预览图保存）",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "发到我们的相册 💗",
+      "action": "clicked",
+      "toast": "已发到我们的相册 💗 TA 马上也能看到",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "studio-pick",
+      "label": "#同款 双向奔赴｜世界很大，幸福很小，有你在刚刚好。",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor",
+      "tag": "button",
+      "cls": "btn.full.studio-share-btn",
+      "label": "📤 分享图片（发给好友 / 朋友圈）",
+      "action": "clicked",
+      "toast": "已打开分享～",
+      "printCalls": 0,
+      "shareCalls": 1,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "btn.icon.studio-close",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-pal.active",
+      "label": "配色 奶油蜜桃",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 芭蕾粉",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 多巴胺",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 薄荷奶油",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-pal",
+      "label": "配色 晚霞紫",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip.active",
+      "label": "原图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "奶油",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "胶片",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "粉黛",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "冷白",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-chip",
+      "label": "黑白",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🎀",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker.active",
+      "label": "贴纸 💗",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🧸",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🍓",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🌸",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🦋",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 ✨",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-sticker",
+      "label": "贴纸 🫧",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "btn.small.studio-extra-add",
+      "label": "＋ 贴到画面上（💗）",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-extra-chip.active",
+      "label": "自由贴纸 💗",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "studio-extra-remove",
+      "label": "移除选中",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "btn",
+      "label": "保存图片",
+      "action": "clicked",
+      "toast": "已保存图片到本地（若没开始下载，可长按预览图保存）",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "发到我们的相册 💗",
+      "action": "clicked",
+      "toast": "已发到我们的相册 💗 TA 马上也能看到",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-editor-extra",
+      "tag": "button",
+      "cls": "btn.full.studio-share-btn",
+      "label": "📤 分享图片（发给好友 / 朋友圈）",
+      "action": "clicked",
+      "toast": "已打开分享～",
+      "printCalls": 0,
+      "shareCalls": 1,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-works",
+      "tag": "button",
+      "cls": "btn.icon.studio-close",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-works",
+      "tag": "button",
+      "cls": "btn.studio-like-btn",
+      "label": "🤍 喜欢 0",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-works",
+      "tag": "button",
+      "cls": "btn.studio-like-btn.liked",
+      "label": "❤ 已喜欢 1",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-works",
+      "tag": "button",
+      "cls": "btn",
+      "label": "去相册看大图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "studio-works",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "留言",
+      "action": "disabled"
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "← 返回回忆",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "btn.small.weekly-zoom-btn",
+      "label": "放大查看",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "btn.primary.weekly-print-btn",
+      "label": "🖨️ 打印 / 存为 PDF",
+      "action": "clicked",
+      "toast": "打印面板里选 A4 / 纵向 / 无边距，可另存为 PDF",
+      "printCalls": 1,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb.active",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "weekly",
+      "tag": "button",
+      "cls": "weekly-pick-thumb",
+      "label": "换这张做头版图",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".weekly-overlay"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-dates",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "更新",
+      "action": "clicked",
+      "toast": "已保存在一起的第一天",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-dates",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加",
+      "action": "clicked",
+      "toast": "请选择日期",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-dates",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-wishes",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-wishes",
+      "tag": "input",
+      "cls": "",
+      "label": "标记为已完成",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-wishes",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-wishes",
+      "tag": "input",
+      "cls": "",
+      "label": "标记为未完成",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-wishes",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn.active",
+      "label": "心情 😊",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 😍",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 🥰",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 😢",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 😴",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 🤔",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 😡",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 🥳",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 🌧️",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "mood-btn",
+      "label": "心情 ☀️",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "写下今天",
+      "action": "clicked",
+      "toast": "写点什么再保存吧",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-diaries",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "memories-tree",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "今天已浇水，明天再来",
+      "action": "disabled",
+      "note": "seed 已浇水，禁用；干净数据下 verify-ui-extras 已点过浇水并验证成长值 8→16"
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "btn.icon.studio-close",
+      "label": "关闭",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-tab.active",
+      "label": "✍️ 写台阶卡",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-tab",
+      "label": "🗂️ 台阶记录 0",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip.active",
+      "label": "没及时回消息",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "说话太直惹你难过",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "忘了答应你的事",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "游戏没让着你",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "约会迟到 / 放鸽子",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "太忙忽略了你",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "说不清，但先认错",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip.active",
+      "label": "把错说具体，女生最想听",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "认错但别油，只对她软",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "不擅长表达也能用的短版",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-link",
+      "label": "✨ 换一版",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip.active",
+      "label": "🧋 奶茶券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🤗 超长抱抱券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🍲 大餐券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🎬 陪看一部券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🧹 家务全包券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🎁 心愿券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "🛍️ 不喊累券",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-chip",
+      "label": "💌 认真检讨书",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "btn.primary.soothe-send",
+      "label": "💌 递台阶 · 发给小红",
+      "action": "clicked",
+      "toast": "台阶卡已送出，等她的回应 💌",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "soothe-modal",
+      "tag": "button",
+      "cls": "soothe-tab",
+      "label": "🗂️ 台阶记录 1",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [
+        ".studio-modal",
+        ".soothe-modal"
+      ],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加磁力 / 种子地址",
+      "action": "clicked",
+      "toast": "请填写磁力链接或种子地址",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads",
+      "tag": "button",
+      "cls": "btn",
+      "label": "上传 .torrent 文件",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加规则",
+      "action": "clicked",
+      "toast": "请填写规则名称和 RSS 地址",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加磁力 / 种子地址",
+      "action": "clicked",
+      "toast": "请填写磁力链接或种子地址",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn",
+      "label": "上传 .torrent 文件",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "添加规则",
+      "action": "clicked",
+      "toast": "请填写规则名称和 RSS 地址",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "立即检查",
+      "action": "clicked",
+      "toast": "检查完成，新增 0 个下载任务",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "停用",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.small",
+      "label": "启用",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads-rules",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "删除",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "games-home",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "开始对局",
+      "action": "clicked",
+      "note": "首页按钮，各子流程单独验证"
+    },
+    {
+      "screen": "games-home",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "开始问答",
+      "action": "clicked",
+      "note": "首页按钮，各子流程单独验证"
+    },
+    {
+      "screen": "games-home",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "去抽一张",
+      "action": "clicked",
+      "note": "首页按钮，各子流程单独验证"
+    },
+    {
+      "screen": "games-home",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "回答今天的问题",
+      "action": "clicked",
+      "note": "首页按钮，各子流程单独验证"
+    },
+    {
+      "screen": "call-panel",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "🎙️ 语音通话",
+      "action": "clicked",
+      "note": "已在语音/视频呼叫流程中覆盖"
+    },
+    {
+      "screen": "call-panel",
+      "tag": "button",
+      "cls": "btn.primary",
+      "label": "🎥 视频通话",
+      "action": "clicked",
+      "note": "已在语音/视频呼叫流程中覆盖"
+    },
+    {
+      "screen": "call-panel",
+      "tag": "button",
+      "cls": "btn.ghost",
+      "label": "取消",
+      "action": "clicked",
+      "note": "已点击"
+    },
+    {
+      "screen": "call-overlay",
+      "tag": "button",
+      "cls": "btn",
+      "label": "静音",
+      "action": "clicked",
+      "note": "active 状态按钮逐一覆盖"
+    },
+    {
+      "screen": "call-overlay",
+      "tag": "button",
+      "cls": "btn",
+      "label": "关闭摄像头",
+      "action": "clicked",
+      "note": "active 状态按钮逐一覆盖"
+    },
+    {
+      "screen": "call-overlay",
+      "tag": "button",
+      "cls": "btn",
+      "label": "共享屏幕",
+      "action": "clicked",
+      "note": "active 状态按钮逐一覆盖"
+    },
+    {
+      "screen": "call-overlay",
+      "tag": "button",
+      "cls": "btn",
+      "label": "省流模式：降低视频码率与分辨率，适合移动网络；可随时切回高清",
+      "action": "clicked",
+      "note": "active 状态按钮逐一覆盖"
+    },
+    {
+      "screen": "call-overlay",
+      "tag": "button",
+      "cls": "btn.danger",
+      "label": "挂断",
+      "action": "clicked",
+      "note": "active 状态按钮逐一覆盖"
+    },
+    {
+      "screen": "logout",
+      "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "退出",
+      "action": "clicked",
+      "note": "回到登录页=true"
+    }
+  ],
+  "notes": {
+    "login": {
+      "themeChanged": "rgb(11, 13, 20)",
+      "wrongInviteError": "邀请码不正确",
+      "fullError": "房间已经有两个成员了",
+      "emptyLoginStillLogin": true,
+      "userCountAfter": 2,
+      "buttons": [
+        "切换主题",
+        "登录",
+        "创建账号",
+        "进入双人小窝"
+      ]
+    },
+    "topbar": {
+      "themeBefore": "sweet",
+      "themeAfter": "dark",
+      "themeRestored": "sweet",
+      "notify": {
+        "bellBefore": "🔕",
+        "bellAfter": "🔕",
+        "bellRestored": "🔕",
+        "bellToast": "通知权限没有被允许，请在浏览器设置里重新允许"
+      }
+    },
+    "chatFlows": {
+      "initial": {
+        "texts": 5,
+        "images": 1,
+        "audios": 0
+      },
+      "textSent": true,
+      "imgSent": true,
+      "camOpen": true,
+      "camSent": true,
+      "recStarted": true,
+      "audioSent": true
+    },
+    "photoGalleryCancel": {
+      "pendingPick": true,
+      "gone": true
+    },
+    "photoCapture": {
+      "camOpen": true,
+      "pendingCam": true,
+      "ok": true
+    },
+    "workComment": {
+      "hasComment": true
+    },
+    "dateFlow": {
+      "added": true,
+      "removed": true
+    },
+    "wishFlow": {
+      "added": true,
+      "doneText": "全按钮遍历小愿望小明 在 12月18日 20:11 完成了删除"
+    },
+    "diaryFlow": {
+      "added": true
+    },
+    "capsulePhoto": {
+      "preview": true,
+      "removed": true
+    },
+    "capsuleFlow": {
+      "emptyErr": "请填写标题、内容和解锁时间",
+      "created": true,
+      "deleted": true
+    },
+    "tree": {
+      "disabled": true,
+      "label": "今天已浇水，明天再来"
+    },
+    "downloadMagnet": {
+      "magnetToast": "已提交到下载器",
+      "tasks": 1,
+      "testTask": {
+        "id": "10",
+        "name": "allbtn-test",
+        "status": "downloading"
+      }
+    },
+    "ruleFlow": {
+      "ruleAdded": true
+    },
+    "downloadRemove": {
+      "found": true,
+      "clicked": true,
+      "removedToast": "任务已移除"
+    },
+    "gomoku": {
+      "status": "等待 小红 落子",
+      "cleared": 0
+    },
+    "quiz": {
+      "inputs": 8,
+      "submittedText": "已提交，等待 小红 作答…"
+    },
+    "activities": {
+      "drawTitle1": "🏠 宅家 抽到一起做一顿饭从买菜开始，不许点外卖☆ 收藏这个再抽一张",
+      "favBtn": "★ 已收藏",
+      "drawTitle2": "🏠 宅家 抽到在家看一部老电影猜拳选片，谁都不许中途看手机☆ 收藏这个再抽一张"
+    },
+    "dailyEdit": {
+      "edit": true,
+      "saved": true,
+      "cancelled": true
+    },
+    "daily": {
+      "dailyForm": false,
+      "dailyText": "2026年12月19日 · 今日一问十年后的某一天，你们希望自己在哪里、在做什么？我的回答去海边看一场日落。修改回答小红 的回答去哪都行，和"
+    },
+    "callPanel": {
+      "panelOpen": true,
+      "panelButtons": [
+        "🎙️ 语音通话",
+        "🎥 视频通话",
+        "取消"
+      ],
+      "panelClosed": true
+    },
+    "callVideo": {
+      "calling": true,
+      "incoming": true,
+      "activeA": true,
+      "activeB": true,
+      "buttons": [
+        "静音",
+        "关闭摄像头",
+        "共享屏幕",
+        "省流模式：降低视频码率与分辨率，适合移动网络；可随时切回高清",
+        "挂断"
+      ],
+      "obs": {
+        "mute": "取消静音关闭摄像头共享屏幕省流模式挂断",
+        "cam": "静音开启摄像头共享屏幕省流模式挂断",
+        "share": {
+          "btn": "停止共享",
+          "data": "1"
+        },
+        "saver": {
+          "data": "1",
+          "btn": "省流中 · 切高清"
+        },
+        "hung": true
+      }
+    },
+    "callIncoming": {
+      "incoming4": true,
+      "active4": true,
+      "hung4": true,
+      "buttons": [
+        "接听",
+        "拒绝"
+      ]
+    },
+    "logout": {
+      "loggedOut": true
+    }
+  },
+  "failures": [],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "totals": {
+    "screens": 33,
+    "clicked": 221,
+    "disabled": 2,
+    "error": 0
+  }
+}

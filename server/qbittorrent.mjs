@@ -77,6 +77,12 @@ export async function addMagnet(source, mediaType = "movie") {
     body,
   });
   const text = await res.text();
+  // 重复添加（任务已在 qBittorrent 中）视为成功：不重复入队，稍后同步已有任务
+  const duplicate = res.status === 409 || /already|exists|duplicate/i.test(text);
+  if (duplicate) {
+    setTimeout(() => syncTorrents().catch(() => {}), 400);
+    return { ok: true, existing: true };
+  }
   if (!res.ok || /Fails|Invalid/i.test(text)) {
     throw new Error(`qBittorrent 添加失败: ${text.slice(0, 80) || res.status}`);
   }
@@ -98,6 +104,11 @@ export async function addTorrentFile(buffer, filename, mediaType = "movie") {
   form.append("savepath", "/downloads");
   const res = await qbFetch("/api/v2/torrents/add", { method: "POST", body: form });
   const text = await res.text();
+  const duplicate = res.status === 409 || /already|exists|duplicate/i.test(text);
+  if (duplicate) {
+    setTimeout(() => syncTorrents().catch(() => {}), 400);
+    return { ok: true, existing: true };
+  }
   if (!res.ok || /Fails|Invalid/i.test(text)) {
     throw new Error(`qBittorrent 添加种子失败: ${text.slice(0, 80) || res.status}`);
   }

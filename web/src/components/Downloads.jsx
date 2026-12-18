@@ -57,12 +57,12 @@ export default function Downloads({ showToast }) {
     }
     setBusy(true);
     try {
-      await api("/api/downloads", {
+      const added = await api("/api/downloads", {
         method: "POST",
         body: { source: source.trim(), mediaType },
       });
       setSource("");
-      showToast("已提交到下载器");
+      showToast(added?.existing ? "这个任务已经在下载器里了，已同步到列表" : "已提交到下载器");
       await load();
     } catch (err) {
       showToast(err.message);
@@ -78,8 +78,8 @@ export default function Downloads({ showToast }) {
       const form = new FormData();
       form.append("file", file);
       form.append("mediaType", mediaType);
-      await api("/api/downloads/torrent", { method: "POST", form });
-      showToast("种子已提交到下载器");
+      const added = await api("/api/downloads/torrent", { method: "POST", form });
+      showToast(added?.existing ? "这个种子已经在下载器里了，已同步到列表" : "种子已提交到下载器");
       await load();
     } catch (err) {
       showToast(err.message);

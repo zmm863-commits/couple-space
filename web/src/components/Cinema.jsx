@@ -98,6 +98,17 @@ export default function Cinema({
     const diff = target - el.currentTime * 1000;
     setSyncDiff(diff);
     if (el.seeking) return;
+    // 刚载入正在播放的房间（晚加入/刷新/刚切媒体）：直接定位到当前进度，
+    // 不从 0 开始用 ±18% 微变速慢慢追（否则晚加入者会落后数秒、十几秒才追上）。
+    if (el.currentTime < 0.75 && Math.abs(diff) > 800) {
+      try {
+        el.currentTime = Math.max(0, target) / 1000;
+      } catch {
+        /* 忽略 */
+      }
+      el.playbackRate = baseRate;
+      return;
+    }
     const canHardSeek = el.readyState >= 3 && !bufferingRef.current;
     if (Math.abs(diff) > 3500 && canHardSeek) {
       try {
