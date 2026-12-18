@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import ActivityCards from "./ActivityCards.jsx";
+import DailyQuestion from "./DailyQuestion.jsx";
 
 function normalize(value) {
   return String(value || "")
@@ -7,8 +9,9 @@ function normalize(value) {
     .replace(/\s+/g, "");
 }
 
-export default function Games({ game, user, partner, send, showToast }) {
+export default function Games({ game, user, partner, send, showToast, refreshTick }) {
   const active = game?.game || null;
+  const [extra, setExtra] = useState(null);
   const [quizAnswers, setQuizAnswers] = useState([]);
   const [quizStartedAt, setQuizStartedAt] = useState(null);
 
@@ -28,6 +31,49 @@ export default function Games({ game, user, partner, send, showToast }) {
   const startGame = (g) => send({ type: "game:action", game: g, action: "start" });
   const resetGame = (g) => send({ type: "game:action", game: g, action: "reset" });
   const closeGame = () => send({ type: "game:action", game: "none", action: "close" });
+
+  if (extra === "activities") {
+    return (
+      <div className="games-page">
+        <div className="game-head">
+          <div>
+            <h2>抽活动卡</h2>
+            <p className="muted">今天一起做点什么？从「宅家」「出门」两堆里抽一张，别想太多。</p>
+          </div>
+          <div className="game-actions">
+            <button type="button" className="btn ghost" onClick={() => setExtra(null)}>
+              返回游戏列表
+            </button>
+          </div>
+        </div>
+        <ActivityCards refreshTick={refreshTick} user={user} showToast={showToast} />
+      </div>
+    );
+  }
+
+  if (extra === "daily") {
+    return (
+      <div className="games-page">
+        <div className="game-head">
+          <div>
+            <h2>每日一问</h2>
+            <p className="muted">每天一道问题，各自回答之后一起揭晓。</p>
+          </div>
+          <div className="game-actions">
+            <button type="button" className="btn ghost" onClick={() => setExtra(null)}>
+              返回游戏列表
+            </button>
+          </div>
+        </div>
+        <DailyQuestion
+          refreshTick={refreshTick}
+          user={user}
+          partner={partner}
+          showToast={showToast}
+        />
+      </div>
+    );
+  }
 
   if (!active) {
     return (
@@ -51,6 +97,22 @@ export default function Games({ game, user, partner, send, showToast }) {
             <p className="muted">各自回答 8 个问题，提交后一起揭晓，看看有多默契。</p>
             <button type="button" className="btn primary" onClick={() => startGame("quiz")}>
               开始问答
+            </button>
+          </div>
+          <div className="game-card">
+            <div className="game-icon">🎴</div>
+            <h3>抽活动卡</h3>
+            <p className="muted">不知道今天做什么？抽一张活动卡，立刻有主意。</p>
+            <button type="button" className="btn primary" onClick={() => setExtra("activities")}>
+              去抽一张
+            </button>
+          </div>
+          <div className="game-card">
+            <div className="game-icon">📝</div>
+            <h3>每日一问</h3>
+            <p className="muted">每天一道问题，各自回答后一起揭晓。</p>
+            <button type="button" className="btn primary" onClick={() => setExtra("daily")}>
+              回答今天的问题
             </button>
           </div>
         </div>

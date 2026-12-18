@@ -121,3 +121,35 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 | Android 点「拍照」没反应/闪退 | 旧 APK 未包含相机插件，或系统相机不可用 | 安装最新 APK（9.5 MB，含 `@capacitor/camera`）；确认手机系统相机可正常打开；首次使用允许相机权限 |
 | iOS 拍照崩溃/提示无权限 | `Info.plist` 缺少相机/照片库用途描述或同步了旧工程 | 确认 `Info.plist` 包含 3 条相机/照片权限描述；用 Xcode 重新构建安装 |
 | Web 点「拍照」弹出文件选择 | HTTP 非安全上下文不能用 `getUserMedia`；桌面浏览器忽略 `capture` | 正常降级行为；手机浏览器会调起系统相机；原生 App 用原生相机；启用 HTTPS 后可做应用内取景 |
+
+## Phase 3（2026-12-18）更新
+
+### Android
+
+- 新 APK：`dist/双人窝-Android-debug.apk`，9.5 MB（9,906,829 字节），Debug 签名；包名 `com.couplespace.app`、应用名「双人窝」、versionName 1.0。
+- sha256：`71ee51a2d221f37aec1b5d1b8f398c8ba995c2f950465eeb911796a7618ea56e`。
+- 本轮变更：`AndroidManifest.xml` 新增 `CAMERA` 权限（WebView 视频通话的 getUserMedia 需要；`INTERNET`、`RECORD_AUDIO` 原有）；`npx cap sync` 同步最新前端（`index-BvrdO3De.js`、`sw.js`）；`assembleDebug` 成功。
+- 构建命令同前（JDK 21、`LANG=C.UTF-8 LC_ALL=C.UTF-8`、Android SDK 36、Gradle 镜像）；改完前端记住顺序：`cd web && npm run build && npx cap sync` → `cd android && ./gradlew assembleDebug --no-daemon` → 复制 `app/build/outputs/apk/debug/app-debug.apk` 到 `dist/双人窝-Android-debug.apk` → 更新本文件的 sha256/大小。
+- 原生能力说明：
+  - 原生相机/相册仍走 `@capacitor/camera`（优先）；HTML5 应用内实时相机仅在 Web 安全上下文（HTTPS 域名）下启用——原生 App 内仍用 Capacitor Camera。
+  - App 内视频通话：WebView 通过 `getUserMedia` 需要 CAMERA/RECORD_AUDIO 权限；**未在真机验证**，首次使用请允许相机与麦克风权限。
+  - 系统通知：WebView 不支持 Web Push（`PushManager` 不可用）；系统通知请用 HTTPS 浏览器访问 `https://couple.ppcat.online`（可添加到主屏）。App 内推送需另接 FCM（未做）。
+  - 当前 APK 默认 API 地址为局域网 `http://192.168.3.6:8088`；如需外网使用，用 `VITE_API_BASE=https://couple.ppcat.online npm run build && npx cap sync` 后重新打包（应用内相机/通话可用；系统通知仍不可用）。
+- **真机验证仍未完成**：本环境 `adb devices` 中 `100.66.1.2:5555` 为 offline，`adb connect` 失败。需要在真机上确认：系统相机/相册权限弹窗与返回图片、应用内视频通话（CAMERA 权限）、界面显示正常。
+
+### iOS
+
+- `npx cap sync ios` 已执行：同步最新前端资产并保持 `CapacitorCamera` 依赖（`ios/App/CapApp-SPM/Package.swift`）；`Info.plist` 已含相机、照片库、麦克风、本地网络用途描述（本轮无新增）。
+- 仍需在 macOS + Xcode 中打开 `web/ios/App`，配置 Team/Bundle ID 后构建签名；当前 Linux 环境无法完成（远程 Mac 需人工操作）。
+- 系统通知：iOS Safari 需先将 `https://couple.ppcat.online`「添加到主屏幕」，在 PWA 中允许通知（iOS 16.4+）；未验证真机投递。
+- 应用内相机（HTTPS Web）在 iOS Safari 需要相机权限；原生 App 内使用 Capacitor Camera。
+- iOS 上的 WebRTC 视频通话需要相机/麦克风权限（Info.plist 已有用途描述），未在真机验证。
+
+### 故障排查补充
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| App 内视频通话打不开摄像头/麦克风 | 缺少运行时权限或 WebView 未授权 | 在系统设置中允许「双人窝」的相机与麦克风权限；仍不行则先用 HTTPS 浏览器通话；等待真机验证结果 |
+| App 内点 🔔 提示不支持 | Android WebView 不支持 PushManager | 用 HTTPS 浏览器访问并开启通知；App 原生推送未做 |
+| 外网 App 无法登录/加载 | APK 默认指向局域网地址 | 用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建；或手机连回局域网/VPN |
+| APK 包体积变化 | 新增前端资源/权限/插件 | 本轮 9.5 MB（Debug）；sha256 见上 |

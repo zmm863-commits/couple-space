@@ -1,7 +1,8 @@
 // 回忆模块：共享相册（拍照分享）、纪念日、一起做的事、情侣日记
 import { query } from "./db.mjs";
 import { authMiddleware } from "./auth.mjs";
-import { notifyAll } from "./ws.mjs";
+import { notifyAll, isUserOnline } from "./ws.mjs";
+import { notifyPartner } from "./push.mjs";
 
 function cleanText(value) {
   return String(value ?? "")
@@ -24,8 +25,23 @@ function mapPhoto(row) {
     caption: row.caption,
     authorId: row.author_id,
     authorName: row.author_name,
+    favorite: Boolean(row.favorite),
+    mediaType: row.media_type || "image",
     createdAt: row.created_at,
   };
+}
+
+async function notifyOfflinePartner(userId, payload) {
+  try {
+    const partner = await query(
+      "select id from users where id <> $1 order by created_at asc limit 1",
+      [userId],
+    );
+    const partnerId = partner.rows[0]?.id;
+    if (partnerId && !isUserOnline(partnerId)) await notifyPartner(userId, payload);
+  } catch {
+    /* 推送失败不影响主流程 */
+  }
 }
 
 function mapDate(row) {
@@ -66,7 +82,7 @@ function mapDiary(row) {
 
 async function fetchPhoto(id) {
   const r = await query(
-    "select p.id, p.url, p.caption, p.author_id, p.created_at, u.name as author_name from photos p join users u on u.id = p.author_id where p.id = $1",
+    "select p.id, p.url, p.caption, p.author_id, p.created_at, p.favorite, p.media_type, u.name as author_name from photos p join users u on u.id = p.author_id where p.id = $1",
     [id],
   );
   return r.rows[0] ? mapPhoto(r.rows[0]) : null;
@@ -95,7 +111,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
     authMiddleware,
     asyncRoute(async (_req, res) => {
       const r = await query(
-        `select p.id, p.url, p.caption, p.author_id, p.created_at, u.name as author_name
+        `select p.id, p.url, p.caption, p.author_id, p.created_at, p.favorite, p.media_type, u.name as author_name
          from photos p join users u on u.id = p.author_id order by p.id desc limit 300`,
       );
       res.json({ items: r.rows.map(mapPhoto) });
@@ -112,12 +128,43 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
         return;
       }
       const text = cleanText(caption).slice(0, 200) || null;
+      const mediaType =
+        (req.body || {}).mediaType === "video" ||
+        /\.(mp4|mov|webm|m4v|avi|mkv)$/i.test(url)
+          ? "video"
+          : "image";
       const r = await query(
-        "insert into photos(url, caption, author_id) values($1, $2, $3) returning id",
-        [url, text, req.user.id],
+        "insert into photos(url, caption, author_id, media_type) values($1, $2, $3, $4) returning id",
+        [url, text, req.user.id, mediaType],
       );
       const photo = await fetchPhoto(r.rows[0].id);
       notifyAll({ type: "photo:new", photo });
+      notifyOfflinePartner(req.user.id, {
+        title: "双人窝 · 新照片",
+        body: text ? `${req.user.name}：${text}` : `${req.user.name} 分享了一张新照片`,
+        url: "/",
+        tag: `photo-${photo.id}`,
+      });
+      res.json({ photo });
+    }),
+  );
+
+  app.patch(
+    "/api/photos/:id",
+    authMiddleware,
+    asyncRoute(async (req, res) => {
+      const id = Number(req.params.id);
+      const favorite = Boolean((req.body || {}).favorite);
+      const r = await query("update photos set favorite = $1 where id = $2 returning id", [
+        favorite,
+        id,
+      ]);
+      if (r.rowCount === 0) {
+        res.status(404).json({ error: "照片不存在" });
+        return;
+      }
+      const photo = await fetchPhoto(id);
+      notifyAll({ type: "couple:changed", scope: "photos" });
       res.json({ photo });
     }),
   );
@@ -253,6 +300,14 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
       }
       const item = await fetchWish(id);
       notifyAll({ type: "couple:changed", scope: "wishes" });
+      if (done) {
+        notifyOfflinePartner(req.user.id, {
+          title: "双人窝 · 一起做的事",
+          body: `${req.user.name} 完成了「${item.title}」`,
+          url: "/",
+          tag: "wish",
+        });
+      }
       res.json({ item });
     }),
   );
@@ -304,6 +359,12 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
         createdAt: r.rows[0].created_at,
       };
       notifyAll({ type: "couple:changed", scope: "diaries" });
+      notifyOfflinePartner(req.user.id, {
+        title: "双人窝 · 日记",
+        body: `${req.user.name} 写了今天的日记`,
+        url: "/",
+        tag: "diary",
+      });
       res.json({ item });
     }),
   );

@@ -31,6 +31,8 @@ import {
 import { initGameState } from "./games.mjs";
 import { attachWebSocket, initRoom } from "./ws.mjs";
 import { registerMemoryRoutes } from "./memories.mjs";
+import { registerExtraRoutes } from "./extras.mjs";
+import { initPushScheduler } from "./push.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, "public");
@@ -57,7 +59,7 @@ const upload = multer({
       cb(null, `${crypto.randomUUID()}${ext}`);
     },
   }),
-  limits: { fileSize: 30 * 1024 * 1024 },
+  limits: { fileSize: 200 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ok = /^(image|audio|video)\//.test(file.mimetype || "");
     cb(ok ? null : new Error("只支持图片、音频或视频文件"), ok);
@@ -414,6 +416,7 @@ app.post(
 
 // —— 回忆模块：相册 / 纪念日 / 愿望清单 / 日记 ——
 registerMemoryRoutes(app, { asyncRoute });
+registerExtraRoutes(app, { asyncRoute });
 
 // —— 数据导出 ——
 app.get(
@@ -432,6 +435,10 @@ app.get(
     const coupleDates = await query("select * from couple_dates order by id");
     const wishes = await query("select * from wishes order by id");
     const diaries = await query("select * from diaries order by id");
+    const capsules = await query("select * from time_capsules order by id");
+    const dailyAnswers = await query("select * from daily_answers order by id");
+    const activityDraws = await query("select * from activity_draws order by id");
+    const loveTreeWaterings = await query("select * from love_tree_waterings order by id");
     res.setHeader("Content-Disposition", 'attachment; filename="couple-space-export.json"');
     res.json({
       exportedAt: new Date().toISOString(),
@@ -443,6 +450,10 @@ app.get(
       coupleDates: coupleDates.rows,
       wishes: wishes.rows,
       diaries: diaries.rows,
+      capsules: capsules.rows,
+      dailyAnswers: dailyAnswers.rows,
+      activityDraws: activityDraws.rows,
+      loveTreeWaterings: loveTreeWaterings.rows,
     });
   }),
 );
@@ -497,6 +508,7 @@ async function main() {
   const ws = attachWebSocket(server);
   ensureJellyfin().catch((err) => console.error("[jellyfin] 初始化异常:", err.message));
   startQbPolling();
+  initPushScheduler();
 
   server.listen(config.port, "0.0.0.0", () => {
     console.log(`[couple-space] 服务已启动: http://0.0.0.0:${config.port}`);

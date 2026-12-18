@@ -133,3 +133,65 @@ CREATE TABLE IF NOT EXISTS diaries (
   text TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Phase 3（开发周期 004）：时间胶囊 / 每日一问 / 活动卡 / 爱情树 / Web Push
+ALTER TABLE photos ADD COLUMN IF NOT EXISTS favorite BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE photos ADD COLUMN IF NOT EXISTS media_type TEXT NOT NULL DEFAULT 'image';
+
+CREATE TABLE IF NOT EXISTS time_capsules (
+  id BIGSERIAL PRIMARY KEY,
+  author_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  photo_url TEXT,
+  unlock_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS daily_answers (
+  id BIGSERIAL PRIMARY KEY,
+  question_date TEXT NOT NULL,
+  question_index INTEGER NOT NULL,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  answer TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (question_date, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL UNIQUE,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS activity_draws (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  activity_id TEXT NOT NULL,
+  pile TEXT NOT NULL,
+  title TEXT NOT NULL,
+  favorite BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS love_tree (
+  id INTEGER PRIMARY KEY,
+  growth INTEGER NOT NULL DEFAULT 0,
+  water_count INTEGER NOT NULL DEFAULT 0,
+  last_watered_by TEXT,
+  last_watered_at TIMESTAMPTZ,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS love_tree_waterings (
+  id BIGSERIAL PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  watered_on TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (watered_on, user_id)
+);
+
+INSERT INTO love_tree(id) VALUES (1) ON CONFLICT (id) DO NOTHING;

@@ -20,3 +20,6 @@ web/ios/DerivedData/
 web/ios/App/App.xcodeproj/xcuserdata/
 web/ios/App/App.xcworkspace/xcuserdata/
 web/ios/App/Pods/
+
+# cloudflared 隧道凭证（不提交）
+deploy/cloudflared/*.json

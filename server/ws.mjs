@@ -2,6 +2,7 @@ import { WebSocketServer } from "ws";
 import { query } from "./db.mjs";
 import { extractToken, getUserByToken } from "./auth.mjs";
 import { gameStateForUser, handleGameAction } from "./games.mjs";
+import { notifyPartner } from "./push.mjs";
 
 const clients = new Set();
 const online = new Map(); // userId -> { user, sockets: Set<ws> }
@@ -48,6 +49,20 @@ function broadcast(payload, exceptWs = null) {
 
 function roomError(ws, code, message) {
   send(ws, { type: "room:error", code, message });
+}
+
+export function isUserOnline(userId) {
+  return online.has(userId);
+}
+
+// 只发给房间里的另一方（不发给发起者自己，也不发给自己的其他设备）
+function sendToOthers(userId, payload, exceptWs = null) {
+  const raw = JSON.stringify(payload);
+  for (const client of clients) {
+    if (client.userId !== userId && client.ws !== exceptWs && client.ws.readyState === 1) {
+      client.ws.send(raw);
+    }
+  }
 }
 
 export async function initRoom() {
@@ -325,6 +340,26 @@ async function handleChatSend(client, msg) {
     createdAt: r.rows[0].created_at,
   };
   broadcast({ type: "chat:new", message });
+  try {
+    const partner = (
+      await query("select id from users where id <> $1 order by created_at asc limit 1", [userId])
+    ).rows[0];
+    if (partner && !online.has(partner.id)) {
+      notifyPartner(userId, {
+        title: "双人窝 · 新消息",
+        body:
+          message.kind === "text"
+            ? (message.text || "").slice(0, 80)
+            : message.kind === "image"
+              ? "[图片]"
+              : "[语音]",
+        url: "/",
+        tag: "chat",
+      }).catch(() => {});
+    }
+  } catch {
+    /* 推送失败不影响聊天 */
+  }
 }
 
 async function handleMessage(client, msg, now) {
@@ -357,6 +392,28 @@ async function handleMessage(client, msg, now) {
       }
       break;
     }
+    case "call:invite": {
+      if (online.size < 2) {
+        send(ws, {
+          type: "call:error",
+          code: "PARTNER_OFFLINE",
+          message: "对方不在线，暂时无法通话",
+        });
+        break;
+      }
+      sendToOthers(userId, { ...msg, from: { id: userId, name } }, ws);
+      break;
+    }
+    case "call:accept":
+    case "call:reject":
+    case "call:cancel":
+    case "call:hangup":
+    case "call:offer":
+    case "call:answer":
+    case "call:ice":
+    case "call:screen":
+      sendToOthers(userId, { ...msg, from: { id: userId, name } }, ws);
+      break;
     default:
       break;
   }

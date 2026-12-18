@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { api, formatClock, mediaUrl } from "../api.js";
+import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
 import { isNativeApp, pickNativeImage } from "../photo.js";
 
 export default function Chat({ messages, user, partner, online, send, showToast }) {
   const [text, setText] = useState("");
   const [uploading, setUploading] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const listRef = useRef(null);
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
@@ -54,6 +56,10 @@ export default function Chat({ messages, user, partner, online, send, showToast 
         const message = String(err?.message || err || "");
         if (!/cancel/i.test(message)) showToast(`打开相机失败：${message}`);
       }
+      return;
+    }
+    if (canUseLiveCamera()) {
+      setCameraOpen(true);
       return;
     }
     cameraRef.current?.click();
@@ -222,6 +228,16 @@ export default function Chat({ messages, user, partner, online, send, showToast 
           {uploading ? "发送中…" : "发送"}
         </button>
       </div>
+      {cameraOpen && (
+        <CameraModal
+          title="拍照发送"
+          onCapture={(file) => {
+            setCameraOpen(false);
+            uploadImage(file);
+          }}
+          onClose={() => setCameraOpen(false)}
+        />
+      )}
     </div>
   );
 }

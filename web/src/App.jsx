@@ -6,6 +6,9 @@ import Chat from "./components/Chat.jsx";
 import Games from "./components/Games.jsx";
 import Downloads from "./components/Downloads.jsx";
 import Memories from "./components/Memories.jsx";
+import CallOverlay from "./CallOverlay.jsx";
+import { callBus } from "./callBus.js";
+import { getPushStatus, enablePush, disablePush, sendTestPush } from "./push.js";
 
 const TABS = [
   { id: "cinema", label: "一起看", icon: "🎬" },
@@ -34,6 +37,7 @@ export default function App() {
   const [clockOffset, setClockOffset] = useState(0);
   const [toast, setToast] = useState("");
   const [mediaTick, setMediaTick] = useState(0);
+  const [pushState, setPushState] = useState({ supported: false, subscribed: false, permission: "default", secure: false });
 
   const wsRef = useRef(null);
   const roomRef = useRef(null);
@@ -56,6 +60,44 @@ export default function App() {
       setMedia({ items: [], loading: false, error: err.message });
     }
   }, []);
+
+  // 系统通知状态（Web Push：需要 HTTPS 访问）
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    getPushStatus()
+      .then((state) => {
+        if (!cancelled) setPushState(state);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  const togglePush = useCallback(async () => {
+    try {
+      if (pushState.subscribed) {
+        await disablePush();
+        setPushState(await getPushStatus());
+        showToast("已关闭系统通知");
+        return;
+      }
+      if (!window.isSecureContext) {
+        showToast("系统通知需要 HTTPS 访问（https://couple.ppcat.online）");
+        return;
+      }
+      await enablePush();
+      setPushState(await getPushStatus());
+      showToast("通知已开启，正在发送测试通知…");
+      const result = await sendTestPush().catch(() => null);
+      if (result && result.sent === 0) {
+        showToast("通知已开启（测试推送暂未送达，请检查系统通知权限）");
+      }
+    } catch (err) {
+      showToast(err.message);
+    }
+  }, [pushState.subscribed, showToast]);
 
   // 启动：检查本地登录态
   useEffect(() => {
@@ -200,6 +242,9 @@ export default function App() {
           break;
         }
         default:
+          if (typeof msg.type === "string" && msg.type.startsWith("call:")) {
+            callBus.emit(msg);
+          }
           break;
       }
     };
@@ -296,6 +341,24 @@ export default function App() {
           <span aria-hidden="true">💞</span> 双人窝
         </div>
         <div className="topbar-right">
+          <button
+            type="button"
+            className="btn icon"
+            title="和 TA 通话（语音 / 视频 / 共享屏幕）"
+            aria-label="通话"
+            onClick={() => callBus.emit({ type: "ui:open" })}
+          >
+            📞
+          </button>
+          <button
+            type="button"
+            className="btn icon"
+            title={pushState.subscribed ? "系统通知已开启（点击关闭）" : "开启系统通知"}
+            aria-label="通知"
+            onClick={togglePush}
+          >
+            {pushState.subscribed ? "🔔" : "🔕"}
+          </button>
           <span className={`pill ${connected ? "pill-on" : "pill-off"}`}>
             {connected ? "已连接" : "重连中…"}
           </span>
@@ -363,7 +426,14 @@ export default function App() {
           />
         )}
         {tab === "games" && (
-          <Games game={game} user={user} partner={partner} send={send} showToast={showToast} />
+          <Games
+            game={game}
+            user={user}
+            partner={partner}
+            send={send}
+            showToast={showToast}
+            refreshTick={memoriesTick}
+          />
         )}
         {tab === "memories" && (
           <Memories
@@ -375,6 +445,15 @@ export default function App() {
         )}
         {tab === "downloads" && <Downloads showToast={showToast} />}
       </main>
+
+      <CallOverlay
+        send={send}
+        showToast={showToast}
+        user={user}
+        partner={partner}
+        online={online}
+        connected={connected}
+      />
 
       {toast && (
         <div className="toast" role="status">

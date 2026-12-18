@@ -27,6 +27,21 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # HTTPS 入口：Cloudflare 命名隧道（couple.ppcat.online → caddy:80）
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: couple-cloudflared
+    restart: unless-stopped
+    user: "0:0"
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/deploy/cloudflared/config.yml:/etc/cloudflared/config.yml:ro
+      - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/deploy/cloudflared/b12500a6-ed5f-4087-b0ec-d66a37bc544a.json:/etc/cloudflared/b12500a6-ed5f-4087-b0ec-d66a37bc544a.json:ro
+    depends_on:
+      - caddy
+    networks:
+      - couple
+
   # 正式应用：NestJS/Node 模块化单体（当前为轻量 Node 实现）+ 静态前端
   app:
     image: node:22-alpine
@@ -51,6 +66,9 @@ services:
       QB_PASSWORD: ${QB_PASSWORD}
       INVITE_CODE: ${INVITE_CODE}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://192.168.3.6:8088}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:25894126@qq.com}
     volumes:
       - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/server:/app/server:ro
       - /tmp/zfsv3/sata11/18935291366b/data/hermes-doc/dsh/root-data/办公/couple-space/node_modules:/app/node_modules:ro

@@ -2,13 +2,17 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**Phase 1 MVP 已上线**；**2026-12-18 新增拍照分享与回忆功能**（共享相册、纪念日/在一起天数、一起做的事、情侣日记），Android APK 已重建（含原生相机插件），iOS 工程已同步。正式应用部署在极空间（`http://192.168.3.6:8088`）。
+> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能已上线**（2026-12-18）。本日新增：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树。Android APK 已重建（约 9.5 MB，含相机插件）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
 - **一起看 / 一起听**：房主选片/选歌并控制播放、暂停、进度；跟随端自动同步（偏差 >1s 直接跳转，200ms–1s 微调速度），断线重连恢复；电影支持实时弹幕（按视频时间轴绑定、历史回放、多颜色、限流）。
 - **聊天**：文字、图片、语音消息；实时广播、历史记录、未读提示；支持拍照后直接发送。
 - **拍照分享与回忆**：共享相册（拍照/从相册选、写一句话、实时同步、灯箱大图、保存原图、删除自己的照片）；在一起天数与纪念日倒计时（生日/自定义纪念日）；「一起做的事」愿望清单（完成打勾并记录完成人）；情侣日记/心情（emoji + 文字，双方可见）。
+- **相册增强**：视频上传/播放（从相册选，最大 200 MB）；收藏（★ / 收藏过滤）与灯箱内幻灯片播放、上一张/下一张；HTTPS 下「拍照」使用应用内实时相机（前后摄像头切换、镜像自拍）。
+- **通话与屏幕共享**：顶栏 📞 发起 1v1 语音/视频通话（WebRTC 点对点）、接听/拒绝/取消/挂断、静音、关闭摄像头、共享屏幕；来电浮层在任何页签都会出现；需要 HTTPS。
+- **系统通知**：顶栏 🔔 开启 Web Push（HTTPS 浏览器）：对方离线时的新聊天/照片/日记/愿望完成推送；纪念日/生日/周年、时间胶囊解锁、每日一问的定时提醒；点击通知回到应用。
+- **更多玩法**：抽活动卡（宅家/出门两堆共 24 张，抽卡不重复、收藏、历史）；每日一问（30 题库按日轮换，先答后见对方答案、历史记录）；时间胶囊（给未来/给 TA 的惊喜信，解锁前对方看不到内容，到期提醒）；时光轴（照片/视频、日记、完成的愿望、已解锁胶囊按日聚合）；爱情树（双方每日浇水成长）。入口在「回忆」页与「游戏」页。
 - **游戏**：五子棋（15×15 服务端权威状态机）、默契问答（8 题、双方提交后揭晓计分）。
 - **媒体库**：Jellyfin 承载电影与音乐；应用内浏览、海报、流媒体代理（支持 Range 拖动）。
 - **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
@@ -17,9 +21,11 @@
 
 ## 访问与首次使用
 
-- 内网入口：`http://192.168.3.6:8088`
+- HTTPS 入口（推荐；应用内相机、视频通话、系统通知需要 HTTPS）：`https://couple.ppcat.online`（Cloudflare 命名隧道 `couplespace`，`cloudflared` 服务常驻，配置与说明见 `deploy/cloudflared/`，隧道凭证不入库）
+- 内网入口：`http://192.168.3.6:8088`（原有功能；大流量观影推荐）
 - 公网 IPv6 入口（动态地址）：`http://[<NAS公网IPv6地址>]:8088`
 - 邀请码：部署文件 `.env` 的 `INVITE_CODE`（当前 `<见 .env 的 INVITE_CODE>`）
+- 本地网络若暂时解析不了 `couple.ppcat.online`（本地 DNS 负缓存），用手机/外网访问或等待缓存过期；公网 DNS 记录正常。
 - 首次打开为注册页：两人用同一个邀请码分别注册（满两位成员后关闭注册）。
 - 邀请码、Jellyfin 管理员密码、qBittorrent 密码都在 `.env` 中；Arcane 管理台密码在 `/root/办公/arcane/登录信息.txt`。
 
@@ -43,6 +49,14 @@
 
 ![回忆：情侣日记](</root/办公/couple-space/docs/screenshots/full-diary.png>)
 
+![应用内相机（HTTPS 下的实时取景）](</root/办公/couple-space/docs/screenshots/full-camera.png>)
+
+![视频通话与屏幕共享](</root/办公/couple-space/docs/screenshots/full-call.png>)
+
+![爱情树](</root/办公/couple-space/docs/screenshots/full-tree.png>)
+
+![每日一问](</root/办公/couple-space/docs/screenshots/full-daily.png>)
+
 ![默契问答](</root/办公/couple-space/docs/screenshots/full-quiz.png>)
 
 ![下载与 RSS](</root/办公/couple-space/docs/screenshots/full-downloads.png>)
@@ -51,12 +65,12 @@
 
 | 层 | 实现 |
 | --- | --- |
-| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机） |
-| 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg`；模块化目录 `server/` |
+| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享） |
+| 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg` + `web-push`（VAPID）；模块化目录 `server/` |
 | 数据库 | PostgreSQL 16（会话、聊天、弹幕、房间状态、下载任务、RSS 规则、游戏状态） |
 | 媒体 | Jellyfin（媒体库/扫描/流媒体）；应用代理视频/音频流与海报 |
 | 下载 | qBittorrent 5.3（磁力/种子/RSS）；完成后硬链接入库 + Jellyfin 刷新 |
-| 入口 | Caddy 2（唯一入口，反代 app:3000） |
+| 入口 | Caddy 2（局域网入口，反代 app:3000）；Cloudflare 命名隧道 `couplespace`（`https://couple.ppcat.online`，`cloudflared` 服务） |
 | 备份 | `couple-db-backup` 容器每日 `pg_dump`，保留 7 天 |
 | 部署 | 极空间 Docker Compose（Arcane 管理台部署） |
 
@@ -108,6 +122,8 @@ TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-full.mjs
 TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-music-quiz.mjs
 node scripts/test-memories-api.mjs         # 回忆模块 17 项 API + 广播测试
 TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-memories.mjs
+node scripts/test-extras-api.mjs           # Phase 3 26 项 API + 广播测试
+node scripts/verify-ui-extras.mjs          # Phase 3 全功能 UI 验收（默认走 HTTPS 入口，使用假摄像头/麦克风；需本地后端已含新表）
 ```
 
 Phase 0 POC 仍可独立运行：
@@ -123,16 +139,20 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)
+- 本周期完整记录：[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 上一个周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
-- 上一个周期：[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
+- HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
 
 ## 已知限制
 
-- iOS 未在 Linux 上编译签名，需在 Mac + Xcode 中构建；Android APK 尚未在真机安装验证。
-- **相机/拍照**：原生 App 通过 `@capacitor/camera` 调用系统相机/相册；Web 端在 HTTP（非安全上下文）下无法使用 `getUserMedia`，因此用 `<input capture>` 调起手机系统相机、桌面端退化为文件选择；启用 HTTPS 后可升级为应用内实时取景。原生相机的真机验证待做。
-- Android APK 因加入原生相机插件增至约 9.5 MB（Debug 签名）。
-- 当前公网入口是动态 IPv6 地址 + HTTP；长期使用建议 DDNS + 域名 + HTTPS，或 VPS frp 中继。
+- Android 真机安装与原生相机/通话/通知的真机验证尚未完成（本环境 adb 设备离线，`100.66.1.2:5555` 无法连接）；iOS 未在 Linux 上编译签名，需在 Mac + Xcode 中构建。
+- **相机与 HTTPS**：原生 App 用 `@capacitor/camera` 与系统相机；Web 端只有在 HTTPS（`https://couple.ppcat.online`）下启用应用内实时取景（`getUserMedia`，可切换前后摄像头），HTTP 局域网入口保留 `<input capture>` 调起系统相机/选文件。相册「从相册选」支持图片或视频。
+- **系统通知（Web Push）**：真实投递需在 HTTPS 浏览器中允许通知并用顶栏 🔔 订阅；iOS 需把站点「添加到主屏幕」后在 PWA 中允许通知（iOS 16.4+）。Android App 的 WebView 不支持 Web Push；App 内系统通知需另做 FCM 原生推送（未做）。
+- **通话**：仅使用公共 STUN，未部署 TURN；复杂 NAT/部分移动网络可能无法直连。屏幕共享需在真实桌面浏览器中选共享源（自动化只验证了视频通话的 WebRTC 连通与界面）。通话与屏幕共享都需要 HTTPS。
+- **媒体流**：经 Cloudflare 隧道的 HTTPS 入口可能受带宽/服务条款影响；一起看/听等大流量仍建议用局域网或公网 IPv6 直连。HTTPS 入口主要用于安全上下文能力与远程访问。
+- Android APK 约 9.5 MB（含相机插件与 `CAMERA/RECORD_AUDIO/INTERNET` 权限，Debug 签名）；当前 APK 默认指向局域网地址，外网使用需用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建（应用内相机/通话可用；系统通知在 WebView 中不可用）。
+- 测试数据已清理；首次打开为注册页，邀请码见 `.env` 的 `INVITE_CODE`。
 - 推送通知（Web Push / APNs）尚未实现。
 - 媒体播放优先浏览器可直出的格式（H.264/AAC MP4、MP3）；其他编码依赖 Jellyfin 转码（当前流代理为直出）。
 - 默认不是端到端加密：NAS 管理员/数据库拥有者理论上可读聊天与弹幕。
