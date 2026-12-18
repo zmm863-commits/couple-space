@@ -215,7 +215,7 @@ export default function Chat({ messages, user, partner, online, send, showToast 
           rows={1}
           value={text}
           maxLength={2000}
-          placeholder="说点什么…（Enter 发送，Shift+Enter 换行）"
+          placeholder="说点什么…"
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {

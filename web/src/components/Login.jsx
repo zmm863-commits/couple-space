@@ -85,7 +85,7 @@ export default function Login({ onLogin }) {
         <div className="login-brand">
           <span aria-hidden="true">💞</span> 双人窝
         </div>
-        <p className="login-sub">两个人，一个窝。一起看电影、听音乐、聊天、玩游戏。</p>
+        <p className="login-sub">两个人，一个窝。一起看、一起听、一起玩。</p>
 
         <div className="login-switch">
           <button

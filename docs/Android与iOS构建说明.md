@@ -153,3 +153,30 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 | App 内点 🔔 提示不支持 | Android WebView 不支持 PushManager | 用 HTTPS 浏览器访问并开启通知；App 原生推送未做 |
 | 外网 App 无法登录/加载 | APK 默认指向局域网地址 | 用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建；或手机连回局域网/VPN |
 | APK 包体积变化 | 新增前端资源/权限/插件 | 本轮 9.5 MB（Debug）；sha256 见上 |
+
+## Phase 5（2026-12-18）更新：手机客户端视觉升级
+
+### Android
+
+- 新 APK：`dist/双人窝-Android-debug.apk`，9.5 MB（9,907,045 字节），Debug 签名；包名 `com.couplespace.app`、应用名「双人窝」、versionName 1.0。
+- sha256：`702cc9d5b4829392530142c63984e5af7a4447001b0b3a26ce5ae2586f67160d`。
+- 本轮变更：前端移动端视觉升级（`index-C9l5VWkG.js`、`index-xZXJENvT.css`）、PWA 图标 `icon-180.png`/`icon-192.png`/`icon-512.png`、新版 `manifest.webmanifest`、`index.html` 元信息；`npx cap sync` 同步到 Android/iOS 后 `assembleDebug` 成功（1m53s）。
+- 原生权限/插件无新增（`CAMERA`、`RECORD_AUDIO`、`INTERNET` 沿用；`@capacitor/camera` 插件沿用）。
+- 构建/更新流程不变：`cd web && npm run build && npx cap sync` → `cd android && ./gradlew assembleDebug --no-daemon`（JDK 21、`LANG=C.UTF-8 LC_ALL=C.UTF-8`、Android SDK 36）→ 复制 APK 到 `dist/` → 更新 sha256/大小。
+- 注意：APK 内 WebView 的移动端页面使用本地 `http://localhost`（安全上下文），布局/样式与 HTTPS 浏览器一致；真机上的系统状态栏安全区、字体粗细、emoji（💗/🌱 等）渲染仍需真机确认（本环境 adb 设备 offline，无法安装验证）。
+
+### iOS
+
+- `npx cap sync ios` 已同步最新前端资产、PNG 图标与 manifest；`Info.plist` 权限无新增（相机/照片库/麦克风/本地网络描述沿用）。
+- 在 Mac 上打开 `web/ios/App`，配置 Team/Bundle ID 后构建签名；未真机验证（环境限制同前）。
+- PWA 主屏图标：iOS 使用 `apple-touch-icon`（180 PNG），Safari「添加到主屏幕」后生效；已添加的旧图标需删除后重新添加。
+- 真机视觉确认项：iOS 状态栏/灵动岛安全区、底部 Home Indicator 与悬浮 Dock 的间距、`100dvh` 下聊天输入栏与键盘、相机/通话全屏页；如需微调在 `styles.css` 的 `@media (max-width: 720px)` 内修改后重新构建同步。
+
+### 故障排查补充
+
+| 现象 | 原因 | 处理 |
+| --- | --- | --- |
+| 安装新 APK 后仍是旧界面 | 旧 APK 未覆盖或 WebView 缓存 | 卸载重装/覆盖安装新 APK（核对 sha256）；重启应用 |
+| 手机主屏图标没变 | 系统缓存了旧图标 | 删除主屏图标后重新「添加到主屏幕」/重新安装 APK |
+| 手机端通话/相机不可用 | App WebView 或 HTTP 地址非安全上下文 | 原生 App 内相机用 Capacitor Camera；视频通话在 HTTPS 浏览器使用；App 内通话权限待真机确认 |
+| 通知在 App 内不可用 | WebView 不支持 Web Push | 使用 HTTPS 浏览器访问 `https://couple.ppcat.online` 并允许通知 |

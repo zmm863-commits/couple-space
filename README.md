@@ -2,7 +2,7 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能已上线**（2026-12-18）。本日新增：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树。Android APK 已重建（约 9.5 MB，含相机插件）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
+> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级已上线**（2026-12-18）。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、极光渐变背景、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标（180/192/512）。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
@@ -18,7 +18,7 @@
 - **游戏**：五子棋（15×15 服务端权威状态机）、默契问答（8 题、双方提交后揭晓计分）。
 - **媒体库**：Jellyfin 承载电影与音乐；应用内浏览、海报、流媒体代理（支持 Range 拖动）。
 - **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
-- **移动端**：Web/PWA 响应式；Capacitor Android APK；Capacitor iOS 工程。
+- **移动端**：Web/PWA（悬浮玻璃 Dock、SVG 线性图标、极光渐变背景、毛玻璃卡片、全屏通话/相机/灯箱、PNG 主屏图标 + standalone 安全区适配）；Capacitor Android APK；Capacitor iOS 工程。
 - **自托管**：Caddy 唯一入口、PostgreSQL、每日自动备份、Jellyfin、qBittorrent 全部跑在极空间容器里。
 
 ## 访问与首次使用
@@ -63,11 +63,27 @@
 
 ![下载与 RSS](</root/办公/couple-space/docs/screenshots/full-downloads.png>)
 
+### 手机客户端
+
+![手机端：登录](</root/办公/couple-space/docs/screenshots/mobile-login.png>)
+
+![手机端：播放器（一起看 / 一起听）](</root/办公/couple-space/docs/screenshots/mobile-cinema.png>)
+
+![手机端：聊天](</root/办公/couple-space/docs/screenshots/mobile-chat.png>)
+
+![手机端：游戏与更多玩法](</root/办公/couple-space/docs/screenshots/mobile-games.png>)
+
+![手机端：相册](</root/办公/couple-space/docs/screenshots/mobile-memories-photos.png>)
+
+![手机端：应用内相机（全屏取景）](</root/办公/couple-space/docs/screenshots/mobile-camera.png>)
+
+![手机端：视频通话（全屏）](</root/办公/couple-space/docs/screenshots/mobile-call.png>)
+
 ## 技术栈
 
 | 层 | 实现 |
 | --- | --- |
-| 前端 | React 19 + Vite 7 + 原生 CSS（响应式 / PWA manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享）；`qrcode`（登录页扫码） |
+| 前端 | React 19 + Vite 7 + 原生 CSS（移动端悬浮 Dock / 毛玻璃 / 极光背景 / 全屏浮层；PWA PNG 图标 / manifest / Service Worker Web Push）；Capacitor 8（Android / iOS，含 `@capacitor/camera` 原生相机）；WebRTC（1v1 语音/视频通话与屏幕共享）；`qrcode`（登录页扫码） |
 | 后端 | Node.js 22（ESM）+ Express 5 + `ws` + `pg` + `web-push`（VAPID）；模块化目录 `server/` |
 | 数据库 | PostgreSQL 16（会话、聊天、弹幕、房间状态、下载任务、RSS 规则、游戏状态） |
 | 媒体 | Jellyfin（媒体库/扫描/流媒体）；应用代理视频/音频流与海报 |
@@ -127,6 +143,9 @@ TEST_BASE=http://127.0.0.1:3100 node scripts/verify-ui-memories.mjs
 node scripts/test-extras-api.mjs           # Phase 3 26 项 API + 广播测试
 node scripts/verify-ui-extras.mjs          # Phase 3 全功能 UI 验收（默认走 HTTPS 入口，使用假摄像头/麦克风；需本地后端已含新表）
 node scripts/verify-ui-scan-saver.mjs      # 登录页二维码/邀请码链接 + 通话省流模式 UI 验收（HTTPS 入口）
+node scripts/seed-demo.mjs                 # 生成演示数据（仅用于外观验收/截图/体验；用完 reset-test-data 清理）
+node scripts/verify-ui-mobile.mjs          # 手机端布局验收（390×844@2x，21 张截图）+ 桌面回归
+node scripts/verify-ui-desktop.mjs         # 桌面端回归（6 个 tab、无溢出、无页面错误）
 node scripts/couple-cli.mjs status         # 命令行诊断（Key: Value）：Health/Users/HTTPS 等
 node scripts/couple-cli.mjs links          # 入口链接与邀请码（仅发给对方本人）
 ```
@@ -144,8 +163,8 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)
-- 上一个周期：[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 本周期完整记录：[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)
+- 上一个周期：[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
 - 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
@@ -157,6 +176,7 @@ npm run poc:test
 - **系统通知（Web Push）**：真实投递需在 HTTPS 浏览器中允许通知并用顶栏 🔔 订阅；iOS 需把站点「添加到主屏幕」后在 PWA 中允许通知（iOS 16.4+）。Android App 的 WebView 不支持 Web Push；App 内系统通知需另做 FCM 原生推送（未做）。
 - **通话**：仅使用公共 STUN，未部署 TURN；复杂 NAT/部分移动网络可能无法直连。屏幕共享需在真实桌面浏览器中选共享源（自动化只验证了视频通话的 WebRTC 连通与界面）。通话与屏幕共享都需要 HTTPS。
 - **媒体流**：经 Cloudflare 隧道的 HTTPS 入口可能受带宽/服务条款影响；一起看/听等大流量仍建议用局域网或公网 IPv6 直连。HTTPS 入口主要用于安全上下文能力与远程访问。
+- **手机端视觉**：在无头 Chrome（390×844 @2x）验证布局与样式；iOS Safari / 独立 PWA 的安全区、字体与 emoji 渲染、Android WebView 观感需真机确认；平板/横屏/720–960px 小窗口未专门优化。
 - Android APK 约 9.5 MB（含相机插件与 `CAMERA/RECORD_AUDIO/INTERNET` 权限，Debug 签名）；当前 APK 默认指向局域网地址，外网使用需用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建（应用内相机/通话可用；系统通知在 WebView 中不可用）。
 - 测试数据已清理；首次打开为注册页，邀请码见 `.env` 的 `INVITE_CODE`。
 - 推送通知（Web Push / APNs）尚未实现。

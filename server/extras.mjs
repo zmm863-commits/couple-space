@@ -138,7 +138,7 @@ function mapActivity(row) {
 
 // —— 爱情树 ——
 const TREE_STAGES = [
-  { min: 0, name: "种子", emoji: "🌰" },
+  { min: 0, name: "种子", emoji: "💗" },
   { min: 32, name: "嫩芽", emoji: "🌱" },
   { min: 96, name: "小树苗", emoji: "🪴" },
   { min: 200, name: "小树", emoji: "🌳" },

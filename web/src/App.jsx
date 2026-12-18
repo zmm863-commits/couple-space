@@ -11,13 +11,74 @@ import { callBus } from "./callBus.js";
 import { getPushStatus, enablePush, disablePush, sendTestPush } from "./push.js";
 
 const TABS = [
-  { id: "cinema", label: "一起看", icon: "🎬" },
-  { id: "music", label: "一起听", icon: "🎵" },
-  { id: "chat", label: "聊天", icon: "💬" },
-  { id: "games", label: "游戏", icon: "🎮" },
-  { id: "memories", label: "回忆", icon: "🖼️" },
-  { id: "downloads", label: "下载", icon: "⬇️" },
+  { id: "cinema", label: "一起看", icon: "cinema" },
+  { id: "music", label: "一起听", icon: "music" },
+  { id: "chat", label: "聊天", icon: "chat" },
+  { id: "games", label: "游戏", icon: "games" },
+  { id: "memories", label: "回忆", icon: "memories" },
+  { id: "downloads", label: "下载", icon: "downloads" },
 ];
+
+// 底部导航用的线性 SVG 图标（统一 stroke 风格，移动端 Dock 与桌面 tab 共用）
+const TAB_ICON_PATHS = {
+  cinema: (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="3.2" />
+      <path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor" stroke="none" />
+    </>
+  ),
+  music: (
+    <>
+      <path d="M9 18V6.5l10-2v11" />
+      <circle cx="6.5" cy="18" r="2.5" />
+      <circle cx="16.5" cy="15.5" r="2.5" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7A2.5 2.5 0 0 1 17.5 16H10l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5z" />
+      <path d="M8.5 9.5h7M8.5 12.5h4" />
+    </>
+  ),
+  games: (
+    <>
+      <path d="M7 8h10a4 4 0 0 1 3.9 4.9l-.8 3.4a2.4 2.4 0 0 1-4.2 1L14 15h-4l-1.9 2.3a2.4 2.4 0 0 1-4.2-1l-.8-3.4A4 4 0 0 1 7 8z" />
+      <path d="M8 11v2.4M6.8 12.2h2.4M15.4 11.4h.01M17.4 13.2h.01" />
+    </>
+  ),
+  memories: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="3.2" />
+      <circle cx="8.6" cy="9.6" r="1.3" />
+      <path d="M4.5 16.5l4.2-3.7 3.1 2.6 2.6-2.1 4.6 3.4" />
+    </>
+  ),
+  downloads: (
+    <>
+      <path d="M12 4v10.5M8 11l4 4 4-4" />
+      <path d="M5 19.5h14" />
+    </>
+  ),
+};
+
+function TabIcon({ name }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="1em"
+      height="1em"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {TAB_ICON_PATHS[name] || null}
+    </svg>
+  );
+}
 
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -385,9 +446,9 @@ export default function App() {
             }}
           >
             <span className="tab-icon" aria-hidden="true">
-              {t.icon}
+              <TabIcon name={t.icon} />
             </span>
-            <span>{t.label}</span>
+            <span className="tab-label">{t.label}</span>
             {t.id === "chat" && unread > 0 && <span className="badge">{unread > 99 ? "99+" : unread}</span>}
             {t.id === "memories" && memoriesUnread > 0 && (
               <span className="badge">{memoriesUnread > 99 ? "99+" : memoriesUnread}</span>
