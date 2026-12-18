@@ -203,3 +203,9 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - **APK 未重建**（按约定打包前先确认）：`dist/双人窝-Android-debug.apk` 仍为上一轮产物（无缓冲协同/追帧/码率提示）；重建时会随 `npx cap sync` 带入新前端与 `assets/public/LICENSE`。确认后执行完整构建（勿出精简包）。
 - 新部署文件：`Dockerfile`（node:22-alpine + npm ci --omit=dev + server/public + LICENSE，镜像内含 `LICENSE`/`server/public/LICENSE`）、`.dockerignore`、`docker-compose.simple.yml`、`scripts/simple-deploy.sh`；均带 AGPL-3.0-only SPDX；与 APK 构建无关。
 - 后端新增 WS 消息 `player:buffer` 与 `/api/media` 的 `sizeBytes/bitrate` 字段；旧 APK 可继续用（忽略新字段；没有缓冲协同/码率提示，不报错）。
+
+## 周期 010（2026-12-18）：甜窝同款（LoveStudio）
+
+- 纯 Web 新增（`web/src/components/LoveStudio.jsx`、Memories 入口、styles）；已 `npm run build` 上线 Web（`index-DzUUoM5k.js`）；后端无改动；**APK 未重建**（打包前按约定先确认）。
+- 重建时：`npx cap sync` 带入新前端与 `assets/public/LICENSE`；Canvas 模板中中文衬线字体在 iOS/Android WebView 可能回退为系统字体（不影响布局）；emoji 贴纸用系统彩色 emoji；`crossOrigin="anonymous"` 加载 `/uploads?...token=`（Capacitor 指向 LAN/HTTPS API 跨域时依赖服务端 `Access-Control-Allow-Origin: *`，当前已设置）。
+- 旧 APK 仍可用（无同款工坊与上轮缓冲协同）；建议与周期 009 的 APK 重建一起做，避免多次出包；禁止精简包。

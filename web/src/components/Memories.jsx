@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, mediaUrl } from "../api.js";
 import { isNativeApp, pickNativeImage } from "../photo.js";
 import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
+import LoveStudio from "./LoveStudio.jsx";
 
 const MOODS = ["😊", "😍", "🥰", "😢", "😴", "🤔", "😡", "🥳", "🌧️", "☀️"];
 
@@ -759,6 +760,7 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
       <div className="section-tabs" role="tablist" aria-label="回忆分类">
         {[
           ["photos", "📸 相册"],
+          ["studio", "🎨 同款"],
           ["dates", "📅 纪念日"],
           ["wishes", "✨ 一起做的事"],
           ["diaries", "📖 日记"],
@@ -776,6 +778,19 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
           </button>
         ))}
       </div>
+
+      {section === "studio" && (
+        <LoveStudio
+          photos={photos}
+          user={user}
+          partner={partner}
+          togetherDays={togetherDays}
+          together={together}
+          onPublished={loadPhotos}
+          showToast={showToast}
+          onOpenAlbum={() => setSection("photos")}
+        />
+      )}
 
       {section === "photos" && (
         <section className="panel memory-panel">
