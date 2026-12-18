@@ -196,3 +196,10 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 下次构建前请确认 `web/public/LICENSE` 存在（已加入仓库）→ `npx cap sync` 会带入 APK 的 `assets/public/LICENSE`；当前仓库里该文件已放置，但尚未重新构建 APK（按约定打包前先确认）。
 - 本轮未重建 APK/未同步原生工程（仅加许可与文档）；既有 `dist/双人窝-Android-debug.apk` 仍为上一轮产物，不应对外发布（未含补充许可声明）。重建完整包时勿出精简包。
 - 第三方依赖：直接依赖 MIT，除 web-push（MPL-2.0，未修改，保留其许可）；本项目无打包第三方字体/图片/代码。
+
+## 周期 009（2026-12-18）：观影不卡顿 / 简单部署（与本轮 APK 状态）
+
+- Web 已上线：双端缓冲协同（player:buffer）、追帧优化、码率显示提示、新资产 `index-BUYqgHWc.js`/`index-DbEiIp_R.css`、`server/public/LICENSE`（`/LICENSE`）。
+- **APK 未重建**（按约定打包前先确认）：`dist/双人窝-Android-debug.apk` 仍为上一轮产物（无缓冲协同/追帧/码率提示）；重建时会随 `npx cap sync` 带入新前端与 `assets/public/LICENSE`。确认后执行完整构建（勿出精简包）。
+- 新部署文件：`Dockerfile`（node:22-alpine + npm ci --omit=dev + server/public + LICENSE，镜像内含 `LICENSE`/`server/public/LICENSE`）、`.dockerignore`、`docker-compose.simple.yml`、`scripts/simple-deploy.sh`；均带 AGPL-3.0-only SPDX；与 APK 构建无关。
+- 后端新增 WS 消息 `player:buffer` 与 `/api/media` 的 `sizeBytes/bitrate` 字段；旧 APK 可继续用（忽略新字段；没有缓冲协同/码率提示，不报错）。

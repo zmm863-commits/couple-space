@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+.git
+.gitignore
+.env
+.env.*
+node_modules
+data
+media
+downloads
+dist
+docs
+scripts
+deploy
+web/node_modules
+web/android
+web/ios
+web/dist
+web/src
+web/package.json
+web/package-lock.json
+web/index.html
+web/vite.config.js
+web/public/assets
+web/public/sw.js
+web/public/manifest.webmanifest
+web/public/icon*.png
+web/public/icon.svg

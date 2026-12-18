@@ -118,6 +118,7 @@ export default function App() {
   const [memoriesTick, setMemoriesTick] = useState(0);
   const [connected, setConnected] = useState(false);
   const [online, setOnline] = useState([]);
+  const [bufferStates, setBufferStates] = useState({});
   const [roomState, setRoomState] = useState(null);
   const [danmaku, setDanmaku] = useState([]);
   const [chat, setChat] = useState([]);
@@ -268,6 +269,7 @@ export default function App() {
           setChat(msg.chat || []);
           setGame(msg.game || null);
           setOnline(msg.online || []);
+          setBufferStates({});
           if (typeof msg.serverTimeMs === "number") {
             const off = msg.serverTimeMs - Date.now();
             offsetBestRef.current = { rtt: 0, off };
@@ -305,11 +307,33 @@ export default function App() {
         case "couple:changed":
           setMemoriesTick((n) => n + 1);
           break;
+        case "player:buffer":
+          setBufferStates((prev) => ({
+            ...prev,
+            [msg.userId]: {
+              buffering: Boolean(msg.buffering),
+              at: Number(msg.at) || Date.now(),
+              name: msg.name || "",
+            },
+          }));
+          break;
         case "presence":
         case "peer:join":
-        case "peer:leave":
-          setOnline(msg.online || []);
+        case "peer:leave": {
+          const list = msg.online || [];
+          setOnline(list);
+          const ids = new Set(list.map((o) => String(o.id)));
+          setBufferStates((prev) => {
+            let changed = false;
+            const next = {};
+            for (const [id, st] of Object.entries(prev)) {
+              if (ids.has(String(id))) next[id] = st;
+              else changed = true;
+            }
+            return changed ? next : prev;
+          });
           break;
+        }
         case "host:changed":
           setRoomState((prev) => {
             const next = prev ? { ...prev, hostId: msg.hostId } : prev;
@@ -407,6 +431,7 @@ export default function App() {
     setChat([]);
     setGame(null);
     setOnline([]);
+    setBufferStates({});
     setUnread(0);
     setMemoriesUnread(0);
     setTab("cinema");
@@ -508,6 +533,7 @@ export default function App() {
             user={user}
             partner={partner}
             online={online}
+            bufferStates={bufferStates}
             connected={connected}
             send={send}
             sendCommand={sendCommand}

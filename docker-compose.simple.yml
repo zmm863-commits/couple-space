@@ -1,0 +1,149 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# 双人窝 · 一键简单部署（单主机/新机器）
+# 用法：./scripts/simple-deploy.sh  （生成 .env、构建 app 镜像、启动并等待健康检查）
+# 说明：极空间生产部署仍用根目录 docker-compose.yml；本文件不依赖 Caddy / Cloudflare 隧道 / 手动 .env。
+# 默认只暴露一个 HTTP 端口（COUPLE_PORT，默认 8088）给局域网访问；HTTPS/外网穿透按部署指南另配。
+name: couple-simple
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-couple}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请先运行 scripts/simple-deploy.sh 生成 .env}
+      POSTGRES_DB: ${POSTGRES_DB:-couple_space}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-couple} -d ${POSTGRES_DB:-couple_space}"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+    networks: [couple-simple]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data/jellyfin/config:/config
+      - ./data/jellyfin/cache:/cache
+      - ./media:/media:ro
+    networks: [couple-simple]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  qbittorrent:
+    image: linuxserver/qbittorrent:latest
+    restart: unless-stopped
+    environment:
+      PUID: "0"
+      PGID: "0"
+      TZ: ${TZ:-Asia/Shanghai}
+      WEBUI_PORT: "8080"
+    volumes:
+      - ./data/qbittorrent:/config
+      - ./downloads:/downloads
+    ports:
+      # qB 管理页（首次需登录把密码改成 .env 中的 QB_PASSWORD；见脚本输出）
+      - "${QB_WEBUI_PORT:-8081}:8080"
+    networks: [couple-simple]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      TZ: ${TZ:-Asia/Shanghai}
+      DATABASE_URL: postgres://${POSTGRES_USER:-couple}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-couple_space}
+      DATA_DIR: /data
+      MEDIA_DIR: /media
+      DOWNLOADS_DIR: /downloads
+      JELLYFIN_URL: http://jellyfin:8096
+      JELLYFIN_ADMIN_USER: ${JELLYFIN_ADMIN_USER:-admin}
+      JELLYFIN_ADMIN_PASSWORD: ${JELLYFIN_ADMIN_PASSWORD:?请先运行 scripts/simple-deploy.sh 生成 .env}
+      JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
+      QB_URL: http://qbittorrent:8080
+      QB_USERNAME: ${QB_USERNAME:-admin}
+      QB_PASSWORD: ${QB_PASSWORD:?请先运行 scripts/simple-deploy.sh 生成 .env}
+      INVITE_CODE: ${INVITE_CODE:?请先运行 scripts/simple-deploy.sh 生成 .env}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8088}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:couple@localhost}
+    ports:
+      # 唯一对外入口（局域网 HTTP；用于观看/管理/注册）
+      - "${COUPLE_PORT:-8088}:3000"
+    volumes:
+      - ./data:/data
+      - ./media:/media
+      - ./downloads:/downloads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jellyfin:
+        condition: service_started
+      qbittorrent:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+    networks: [couple-simple]
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db-backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-couple}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-couple_space}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - ./data/backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /backups
+        while true; do
+          PGPASSWORD="$$POSTGRES_PASSWORD" pg_dump -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -F c -f "/backups/couple-$$(date +%Y%m%d-%H%M%S).dump" || true
+          find /backups -name 'couple-*.dump' -mtime +7 -delete || true
+          sleep 86400
+        done
+    networks: [couple-simple]
+    logging:
+      driver: json-file
+      options:
+        max-size: "3m"
+        max-file: "2"
+
+networks:
+  couple-simple:
+    driver: bridge

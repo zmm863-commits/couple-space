@@ -384,6 +384,18 @@ async function handleMessage(client, msg, now) {
     case "chat:send":
       await handleChatSend(client, msg);
       break;
+    case "player:buffer": {
+      // 观影缓冲状态：客户端在 waiting/stalled 时上报，服务端原样广播给同房间所有人（不落库）。
+      // 房主端据此自动暂停并在双方缓冲完成后恢复，避免一方卡顿后越拖越远、反复 seek。
+      broadcast({
+        type: "player:buffer",
+        userId,
+        name,
+        buffering: Boolean(msg.buffering),
+        at: now,
+      });
+      break;
+    }
     case "game:action": {
       const result = await handleGameAction({ id: userId, name }, msg);
       if (result.error) {

@@ -175,7 +175,7 @@ export async function listMedia(force = false) {
   const params = new URLSearchParams({
     Recursive: "true",
     IncludeItemTypes: "Movie,Audio",
-    Fields: "RunTimeTicks,Artists,Album,Genres",
+    Fields: "RunTimeTicks,Artists,Album,Genres,MediaSources",
     SortBy: "SortName",
   });
   const res = await jf(`/Items?${params}`);
@@ -195,6 +195,11 @@ export async function listMedia(force = false) {
         }
       }
       const hasPrimary = Boolean(item.ImageTags?.Primary);
+      const source = (Array.isArray(item.MediaSources) && item.MediaSources[0]) || null;
+      const sizeBytes = Number(source?.Size) || 0;
+      const bitrate =
+        Number(source?.Bitrate) ||
+        (sizeBytes > 0 && ticks > 0 ? Math.round((sizeBytes * 8) / (ticks / 10000000)) : 0);
       return {
         id: item.Id,
         type: item.Type === "Audio" ? "music" : "movie",
@@ -203,6 +208,8 @@ export async function listMedia(force = false) {
         artist: Array.isArray(item.Artists) ? item.Artists.join(" / ") : "",
         album: item.Album || "",
         imageUrl: hasPrimary ? `/api/media/${item.Id}/image` : null,
+        sizeBytes,
+        bitrate,
       };
     }),
   );

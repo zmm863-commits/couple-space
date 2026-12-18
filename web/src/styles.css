@@ -6238,3 +6238,75 @@ html[data-theme="sweet"] .progress-label {
 html[data-theme="sweet"] .task-error {
   color: #c2416b;
 }
+
+/* ===== 观影缓冲协同与码率提示（周期 009） ===== */
+.buffer-flag {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(10, 12, 20, 0.84);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.buffer-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fbbf24;
+  flex: 0 0 auto;
+  animation: bufferPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes bufferPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.bitrate-tip {
+  display: block;
+  flex-basis: 100%;
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buffer-dot {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .buffer-flag {
+    bottom: 10px;
+    font-size: 11.5px;
+    padding: 5px 10px;
+    max-width: calc(100% - 16px);
+  }
+}

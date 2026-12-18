@@ -4,11 +4,12 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题已上线**（2026-12-18）。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
+> 当前状态：**Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题 + 观影不卡顿与一键简单部署已上线**（2026-12-18）。本周期新增：**观影不卡顿**——双端缓冲协同（任一方卡住时房主自动暂停并按「等 TA 缓冲」提示，双方就绪后自动继续）、缓冲感知追帧（减少 seek 重载）、片源代码率显示与 >8 Mbps 提醒；**一键简单部署**（新主机）——`./scripts/simple-deploy.sh` + `Dockerfile` + `docker-compose.simple.yml`，随机密码/邀请码、只暴露一个端口，不需要手配 `.env`/Jellyfin/qB/隧道。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
-- **一起看 / 一起听**：房主选片/选歌并控制播放、暂停、进度；跟随端自动同步（偏差 >1s 直接跳转，200ms–1s 微调速度），断线重连恢复；电影支持实时弹幕（按视频时间轴绑定、历史回放、多颜色、限流）。
+- **一起看 / 一起听**：房主选片/选歌并控制播放、暂停、进度；跟随端自动同步（缓冲中不硬跳；>3.5s 且就绪才对齐，150ms–3.5s 用 ±12%~18% 微变速追帧），断线重连恢复；电影支持实时弹幕（按视频时间轴绑定、历史回放、多颜色、限流）；媒体列表显示码率，>8 Mbps 提示外网易卡。
+- **观影不卡顿**：双端 `player:buffer` 缓冲协同——任一方 waiting/stalled 时房主自动暂停（350ms 防抖）、双方页面显示「等 TA 缓冲一下… / 缓冲中… 准备好会自动继续」，全员就绪 700ms 后自动继续；心跳 1.5s/6s 超时防幽灵等待，手动播放/暂停/拖动优先。大流量建议走局域网/直连入口（简单部署即 HTTP 直连），少走 Cloudflare 隧道；高码率（>8 Mbps）片源外网尽量换 1080p ≤8 Mbps 的 H.264/AAC MP4。Jellyfin HLS/转码自适应列为下一步（未启用）。
 - **聊天**：文字、图片、语音消息；实时广播、历史记录、未读提示；支持拍照后直接发送。
 - **拍照分享与回忆**：共享相册（拍照/从相册选、写一句话、实时同步、灯箱大图、保存原图、删除自己的照片）；在一起天数与纪念日倒计时（生日/自定义纪念日）；「一起做的事」愿望清单（完成打勾并记录完成人）；情侣日记/心情（emoji + 文字，双方可见）。
 - **相册增强**：视频上传/播放（从相册选，最大 200 MB）；收藏（★ / 收藏过滤）与灯箱内幻灯片播放、上一张/下一张；HTTPS 下「拍照」使用应用内实时相机（前后摄像头切换、镜像自拍）。
@@ -23,6 +24,20 @@
 - **下载与自动入库**：支持磁力链接、`.torrent` 文件、RSS 自动下载规则；qBittorrent 下载完成后自动硬链接入库到媒体库并触发 Jellyfin 扫描。
 - **移动端**：Web/PWA（双主题：默认奶油蜜桃手账风 / 夜幕极光，悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏通话/相机/灯箱、拍立得相册、PNG 主屏图标 + standalone 安全区适配）；Capacitor Android APK；Capacitor iOS 工程。
 - **自托管**：Caddy 唯一入口、PostgreSQL、每日自动备份、Jellyfin、qBittorrent 全部跑在极空间容器里。
+
+## 一键部署（新主机，3 步）
+
+```bash
+# 1) 把这个仓库放到一台装了 Docker + Compose v2 的机器（NAS / 小主机 / 云主机；全新目录）
+# 2) 一条命令：生成随机密码/邀请码 → 构建 app 镜像 → 启动 postgres/jellyfin/qbittorrent/app/db-backup → 等健康检查
+./scripts/simple-deploy.sh
+# 3) 打开它打印的 http://<IP>:8088，用打印的邀请码注册两位成员；电影放 ./media/movies（应用内刷新媒体库）
+```
+
+- 只暴露一个应用端口（默认 8088）和 qB 管理端口（默认 8081）；Jellyfin 自动向导/建库/API key 不用手工配；无 Caddy/Cloudflare 隧道（局域网直连=看片不卡；HTTPS/相机/通话/系统通知为可选进阶，见部署指南）。
+- qBittorrent 首次需要进 `http://<IP>:8081` 用日志里的临时密码登录并改成脚本打印的 `QB_PASSWORD`（下载页加磁力前一次即可）；系统通知 VAPID 留空不影响使用。
+- 脚本防呆：不覆盖已有生产 `.env`/`data`（检测到会要求换新目录）；支持 `--port N`、`--dry-run`、`--stop`。极空间上的现有部署仍用根目录 `docker-compose.yml`（未改动）。
+- 说明：一键部署已做语法/干跑/防呆验证，本机无 Docker 未实际起栈；首次在目标机器上的耗时与细节见部署指南。
 
 ## 访问与首次使用
 
@@ -158,6 +173,7 @@ node scripts/verify-ui-extras.mjs          # Phase 3 全功能 UI 验收（默�
 node scripts/verify-ui-scan-saver.mjs      # 登录页二维码/邀请码链接 + 通话省流模式 UI 验收（HTTPS 入口）
 node scripts/seed-demo.mjs                 # 生成演示数据（仅用于外观验收/截图/体验；用完 reset-test-data 清理）
 node scripts/verify-ui-mobile.mjs          # 手机端布局验收（390×844@2x，21 张截图）+ 桌面回归
+node scripts/test-buffer-sync.mjs          # 观影缓冲协同验收（房主页面 + 观众 WS：自动暂停等待/恢复/提示）
 node scripts/verify-ui-theme.mjs           # 主题验收：默认奶油蜜桃/衬线/粒子/拍立得切换/深色切换与持久化/桌面（20 张 theme-*.png）
 node scripts/verify-ui-desktop.mjs         # 桌面端回归（6 个 tab、无溢出、无页面错误）
 node scripts/couple-cli.mjs status         # 命令行诊断（Key: Value）：Health/Users/HTTPS 等
@@ -177,8 +193,8 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期完整记录：[开发周期 008 · 开源许可证 AGPL-3.0-only](</root/办公/couple-space/docs/开发周期-008-开源许可证AGPL-3.0.md>)、[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)
-- 上一个周期：[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)、[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 本周期完整记录：[开发周期 009 · 观影不卡顿与一键简单部署](</root/办公/couple-space/docs/开发周期-009-观影不卡顿与一键简单部署.md>)
+- 上一个周期：[开发周期 008 · 开源许可证 AGPL-3.0-only](</root/办公/couple-space/docs/开发周期-008-开源许可证AGPL-3.0.md>)、[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)、[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)、[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
 - 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
@@ -196,6 +212,7 @@ npm run poc:test
 
 ## 已知限制
 
+- **观影与部署（周期 009）**：缓冲协同/追帧/码率提示已上线 Web 并通过双端脚本验收（`scripts/test-buffer-sync.mjs`）；**APK 未重建**（仍是上一轮包，需重建才带新逻辑）；Jellyfin HLS/多码率转码未启用，高码率片源外网/走隧道仍可能卡——局域网 `http://192.168.3.6:8088` 直连或选 1080p ≤8 Mbps 片源；HTTPS 入口留给相机/通话/通知，大流量视频尽量不走隧道。一键部署（`Dockerfile` + `docker-compose.simple.yml` + `scripts/simple-deploy.sh`）只做了语法/干跑/防呆验证，本机无 Docker 未实际起栈（首次真实部署待目标机器确认；qB 首启需手改一次密码；VAPID 留空时系统通知不可用）。**曾出现 couple-* 容器全部 Paused 约 3 小时**（HTTPS 530 error 1033 / 内网超时），已 unpause 恢复；复现时先查容器状态（原因未查明）。
 - Android 真机安装与原生相机/通话/通知的真机验证尚未完成（本环境 adb 设备离线，`100.66.1.2:5555` 无法连接）；iOS 未在 Linux 上编译签名，需在 Mac + Xcode 中构建。
 - **相机与 HTTPS**：原生 App 用 `@capacitor/camera` 与系统相机；Web 端只有在 HTTPS（`https://couple.ppcat.online`）下启用应用内实时取景（`getUserMedia`，可切换前后摄像头），HTTP 局域网入口保留 `<input capture>` 调起系统相机/选文件。相册「从相册选」支持图片或视频。
 - **系统通知（Web Push）**：真实投递需在 HTTPS 浏览器中允许通知并用顶栏 🔔 订阅；iOS 需把站点「添加到主屏幕」后在 PWA 中允许通知（iOS 16.4+）。Android App 的 WebView 不支持 Web Push；App 内系统通知需另做 FCM 原生推送（未做）。

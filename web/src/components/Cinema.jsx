@@ -17,6 +17,7 @@ export default function Cinema({
   user,
   partner,
   online,
+  bufferStates,
   connected,
   send,
   sendCommand,
@@ -30,6 +31,9 @@ export default function Cinema({
   const seenRef = useRef(new Set());
   const lastVideoMsRef = useRef(0);
   const nextTrackRef = useRef(0);
+  const bufferingRef = useRef(false);
+  const autoPausedRef = useRef(false);
+  const anyBufferingRef = useRef(false);
 
   const [muted, setMuted] = useState(true);
   const [danmakuOn, setDanmakuOn] = useState(true);
@@ -37,6 +41,8 @@ export default function Cinema({
   const [dragging, setDragging] = useState(false);
   const [dragValue, setDragValue] = useState(0);
   const [syncDiff, setSyncDiff] = useState(0);
+  const [buffering, setBuffering] = useState(false);
+  const [, bumpBufferTick] = useState(0);
   const [needsGesture, setNeedsGesture] = useState(false);
   const [timeMs, setTimeMs] = useState(0);
   const [localDuration, setLocalDuration] = useState(0);
@@ -48,6 +54,26 @@ export default function Cinema({
   const isMusic = roomState?.mediaType === "music";
   const durationMs = Number(roomState?.mediaDurationMs) || localDuration || 0;
   const partnerOnline = online.some((o) => o.id === partner?.id);
+  const currentItem = (items || []).find((it) => it.id === roomState?.mediaId) || null;
+  const currentBitrate = Number(currentItem?.bitrate) || 0;
+  const onlineIds = new Set((online || []).map((o) => String(o.id)));
+  const peerBuffers = Object.entries(bufferStates || {}).filter(
+    ([id, st]) =>
+      String(id) !== String(user?.id) &&
+      st?.buffering &&
+      Date.now() - (Number(st.at) || 0) < 6000 &&
+      onlineIds.has(String(id)),
+  );
+  const anyBuffering = hasMedia && (buffering || peerBuffers.length > 0);
+  anyBufferingRef.current = anyBuffering;
+
+  function reportBuffering(next) {
+    const val = Boolean(next);
+    if (bufferingRef.current === val) return;
+    bufferingRef.current = val;
+    setBuffering(val);
+    if (connected) send({ type: "player:buffer", buffering: val });
+  }
 
   function clearActive() {
     for (const d of activeRef.current) d.el.remove();
@@ -65,19 +91,24 @@ export default function Cinema({
   }
 
   function correctDrift(el, s, baseRate) {
+    // 缓冲感知的追帧：缓冲中/未就绪时不硬跳（避免 seek 后重新拉流越卡越远）；
+    // 小偏差用 ±12%~18% 的轻微变速追，只有偏差超过 3.5s 且已就绪、未在 seek 时才硬对齐。
     if (!el || el.readyState < 1 || dragging) return;
     const target = computeTargetMs(s);
     const diff = target - el.currentTime * 1000;
     setSyncDiff(diff);
-    if (Math.abs(diff) > 1000) {
+    if (el.seeking) return;
+    const canHardSeek = el.readyState >= 3 && !bufferingRef.current;
+    if (Math.abs(diff) > 3500 && canHardSeek) {
       try {
         el.currentTime = Math.max(0, target) / 1000;
       } catch {
         /* 忽略 */
       }
       el.playbackRate = baseRate;
-    } else if (Math.abs(diff) > 200) {
-      el.playbackRate = diff > 0 ? baseRate * 1.08 : baseRate * 0.92;
+    } else if (Math.abs(diff) > 150 && !bufferingRef.current) {
+      const adjust = Math.max(-0.12, Math.min(0.18, diff / 5000));
+      el.playbackRate = baseRate * (1 + adjust);
     } else {
       el.playbackRate = baseRate;
     }
@@ -121,7 +152,53 @@ export default function Cinema({
     setLocalDuration(0);
     setNeedsGesture(false);
     setDragging(false);
+    bufferingRef.current = false;
+    setBuffering(false);
+    autoPausedRef.current = false;
+    if (connected && roomState?.mediaId) send({ type: "player:buffer", buffering: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomState?.mediaId]);
+
+  // 缓冲状态每秒刷新（用于对端缓冲心跳的 6s 超时）；缓冲中每 1.5s 重发心跳
+  useEffect(() => {
+    if (!hasMedia) return undefined;
+    const timer = setInterval(() => bumpBufferTick((n) => n + 1), 1000);
+    return () => clearInterval(timer);
+  }, [hasMedia]);
+
+  useEffect(() => {
+    if (!hasMedia) return undefined;
+    const timer = setInterval(() => {
+      if (bufferingRef.current && connected) send({ type: "player:buffer", buffering: true });
+    }, 1500);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMedia, connected]);
+
+  // 房主自动等待：任意一方缓冲时暂停房间，等全员缓冲结束再自动继续（手动操作会接管）
+  useEffect(() => {
+    if (!isHost || !hasMedia || dragging) return undefined;
+    if (anyBuffering && roomState?.playing && !autoPausedRef.current) {
+      const t = setTimeout(() => {
+        if (anyBufferingRef.current && roomState?.playing && !autoPausedRef.current) {
+          autoPausedRef.current = true;
+          sendCommand("pause");
+        }
+      }, 350);
+      return () => clearTimeout(t);
+    }
+    if (!anyBuffering && !roomState?.playing && autoPausedRef.current) {
+      const t = setTimeout(() => {
+        if (!anyBufferingRef.current && autoPausedRef.current) {
+          autoPausedRef.current = false;
+          sendCommand("play");
+        }
+      }, 700);
+      return () => clearTimeout(t);
+    }
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHost, hasMedia, anyBuffering, roomState?.playing, dragging]);
 
   // 房间状态或时钟偏移变化时同步播放器
   useEffect(() => {
@@ -231,6 +308,7 @@ export default function Cinema({
 
   const onSeeked = () => {
     const el = mediaRef.current;
+    reportBuffering(false);
     clearActive();
     shownRef.current = new Set();
     lastVideoMsRef.current = el ? el.currentTime * 1000 : 0;
@@ -238,6 +316,7 @@ export default function Cinema({
   };
 
   const togglePlay = () => {
+    autoPausedRef.current = false;
     if (!hasMedia) return;
     if (!isHost) {
       showToast("只有房主可以控制播放");
@@ -255,6 +334,7 @@ export default function Cinema({
   };
 
   const commitSeek = (value) => {
+    autoPausedRef.current = false;
     setDragging(false);
     if (!isHost) return;
     sendCommand("seek", { positionMs: Number(value) });
@@ -340,6 +420,11 @@ export default function Cinema({
                   onSeeked={onSeeked}
                   onPlay={() => setNeedsGesture(false)}
                   onEnded={() => setTimeMs(durationMs)}
+                  onWaiting={() => reportBuffering(true)}
+                  onStalled={() => reportBuffering(true)}
+                  onPlaying={() => reportBuffering(false)}
+                  onCanPlay={() => reportBuffering(false)}
+                  onLoadedData={() => reportBuffering(false)}
                 />
               </div>
             ) : (
@@ -354,8 +439,21 @@ export default function Cinema({
                   onSeeked={onSeeked}
                   onPlay={() => setNeedsGesture(false)}
                   onEnded={() => setTimeMs(durationMs)}
+                  onWaiting={() => reportBuffering(true)}
+                  onStalled={() => reportBuffering(true)}
+                  onPlaying={() => reportBuffering(false)}
+                  onCanPlay={() => reportBuffering(false)}
+                  onLoadedData={() => reportBuffering(false)}
                 />
                 <div className="danmaku-layer" ref={layerRef} aria-hidden="true" />
+                {(buffering || peerBuffers.length > 0) && (
+                  <div className="buffer-flag" role="status">
+                    <span className="buffer-dot" aria-hidden="true" />
+                    {buffering
+                      ? "缓冲中… 准备好会自动继续"
+                      : `等 ${peerBuffers.map(([, st]) => st.name || "TA").join("、")} 缓冲一下…`}
+                  </div>
+                )}
                 <div className="stage-title">{roomState.mediaTitle}</div>
               </>
             )
@@ -443,6 +541,11 @@ export default function Cinema({
               同步偏差 {Math.round(Math.abs(syncDiff))} ms
             </span>
             <span>{partnerOnline ? `${partner?.name || "对方"} 在线` : `${partner?.name || "对方"} 不在线`}</span>
+            {currentBitrate > 8000000 && (
+              <span className="bitrate-tip">
+                片源约 {(currentBitrate / 1000000).toFixed(1)} Mbps · 外网容易卡，建议局域网/直连观看，或换 1080p 片源
+              </span>
+            )}
           </div>
         )}
 
@@ -532,6 +635,9 @@ export default function Cinema({
                     <div className="media-sub">
                       {item.artist ? `${item.artist} · ` : ""}
                       {formatTime(item.durationMs)}
+                      {Number(item.bitrate) > 0
+                        ? ` · ${(Number(item.bitrate) / 1000000).toFixed(1)} Mbps`
+                        : ""}
                     </div>
                   </div>
                   {active && <span className="now-badge">正在{isMusic ? "听" : "看"}</span>}
