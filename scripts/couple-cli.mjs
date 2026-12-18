@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: AGPL-3.0-only
-// 双人窝（couple-space）命令行工具：给人和 AI 编程助手用的自描述诊断 / 入口 / 导出 / 清理入口
+// 双人小窝（couple-space）命令行工具：给人和 AI 编程助手用的自描述诊断 / 入口 / 导出 / 清理入口
 // 输出统一为 Key: Value 纯文本，便于直接阅读与解析。
 import fs from "node:fs";
 import path from "node:path";
@@ -263,7 +263,7 @@ async function cmdReset() {
 }
 
 function cmdHelp() {
-  console.log(`双人窝 couple-space CLI
+  console.log(`双人小窝 couple-space CLI
 
 Usage: node scripts/couple-cli.mjs <command> [options]
 

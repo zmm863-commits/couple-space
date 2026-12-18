@@ -141,7 +141,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
       const photo = await fetchPhoto(r.rows[0].id);
       notifyAll({ type: "photo:new", photo });
       notifyOfflinePartner(req.user.id, {
-        title: "双人窝 · 新照片",
+        title: "双人小窝 · 新照片",
         body: text ? `${req.user.name}：${text}` : `${req.user.name} 分享了一张新照片`,
         url: "/",
         tag: `photo-${photo.id}`,
@@ -303,7 +303,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
       notifyAll({ type: "couple:changed", scope: "wishes" });
       if (done) {
         notifyOfflinePartner(req.user.id, {
-          title: "双人窝 · 一起做的事",
+          title: "双人小窝 · 一起做的事",
           body: `${req.user.name} 完成了「${item.title}」`,
           url: "/",
           tag: "wish",
@@ -361,7 +361,7 @@ export function registerMemoryRoutes(app, { asyncRoute }) {
       };
       notifyAll({ type: "couple:changed", scope: "diaries" });
       notifyOfflinePartner(req.user.id, {
-        title: "双人窝 · 日记",
+        title: "双人小窝 · 日记",
         body: `${req.user.name} 写了今天的日记`,
         url: "/",
         tag: "diary",

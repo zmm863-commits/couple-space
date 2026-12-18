@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# 双人窝 · 一键简单部署（单主机/新机器）
+# 双人小窝 · 一键简单部署（单主机/新机器）
 # 用法：./scripts/simple-deploy.sh  （生成 .env、构建 app 镜像、启动并等待健康检查）
 # 说明：极空间生产部署仍用根目录 docker-compose.yml；本文件不依赖 Caddy / Cloudflare 隧道 / 手动 .env。
 # 默认只暴露一个 HTTP 端口（COUPLE_PORT，默认 8088）给局域网访问；HTTPS/外网穿透按部署指南另配。

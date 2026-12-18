@@ -1,4 +1,4 @@
-// 双人窝 · Phase 0 POC 客户端
+// 双人小窝 · Phase 0 POC 客户端
 // 负责：连接房间、按服务端权威快照同步 <video>、渲染/发送时间轴弹幕。
 const params = new URLSearchParams(location.search);
 const ROOM_ID = (params.get("room") || "home").slice(0, 40);

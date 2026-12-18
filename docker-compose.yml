@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# 双人窝 · Phase 0 极空间部署蓝本
+# 双人小窝 · Phase 0 极空间部署蓝本
 # 在极空间 Docker → 项目 → 新建，选择项目目录为 couple-space 根目录，粘贴本文件。
 # 部署前请阅读 docs/极空间部署指南.md。
 # 说明：Arcane / Docker 通过宿主绝对路径挂载；若项目目录不同，请全局替换下面的宿主路径前缀。

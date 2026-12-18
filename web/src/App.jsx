@@ -463,7 +463,7 @@ export default function App() {
   }, []);
 
   if (booting) {
-    return <div className="boot">正在打开双人窝…</div>;
+    return <div className="boot">正在打开双人小窝…</div>;
   }
   if (!user) {
     return <Login onLogin={handleLogin} theme={theme} onToggleTheme={toggleTheme} />;
@@ -478,7 +478,7 @@ export default function App() {
       <Petals />
       <header className="topbar">
         <div className="brand">
-          <span aria-hidden="true">💞</span> 双人窝
+          <span aria-hidden="true">💞</span> 双人小窝
         </div>
         <div className="topbar-right">
           <button

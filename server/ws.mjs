@@ -347,7 +347,7 @@ async function handleChatSend(client, msg) {
     ).rows[0];
     if (partner && !online.has(partner.id)) {
       notifyPartner(userId, {
-        title: "双人窝 · 新消息",
+        title: "双人小窝 · 新消息",
         body:
           message.kind === "text"
             ? (message.text || "").slice(0, 80)

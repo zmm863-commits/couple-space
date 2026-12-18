@@ -1,4 +1,4 @@
-// 双人窝 · Phase 0 POC 服务端
+// 双人小窝 · Phase 0 POC 服务端
 // 职责：验证「房间权威播放状态 + 时钟同步 + 弹幕实时广播/历史回放」协议。
 // 说明：POC 阶段使用内存存储与单个固定媒体（demo.mp4），Phase 1 会迁移到
 // NestJS + PostgreSQL + Jellyfin。协议字段与错误码在这里先固化下来。

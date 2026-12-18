@@ -1,6 +1,6 @@
 {
   "appId": "com.couplespace.app",
-  "appName": "双人窝",
+  "appName": "双人小窝",
   "webDir": "../server/public",
   "server": {
     "cleartext": true,

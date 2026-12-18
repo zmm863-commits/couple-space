@@ -1,11 +1,11 @@
 ---
 name: couple-space
-description: 管理、部署与排障双人窝（couple-space，两个人的自托管影音与回忆空间）：检查状态、获取入口/邀请码、导出数据、清理测试数据、更新部署、排查 HTTPS/推送/通话/相机。用户提到双人窝、couple-space、一起看/听、回忆、情侣空间、拍照分享、爱情树、时间胶囊，或要求管理这台 NAS 上的双人应用时使用。
+description: 管理、部署与排障双人小窝（couple-space，两个人的自托管影音与回忆空间）：检查状态、获取入口/邀请码、导出数据、清理测试数据、更新部署、排查 HTTPS/推送/通话/相机。用户提到双人小窝、couple-space、一起看/听、回忆、情侣空间、拍照分享、爱情树、时间胶囊，或要求管理这台 NAS 上的双人应用时使用。
 ---
 
-# 双人窝（couple-space）Agent Skill
+# 双人小窝（couple-space）Agent Skill
 
-双人窝是只服务两个人的自托管应用：同步观影/听歌 + 弹幕、聊天（文字/图片/语音）、五子棋/默契问答、下载入库、相册/纪念日/愿望/日记/时光轴/时间胶囊/每日一问/爱情树、抽活动卡、1v1 语音/视频通话与屏幕共享、Web Push 系统通知。部署在极空间 NAS 的 Docker Compose 中，代码在 `/root/办公/couple-space`。
+双人小窝是只服务两个人的自托管应用：同步观影/听歌 + 弹幕、聊天（文字/图片/语音）、五子棋/默契问答、下载入库、相册/纪念日/愿望/日记/时光轴/时间胶囊/每日一问/爱情树、抽活动卡、1v1 语音/视频通话与屏幕共享、Web Push 系统通知。部署在极空间 NAS 的 Docker Compose 中，代码在 `/root/办公/couple-space`。
 
 ## 原则
 
@@ -35,7 +35,7 @@ node scripts/couple-cli.mjs help
 2. 后端/Compose：改 `server/` 或 `docker-compose.yml` → 通过 Arcane 部署/重启 `couple-app`；启动日志应有 `[push] Web Push 已启用`（VAPID 已配置时）。
 3. 新数据库表/列在 app 启动时自动创建（`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`），旧数据保留。
 4. 部署后验证（需测试用户）：`node scripts/test-memories-api.mjs`、`node scripts/test-extras-api.mjs`、`node scripts/test-extras-api.mjs` 与 `node scripts/verify-ui-extras.mjs`（默认 HTTPS 入口，无头浏览器 + 假摄像头/麦克风）；完成后清理。
-5. 移动端构建与签名见 `docs/Android与iOS构建说明.md`；APK 输出 `dist/双人窝-Android-debug.apk`，改完要更新大小与 sha256。
+5. 移动端构建与签名见 `docs/Android与iOS构建说明.md`；APK 输出 `dist/双人小窝-Android-debug.apk`（更名前旧包仍是 `dist/双人窝-Android-debug.apk`，待重建替换），改完要更新大小与 sha256。
 
 ## 数据与备份
 

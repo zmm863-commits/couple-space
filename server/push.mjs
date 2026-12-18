@@ -121,7 +121,7 @@ export async function checkReminders(now = new Date()) {
     const text =
       item.kind === "together" ? `在一起 ${yearDiff} 周年纪念日` : `今天是「${item.title}」`;
     await notifyBoth({
-      title: "双人窝 · 纪念日",
+      title: "双人小窝 · 纪念日",
       body: text,
       url: "/",
       tag: marker,
@@ -135,7 +135,7 @@ export async function checkReminders(now = new Date()) {
     const marker = `push_capsule_${capsule.id}`;
     if (await getSetting(marker)) continue;
     await notifyBoth({
-      title: "双人窝 · 时间胶囊",
+      title: "双人小窝 · 时间胶囊",
       body: `时间胶囊「${capsule.title}」已解锁，去看看写了什么吧`,
       url: "/",
       tag: marker,
@@ -150,7 +150,7 @@ export async function checkReminders(now = new Date()) {
       const count = await query("select count(*)::int as c from daily_answers where question_date = $1", [today]);
       if (count.rows[0].c === 0) {
         await notifyBoth({
-          title: "双人窝 · 每日一问",
+          title: "双人小窝 · 每日一问",
           body: "今天的问题已更新，来聊聊你们的第一反应吧",
           url: "/",
           tag: marker,

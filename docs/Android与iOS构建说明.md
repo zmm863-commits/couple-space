@@ -214,3 +214,9 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 
 - 新增 `server/soothe.mjs`（服务端，随 app 容器重启生效并自动建表）+ `web/src/components/Soothe.jsx` + App/Chat 接入 + 样式；Web 构建已上线（`index-DjidOH2y.js` / `index-DE6gBX3N.css`）；**APK 未重建**（打包前按约定确认，旧 APK 无此 UI）。
 - 重建时 `npx cap sync` 带入新前端；无需新权限/新插件（WS、离线推送已存在）；输入框在软键盘弹出时的滚动位置需真机确认。
+
+## 周期 012（2026-12-18）：更名「双人小窝」
+
+- 已改：`web/capacitor.config.json` appName、`web/android/app/src/main/res/values/strings.xml`（app_name/title_activity_main）、`web/ios/App/App/Info.plist`（CFBundleDisplayName + 本地网络说明）、已同步的 `capacitor.config.json` 副本；iOS/Android 工程下次构建显示新名称。
+- **APK 未重建**：`dist/双人窝-Android-debug.apk` 是旧包（旧名 + 无周期 010/011 新功能）；重建完整包后输出 `dist/双人小窝-Android-debug.apk`（按约定打包前先确认；不要只改文件名冒充新包；禁止精简包）。重建命令见上文，构建后更新 README 大小/sha256 与 SKILL.md。
+- iOS 未在 Xcode 构建；如需显示新名需重新构建（`npx cap sync ios` 已带新配置）。

@@ -551,7 +551,7 @@ export function registerExtraRoutes(app, { asyncRoute }) {
     authMiddleware,
     asyncRoute(async (req, res) => {
       const result = await sendPushToUser(req.user.id, {
-        title: "双人窝",
+        title: "双人小窝",
         body: "通知已开启，新照片、新消息和纪念日会在这里提醒你",
         url: "/",
         tag: "test",

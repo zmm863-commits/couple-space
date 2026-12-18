@@ -1,4 +1,4 @@
--- 双人窝 · 正式版数据库结构（Phase 1）
+-- 双人小窝 · 正式版数据库结构（Phase 1）
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL

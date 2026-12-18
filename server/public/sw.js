@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-/* 双人窝 Service Worker：接收 Web Push 并展示通知 */
+/* 双人小窝 Service Worker：接收 Web Push 并展示通知 */
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -13,9 +13,9 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "双人窝", body: event.data ? event.data.text() : "" };
+    data = { title: "双人小窝", body: event.data ? event.data.text() : "" };
   }
-  const title = data.title || "双人窝";
+  const title = data.title || "双人小窝";
   const options = {
     body: data.body || "",
     icon: "/icon.svg",

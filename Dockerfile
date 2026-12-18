@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-# 双人窝 app 服务镜像（仅用于简洁部署：node + 已构建的 server/public）
+# 双人小窝 app 服务镜像（仅用于简洁部署：node + 已构建的 server/public）
 FROM node:22-alpine
 
 WORKDIR /app

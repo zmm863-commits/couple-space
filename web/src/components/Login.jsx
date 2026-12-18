@@ -97,7 +97,7 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
       )}
       <div className="login-card">
         <div className="login-brand">
-          <span aria-hidden="true">💞</span> 双人窝
+          <span aria-hidden="true">💞</span> 双人小窝
         </div>
         <p className="login-sub">两个人，一个窝。一起看、一起听、一起玩。</p>
 
@@ -163,13 +163,13 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
           )}
           {error && <div className="form-error">{error}</div>}
           <button className="btn primary full" type="submit" disabled={busy}>
-            {busy ? "请稍候…" : mode === "login" ? "进入双人窝" : "创建账号并进入"}
+            {busy ? "请稍候…" : mode === "login" ? "进入双人小窝" : "创建账号并进入"}
           </button>
         </form>
 
         {qrDataUrl && (
           <div className="login-qr">
-            <img src={qrDataUrl} alt="扫码在手机上打开双人窝" />
+            <img src={qrDataUrl} alt="扫码在手机上打开双人小窝" />
             <div className="login-qr-text">
               <strong>手机扫码打开</strong>
               <span className="muted">

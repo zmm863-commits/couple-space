@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">双人窝</string>
-    <string name="title_activity_main">双人窝</string>
+    <string name="app_name">双人小窝</string>
+    <string name="title_activity_main">双人小窝</string>
     <string name="package_name">com.couplespace.app</string>
     <string name="custom_url_scheme">com.couplespace.app</string>
 </resources>

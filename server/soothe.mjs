@@ -88,7 +88,7 @@ export function registerSootheRoutes(app, { asyncRoute }) {
       try {
         if (!isUserOnline(card.toId)) {
           await notifyPartner(req.user.id, {
-            title: "双人窝 · TA 给你递了台阶卡 💌",
+            title: "双人小窝 · TA 给你递了台阶卡 💌",
             body: `${req.user.name}：「${apology.slice(0, 64)}${apology.length > 64 ? "…" : ""}」`,
             url: "/",
             tag: `soothe-${card.id}`,

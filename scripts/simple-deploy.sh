@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-only
-# 双人窝 · 一键简单部署（新主机）
+# 双人小窝 · 一键简单部署（新主机）
 #   ./scripts/simple-deploy.sh           生成 .env（随机密码/邀请码）→ 构建镜像 → 启动 → 等健康 → 打印地址
 #   ./scripts/simple-deploy.sh --port 9000
 #   ./scripts/simple-deploy.sh --dry-run 只生成 .env 并打印计划，不启动 Docker（用于检查）
@@ -37,7 +37,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ -f "$COMPOSE_FILE" ] || { echo "缺少 $COMPOSE_FILE（请在双人窝仓库根目录运行）" >&2; exit 1; }
+[ -f "$COMPOSE_FILE" ] || { echo "缺少 $COMPOSE_FILE（请在双人小窝仓库根目录运行）" >&2; exit 1; }
 
 rand_hex() {
   local n="$1"
@@ -159,7 +159,7 @@ fi
 
 echo
 echo "======================================================================"
-echo "  双人窝已启动"
+echo "  双人小窝已启动"
 echo "  访问地址（局域网）：${PUBLIC_BASE_URL}"
 echo "  邀请码：           ${INVITE_CODE}"
 echo "  （首次打开为注册页：用邀请码分别注册两位成员；之后直接登录）"
