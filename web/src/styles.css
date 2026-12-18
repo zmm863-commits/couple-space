@@ -8684,3 +8684,778 @@ html[data-theme="dark"] .vstudio-result {
     max-height: 40dvh;
   }
 }
+
+/* ===== 周期 016：小窝周报（报纸排版 + A4 打印） ===== */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+.weekly-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 330;
+  display: flex;
+  flex-direction: column;
+  background: rgba(22, 14, 20, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.weekly-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.weekly-toolbar-title {
+  flex: 1;
+  min-width: 120px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.weekly-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.weekly-toolbar .btn {
+  min-height: 36px;
+  border-radius: 11px;
+  font-size: 12px;
+}
+
+.weekly-options {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 8px 14px;
+  background: rgba(255, 252, 248, 0.96);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme="dark"] .weekly-options {
+  background: var(--panel);
+}
+
+.weekly-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 210px;
+  min-width: 170px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.weekly-options label span {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.weekly-options input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.weekly-hero-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.weekly-pick-list {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  max-width: 300px;
+  padding: 1px;
+}
+
+.weekly-pick-thumb {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--panel-2);
+  cursor: pointer;
+  opacity: 0.72;
+}
+
+.weekly-pick-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.weekly-pick-thumb.active {
+  border-color: #f472b6;
+  opacity: 1;
+  box-shadow: 0 0 0 1px rgba(244, 114, 182, 0.35);
+}
+
+.weekly-hint {
+  flex: 0 0 auto;
+  padding: 5px 14px;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(255, 248, 242, 0.85);
+  background: rgba(26, 16, 24, 0.55);
+}
+
+.weekly-viewport {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 12px 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+.weekly-loading {
+  margin-top: 80px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  background: rgba(255, 250, 244, 0.92);
+  color: #6a4a52;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.weekly-frame {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+}
+
+/* —— 报纸本体（794px ≈ A4 96dpi 宽） —— */
+.weekly-paper {
+  box-sizing: border-box;
+  position: relative;
+  width: 794px;
+  flex: 0 0 794px;
+  background: #f7f0df;
+  color: #2b211a;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+  padding: 30px 34px 22px;
+  border-radius: 4px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  text-align: left;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+.weekly-paper::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 18% 8%, rgba(180, 140, 90, 0.1), transparent 42%),
+    radial-gradient(circle at 88% 92%, rgba(120, 70, 40, 0.08), transparent 46%),
+    repeating-linear-gradient(0deg, rgba(90, 60, 40, 0.028) 0 1px, transparent 1px 4px);
+}
+
+.weekly-paper > * {
+  position: relative;
+  z-index: 1;
+}
+
+.weekly-masthead {
+  text-align: center;
+  border-bottom: 3px double #2b211a;
+  padding-bottom: 10px;
+}
+
+.weekly-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: #3b2d24;
+  border-bottom: 1px solid rgba(43, 33, 26, 0.35);
+  padding-bottom: 5px;
+  margin-bottom: 8px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+.weekly-masthead h1 {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-weight: 900;
+  font-size: 58px;
+  letter-spacing: 12px;
+  text-indent: 12px;
+  margin: 0;
+  line-height: 1.06;
+  color: #201612;
+}
+
+.weekly-masthead-en {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: #6b5646;
+  margin-top: 4px;
+}
+
+.weekly-subline {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 7px;
+  font-size: 10.5px;
+  color: #5f4c3e;
+}
+
+.weekly-subline span + span {
+  border-left: 1px solid rgba(43, 33, 26, 0.3);
+  padding-left: 14px;
+}
+
+.weekly-lead {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 18px;
+  align-items: start;
+  padding: 14px 0 12px;
+  border-bottom: 1.5px solid #2b211a;
+}
+
+.weekly-lead-main {
+  min-width: 0;
+}
+
+.weekly-kicker {
+  display: inline-block;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+  background: #2b211a;
+  color: #f7f0df;
+  padding: 2px 8px;
+}
+
+.weekly-lead h2 {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.28;
+  margin: 8px 0 8px;
+  color: #1f1612;
+  overflow-wrap: anywhere;
+}
+
+.weekly-deck {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.85;
+  color: #4a3a2e;
+  text-align: justify;
+}
+
+.weekly-lead-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-top: 8px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 9px;
+  color: #7a6251;
+}
+
+.weekly-lead-tags b {
+  font-weight: 700;
+  color: #8a3f31;
+  letter-spacing: 0.02em;
+}
+
+.weekly-hero {
+  margin: 0;
+  min-width: 0;
+}
+
+.weekly-hero img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+  border: 4px solid #fffdf7;
+  box-shadow: 0 2px 0 rgba(43, 33, 26, 0.25), 0 0 0 1px rgba(43, 33, 26, 0.35);
+  filter: sepia(0.08) contrast(1.02);
+  background: #eadfca;
+}
+
+.weekly-hero-empty {
+  height: 190px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #7a6251;
+  border: 1px dashed rgba(43, 33, 26, 0.45);
+  background: rgba(255, 253, 247, 0.35);
+}
+
+.weekly-hero figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 9.5px;
+  line-height: 1.5;
+  font-style: italic;
+  color: #5f4c3e;
+}
+
+.weekly-hero figcaption span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekly-columns {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr 1fr;
+  gap: 16px;
+  padding: 12px 0 14px;
+  border-bottom: 1.5px solid #2b211a;
+  flex: 1 1 auto;
+}
+
+.weekly-col {
+  min-width: 0;
+}
+
+.weekly-col + .weekly-col {
+  border-left: 1px solid rgba(43, 33, 26, 0.28);
+  padding-left: 14px;
+}
+
+.weekly-col h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 7px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #2b211a;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #241a15;
+}
+
+.weekly-col h3 em {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: #8a7260;
+  white-space: nowrap;
+}
+
+.weekly-col h3 + * {
+  margin-top: 2px;
+}
+
+.weekly-col > h3:not(:first-child) {
+  margin-top: 10px;
+}
+
+.weekly-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px 7px;
+}
+
+.weekly-photo {
+  margin: 0;
+  position: relative;
+  background: #fffdf7;
+  padding: 3px 3px 13px;
+  border: 1px solid rgba(43, 33, 26, 0.16);
+  box-shadow: 0 1px 2px rgba(43, 33, 26, 0.22);
+  transform: rotate(-1.2deg);
+}
+
+.weekly-photo:nth-child(2n) {
+  transform: rotate(1.2deg);
+}
+
+.weekly-photo img {
+  width: 100%;
+  height: 62px;
+  object-fit: cover;
+  display: block;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.weekly-photo span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  text-align: center;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 7px;
+  color: #6b5646;
+  letter-spacing: 0.04em;
+}
+
+.weekly-empty {
+  margin: 5px 0 7px;
+  font-size: 10px;
+  line-height: 1.65;
+  font-style: italic;
+  color: #7f6857;
+}
+
+.weekly-list {
+  list-style: none;
+  margin: 5px 0 8px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weekly-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 10.8px;
+  line-height: 1.55;
+  color: #3b2d24;
+}
+
+.weekly-list li i {
+  flex: 0 0 auto;
+  font-style: normal;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  color: #9a4a3b;
+  margin-top: 1px;
+}
+
+.weekly-list li small {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 8.5px;
+  color: #8a7260;
+}
+
+.weekly-list-pending li i {
+  color: #a08362;
+}
+
+.weekly-blockquote {
+  margin: 5px 0 8px;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid #b0563f;
+  font-size: 12.5px;
+  line-height: 1.75;
+  font-weight: 600;
+  color: #33261e;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+}
+
+.weekly-blockquote cite {
+  display: block;
+  margin-top: 4px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-style: normal;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #8a7260;
+}
+
+.weekly-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px 4px;
+  margin: 5px 0 8px;
+}
+
+.weekly-numbers div {
+  text-align: center;
+  padding: 4px 2px 3px;
+  border: 1px solid rgba(43, 33, 26, 0.22);
+  background: rgba(255, 253, 247, 0.35);
+}
+
+.weekly-numbers strong {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #201612;
+}
+
+.weekly-numbers span {
+  display: block;
+  margin-top: 1px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 7.5px;
+  color: #6b5646;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.weekly-yiji {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(43, 33, 26, 0.35);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 9.3px;
+  line-height: 1.9;
+  color: #4a3a2e;
+}
+
+.weekly-yiji b {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin-right: 5px;
+  text-align: center;
+  line-height: 15px;
+  background: #2b211a;
+  color: #f7f0df;
+  font-size: 8px;
+  font-weight: 800;
+  vertical-align: 1px;
+}
+
+.weekly-yiji b.ji {
+  background: #b0563f;
+}
+
+.weekly-diaries {
+  padding: 10px 0 6px;
+}
+
+.weekly-diaries h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1.5px solid #2b211a;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #241a15;
+}
+
+.weekly-diaries h3 em {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-style: normal;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  color: #8a7260;
+  white-space: nowrap;
+}
+
+.weekly-diary-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 14px;
+}
+
+.weekly-diary {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 6px;
+  align-items: start;
+}
+
+.weekly-diary:not(:first-child) {
+  border-left: 1px solid rgba(43, 33, 26, 0.28);
+  padding-left: 12px;
+}
+
+.weekly-diary-mood {
+  font-size: 14px;
+  line-height: 1.35;
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.weekly-diary p {
+  margin: 0;
+  grid-column: 2;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: #3b2d24;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.weekly-diary small {
+  grid-column: 2;
+  display: block;
+  margin-top: 2px;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 8px;
+  color: #8a7260;
+  letter-spacing: 0.03em;
+}
+
+.weekly-footer {
+  border-top: 1.5px solid #2b211a;
+  display: grid;
+  grid-template-columns: 1.45fr 0.75fr;
+  gap: 16px;
+  align-items: center;
+  padding-top: 10px;
+  margin-top: 0;
+}
+
+.weekly-footer-note {
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #33261e;
+}
+
+.weekly-footer-note strong {
+  font-weight: 900;
+  margin-right: 6px;
+  letter-spacing: 0.06em;
+}
+
+.weekly-footer-meta {
+  text-align: right;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 8px;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  color: #6b5646;
+}
+
+.weekly-footer-meta em {
+  display: block;
+  font-family: "Songti SC", "STSong", "Noto Serif SC", Georgia, serif;
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #3b2d24;
+}
+
+.weekly-close-x {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+/* —— 打印：只输出报纸，A4 单页 —— */
+@media print {
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.printing-weekly {
+    overflow: visible !important;
+  }
+
+  body.printing-weekly #root {
+    display: none !important;
+  }
+
+  body.printing-weekly .weekly-overlay {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    z-index: auto !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  body.printing-weekly .weekly-toolbar,
+  body.printing-weekly .weekly-options,
+  body.printing-weekly .weekly-hint,
+  body.printing-weekly .weekly-loading,
+  body.printing-weekly .weekly-close-x {
+    display: none !important;
+  }
+
+  body.printing-weekly .weekly-viewport {
+    display: block !important;
+    flex: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  body.printing-weekly .weekly-frame {
+    display: block !important;
+    zoom: 1 !important;
+  }
+
+  body.printing-weekly .weekly-paper {
+    width: 210mm !important;
+    min-height: 297mm !important;
+    margin: 0 !important;
+    padding: 11mm 11mm 9mm !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+    zoom: 1 !important;
+  }
+
+  .weekly-paper,
+  .weekly-paper * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

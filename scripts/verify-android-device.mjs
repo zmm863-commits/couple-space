@@ -205,8 +205,13 @@ async function main() {
       if (filmInfo?.filter !== "film" || filmInfo?.error || !report.studio2.filmChanged) failures.push(`真机胶片滤镜未生效：${JSON.stringify(filmInfo)}`);
       if (extraInfo.count !== 1 || !report.studio2.extraChanged) failures.push(`真机自由贴纸未生效：${JSON.stringify(extraInfo)}`);
       await shot("device-studio.png");
-      await evaluate(`document.querySelector(".studio-close")?.click()`);
-      await waitFor(`!document.querySelector(".studio-modal")`, 5000, "关闭同款编辑器");
+      // 发布一张同款作品（作品墙 +1）→ 后续作品小窗验证不依赖历史遗留数据
+      const worksBefore = await evaluate(`document.querySelectorAll(".studio-work").length`);
+      await evaluate(`document.querySelector(".studio-actions .btn.primary")?.click()`);
+      await waitFor(`!document.querySelector(".studio-modal")`, 15000, "发布同款作品");
+      await sleep(1300);
+      report.studioPublish = { worksBefore, worksAfter: await evaluate(`document.querySelectorAll(".studio-work").length`) };
+      if (report.studioPublish.worksAfter < 1) failures.push(`真机发布同款作品后作品墙仍为空：${JSON.stringify(report.studioPublish)}`);
 
       // 作品小窗（大图 + 喜欢 + 留言入口）
       await evaluate(`document.querySelector(".studio-works")?.scrollIntoView({ block: "center" })`);
@@ -276,6 +281,33 @@ async function main() {
       if (report.soothe.chips !== 18 || !report.soothe.textLen || !report.soothe.hasPreview) failures.push(`真机哄哄面板异常：${JSON.stringify(report.soothe)}`);
       await shot("device-soothe.png");
       await evaluate(`document.querySelector(".soothe-modal .studio-close")?.click()`);
+      await sleep(400);
+
+      // 回忆 → 周报（报纸预览 + 打印能力）
+      await click("回忆", ".tabs .tab");
+      await waitFor(`Boolean(document.querySelector(".memories-page"))`, 10000, "回忆页");
+      await sleep(500);
+      await evaluate(`[...document.querySelectorAll(".section-tab")].find((el) => el.textContent.includes("周报"))?.click()`);
+      await waitFor(`Boolean(document.querySelector(".weekly-paper"))`, 12000, "周报纸张");
+      await sleep(800);
+      report.weekly = await evaluate(`({
+        title: document.querySelector(".weekly-masthead h1")?.textContent || "",
+        tabs: [...document.querySelectorAll(".section-tab")].map((e) => e.textContent.trim()),
+        hero: Boolean(document.querySelector(".weekly-hero img")?.naturalWidth),
+        wall: document.querySelectorAll(".weekly-photo").length,
+        numbers: document.querySelectorAll(".weekly-numbers div").length,
+        diaries: document.querySelectorAll(".weekly-diary").length,
+        picks: document.querySelectorAll(".weekly-pick-thumb").length,
+        canPrint: typeof window.print === "function",
+        overlayFixed: getComputedStyle(document.querySelector(".weekly-overlay")).position === "fixed",
+        frameZoom: parseFloat(getComputedStyle(document.querySelector(".weekly-frame")).zoom),
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+      })`);
+      if (report.weekly.title !== "小窝周报" || !report.weekly.hero || report.weekly.numbers !== 6 || report.weekly.picks < 2 || !report.weekly.canPrint || !report.weekly.overlayFixed || report.weekly.overflowX) failures.push(`真机周报异常：${JSON.stringify(report.weekly)}`);
+      await shot("device-weekly.png");
+      await evaluate(`[...document.querySelectorAll(".weekly-toolbar button")].find((b) => b.textContent.includes("返回回忆"))?.click()`);
+      await waitFor(`!document.querySelector(".weekly-overlay")`, 6000, "周报关回");
+      await sleep(400);
     }
   } finally {
     const errs = events.filter((e) => e.method === "Runtime.exceptionThrown" || (e.method === "Runtime.consoleAPICalled" && e.params.type === "error"));
@@ -295,7 +327,7 @@ async function main() {
     for (const f of failures) console.log(" -", f);
     process.exitCode = 1;
   } else {
-    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊（12 模板 / Canvas / 胶片滤镜 / 自由贴纸 / 作品小窗）+ 视频同款（本地生成 720×1280 / 发布）+ 哄哄入口与写卡面板");
+    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊（12 模板 / Canvas / 胶片滤镜 / 自由贴纸 / 作品小窗）+ 视频同款（本地生成 720×1280 / 发布）+ 哄哄入口与写卡面板 + 小窝周报（A4 报纸预览 / 打印能力）");
   }
 }
 

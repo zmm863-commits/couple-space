@@ -4,6 +4,7 @@ import { api, mediaUrl } from "../api.js";
 import { isNativeApp, pickNativeImage } from "../photo.js";
 import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
 import LoveStudio from "./LoveStudio.jsx";
+import Weekly from "./Weekly.jsx";
 
 const MOODS = ["😊", "😍", "🥰", "😢", "😴", "🤔", "😡", "🥳", "🌧️", "☀️"];
 
@@ -109,7 +110,7 @@ function groupTimeline(events) {
   return [...groups.values()];
 }
 
-export default function Memories({ refreshTick, user, partner, showToast }) {
+export default function Memories({ refreshTick, user, partner, showToast, chat = [] }) {
   const [section, setSection] = useState("photos");
   const [photos, setPhotos] = useState([]);
   const [dates, setDates] = useState([]);
@@ -279,7 +280,7 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
       else if (section === "diaries") await loadDiaries();
       else if (section === "timeline") await loadTimeline();
       else if (section === "capsules") await loadCapsules();
-      else await loadTree();
+      else if (section === "tree") await loadTree();
       if (active) setLoading(false);
     })();
     return () => {
@@ -767,6 +768,7 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
           ["timeline", "🕰️ 时光轴"],
           ["capsules", "💌 时间胶囊"],
           ["tree", "🌳 爱情树"],
+          ["weekly", "📰 周报"],
         ].map(([id, label]) => (
           <button
             key={id}
@@ -1366,6 +1368,10 @@ export default function Memories({ refreshTick, user, partner, showToast }) {
             </ul>
           )}
         </section>
+      )}
+
+      {section === "weekly" && (
+        <Weekly chat={chat} user={user} partner={partner} showToast={showToast} onClose={() => setSection("photos")} />
       )}
 
       {section === "tree" && (

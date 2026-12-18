@@ -595,6 +595,7 @@ export default function App() {
             user={user}
             partner={partner}
             showToast={showToast}
+            chat={chat}
           />
         )}
         {tab === "downloads" && <Downloads showToast={showToast} />}
