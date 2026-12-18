@@ -6,7 +6,7 @@
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**App 更名「双人小窝」（周期 012：页面标题 / PWA manifest / Service Worker / 离线推送 / 顶栏 / 登录页 / Android·iOS 工程配置统一；Web 已上线；APK 待重建带新名）** + **哄哄急救站 · 台阶卡（周期 011，Web 已上线）** + **Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题 + 观影不卡顿与一键简单部署 + **甜窝同款（剪同款模板工坊，女孩主线 1.0）**已上线**（2026-12-18）。本周期新增：回忆页「🎨 同款」——8 套女孩向模板（双向奔赴/蝴蝶结拍立得/甜妹大头贴/恋爱胶卷/情头配对/心动壁纸/纪念日信笺/九宫格）、Canvas 实时合成 1080–1920 高清图，可保存或一键发到我们的相册（TA 立刻能看到）；模板广场 + 作品墙。本周期新增：**观影不卡顿**——双端缓冲协同（任一方卡住时房主自动暂停并按「等 TA 缓冲」提示，双方就绪后自动继续）、缓冲感知追帧（减少 seek 重载）、片源代码率显示与 >8 Mbps 提醒；**一键简单部署**（新主机）——`./scripts/simple-deploy.sh` + `Dockerfile` + `docker-compose.simple.yml`，随机密码/邀请码、只暴露一个端口，不需要手配 `.env`/Jellyfin/qB/隧道。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
+> 当前状态：**「双人小窝」完整 APK 已重建并真机验收通过（周期 013，2026-12-19：`dist/双人小窝-Android-debug.apk` 9,907,116 字节；新名 + 同款工坊 + 哄哄急救站 + 观影缓冲协同 + 全部新功能 + AGPL `LICENSE` 内嵌；真机 XT2551-3 实测通过；修复原生 App 登录页无用二维码）** + **App 更名「双人小窝」（周期 012，Web/推送/工程配置已统一）** + **哄哄急救站 · 台阶卡（周期 011，Web/APK 均已上线）** + **Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题 + 观影不卡顿与一键简单部署 + **甜窝同款（剪同款模板工坊，女孩主线 1.0）**已上线**（2026-12-18）。本周期新增：回忆页「🎨 同款」——8 套女孩向模板（双向奔赴/蝴蝶结拍立得/甜妹大头贴/恋爱胶卷/情头配对/心动壁纸/纪念日信笺/九宫格）、Canvas 实时合成 1080–1920 高清图，可保存或一键发到我们的相册（TA 立刻能看到）；模板广场 + 作品墙。本周期新增：**观影不卡顿**——双端缓冲协同（任一方卡住时房主自动暂停并按「等 TA 缓冲」提示，双方就绪后自动继续）、缓冲感知追帧（减少 seek 重载）、片源代码率显示与 >8 Mbps 提醒；**一键简单部署**（新主机）——`./scripts/simple-deploy.sh` + `Dockerfile` + `docker-compose.simple.yml`，随机密码/邀请码、只暴露一个端口，不需要手配 `.env`/Jellyfin/qB/隧道。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
@@ -111,6 +111,16 @@
 
 ![桌面端 · 奶油蜜桃回忆页（1440×900）](</root/办公/couple-space/docs/screenshots/theme-sweet-desktop-memories.png>)
 
+### 真机实测（Android · 双人小窝 APK，XT2551-3 / 192.168.3.7:36969）
+
+![真机 · 登录页（双人小窝，无 localhost 二维码）](</root/办公/couple-space/docs/screenshots/device-login.png>)
+
+![真机 · 首页顶栏「双人小窝」+ 已连接](</root/办公/couple-space/docs/screenshots/device-home.png>)
+
+![真机 · 同款工坊「双向奔赴」Canvas 实测（1080×1440，~0.2s 渲染）](</root/办公/couple-space/docs/screenshots/device-studio.png>)
+
+![真机 · 哄哄急救站写台阶卡](</root/办公/couple-space/docs/screenshots/device-soothe.png>)
+
 ### App 名称：双人小窝
 
 ![登录页 · 双人小窝](</root/办公/couple-space/docs/screenshots/brand-login.png>)
@@ -211,6 +221,7 @@ node scripts/test-buffer-sync.mjs          # 观影缓冲协同验收（房主�
 node scripts/verify-ui-studio.mjs          # 甜窝同款验收：模板广场/编辑器预览/选图/发布到相册/8 模板渲染/桌面（9 张截图）
 node scripts/verify-ui-soothe.mjs          # 哄哄急救站验收：小明写台阶卡→小红收券/三档回应→小明实时反馈/改主意/持久化/桌面（双账户；7 张截图）
 node scripts/verify-brand-name.mjs         # 更名验收：页面标题/manifest/sw/登录页/应用内顶栏/桌面（需 seed 登录；3 张截图）
+node scripts/verify-android-device.mjs     # 真机验收（需真机：adb connect + install 最新 APK + 启动 + adb forward tcp:9223 + seed；通过 WebView DevTools 测登录/连接/同款 Canvas/哄哄，adb 实屏截图 4 张）
 node scripts/verify-ui-theme.mjs           # 主题验收：默认奶油蜜桃/衬线/粒子/拍立得切换/深色切换与持久化/桌面（20 张 theme-*.png）
 node scripts/verify-ui-desktop.mjs         # 桌面端回归（6 个 tab、无溢出、无页面错误）
 node scripts/couple-cli.mjs status         # 命令行诊断（Key: Value）：Health/Users/HTTPS 等
@@ -230,8 +241,8 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期（012）完整记录：[开发周期 012 · App 更名「双人小窝」](</root/办公/couple-space/docs/开发周期-012-更名双人小窝.md>)
-- 上一个周期：[开发周期 011 · 哄哄急救站（台阶卡）](</root/办公/couple-space/docs/开发周期-011-哄哄急救站·台阶卡.md>)、[开发周期 010 · 甜窝同款 · 剪同款模板工坊（女孩主线 1.0）](</root/办公/couple-space/docs/开发周期-010-甜窝同款·剪同款模板工坊.md>)、[开发周期 009 · 观影不卡顿与一键简单部署](</root/办公/couple-space/docs/开发周期-009-观影不卡顿与一键简单部署.md>)、[开发周期 008 · 开源许可证 AGPL-3.0-only](</root/办公/couple-space/docs/开发周期-008-开源许可证AGPL-3.0.md>)、[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)、[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)、[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
+- 本周期（013）完整记录：[开发周期 013 · 「双人小窝」完整 APK 重建 + 真机验收](</root/办公/couple-space/docs/开发周期-013-APK完整重建与真机验收.md>)
+- 上一个周期：[开发周期 012 · App 更名「双人小窝」](</root/办公/couple-space/docs/开发周期-012-更名双人小窝.md>)、[开发周期 011 · 哄哄急救站（台阶卡）](</root/办公/couple-space/docs/开发周期-011-哄哄急救站·台阶卡.md>)、[开发周期 010 · 甜窝同款 · 剪同款模板工坊（女孩主线 1.0）](</root/办公/couple-space/docs/开发周期-010-甜窝同款·剪同款模板工坊.md>)、[开发周期 009 · 观影不卡顿与一键简单部署](</root/办公/couple-space/docs/开发周期-009-观影不卡顿与一键简单部署.md>)、[开发周期 008 · 开源许可证 AGPL-3.0-only](</root/办公/couple-space/docs/开发周期-008-开源许可证AGPL-3.0.md>)、[开源许可与合规](</root/办公/couple-space/docs/开源许可与合规.md>)、[开发周期 007 · 奶油手账主题与拍立得相册](</root/办公/couple-space/docs/开发周期-007-奶油手账主题与拍立得相册.md>)、[社区漂亮界面调研（2026-12）](</root/办公/couple-space/docs/社区漂亮界面调研-2026-12.md>)、[开发周期 006 · 手机客户端视觉升级](</root/办公/couple-space/docs/开发周期-006-手机客户端视觉升级.md>)、[开发周期 005 · 外部方案评估（TailRemote）与可复用项落地](</root/办公/couple-space/docs/开发周期-005-TailRemote可复用评估与落地.md>)、[开发周期 004 · Phase 3 全功能](</root/办公/couple-space/docs/开发周期-004-Phase3全功能.md>)
 - 更早周期：[开发周期 003 · 拍照分享与回忆功能](</root/办公/couple-space/docs/开发周期-003-拍照分享与回忆功能.md>)、[开发周期 002 · Phase 1](</root/办公/couple-space/docs/开发周期-002-Phase1.md>)、[开发周期 001 · Phase 0](</root/办公/couple-space/docs/开发周期-001-Phase0.md>)
 - 社区同类项目调研：[社区同类项目调研](</root/办公/couple-space/docs/社区同类项目调研.md>)
 - HTTPS 隧道配置与凭证重建说明：[deploy/cloudflared/README.md](</root/办公/couple-space/deploy/cloudflared/README.md>)
@@ -249,10 +260,10 @@ npm run poc:test
 
 ## 已知限制
 
-- **App 名称（周期 012）**：已统一为「双人小窝」（Web 标题/PWA/推送/顶栏/Android·iOS 工程配置）；**旧 APK 仍是旧名「双人窝」且无同款/哄哄等新界面**（APK 未重建，打包前确认；重建后输出 `dist/双人小窝-Android-debug.apk`）；历史文档与旧截图保留当时名称；已安装 PWA 快捷方式可能需重加；项目代号 `couple-space`/包名/域名/数据库不变。
-- **哄哄急救站（周期 011）**：台阶卡为两人站内信（Web + 离线推送）；旧 APK 的页面里尚无该入口/书写界面（APK 未重建，待确认）；补偿券是两人的情感约定，不是真实支付；道歉信/文案为项目内本地模板（不调用 AI）；「举牌认错照」/保存成图片/多轮台阶暂未做。
-- **甜窝同款（周期 010，女孩主线 1.0）**：这是图片模板工坊（模板社区 + 剪同款 + 发布到相册），不含公开社区/关注/评论，也不含视频卡点与 BGM（下一步）；模板为前端 Canvas 自绘（系统字体 + emoji），不同设备字体回退略有差异；导出 1080–1920 PNG 约 0.8–2 MB；`#同款` 作品作为相册普通照片（可被删除/收藏）。**APK 尚未重建**（打包前按约定先确认），旧 APK 没有同款工坊与上轮缓冲协同。
-- **观影与部署（周期 009）**：缓冲协同/追帧/码率提示已上线 Web 并通过双端脚本验收（`scripts/test-buffer-sync.mjs`）；**APK 未重建**（仍是上一轮包，需重建才带新逻辑）；Jellyfin HLS/多码率转码未启用，高码率片源外网/走隧道仍可能卡——局域网 `http://192.168.3.6:8088` 直连或选 1080p ≤8 Mbps 片源；HTTPS 入口留给相机/通话/通知，大流量视频尽量不走隧道。一键部署（`Dockerfile` + `docker-compose.simple.yml` + `scripts/simple-deploy.sh`）只做了语法/干跑/防呆验证，本机无 Docker 未实际起栈（首次真实部署待目标机器确认；qB 首启需手改一次密码；VAPID 留空时系统通知不可用）。**曾出现 couple-* 容器全部 Paused 约 3 小时**（HTTPS 530 error 1033 / 内网超时），已 unpause 恢复；复现时先查容器状态（原因未查明）。
+- **App 名称/APK（周期 012→013）**：名称统一为「双人小窝」；**完整 APK 已于周期 013 重建并真机验收**：`dist/双人小窝-Android-debug.apk`（9,907,116 字节，sha256 `fc05de37409ca81f0203149df915d95625fdb8be45a3edc7b5a7f43a6578ce9e`，application-label「双人小窝」，内嵌 `index-DRVHKUHW.js` 与 AGPL `LICENSE`）；旧 `dist/双人窝-Android-debug.apk` 已删除；历史文档与旧截图保留当时名称；已安装 PWA 快捷方式可能需重加；项目代号 `couple-space`/包名/域名/数据库不变。
+- **哄哄急救站（周期 011）**：台阶卡为两人站内信（Web + 离线推送）；APK（周期 013）已包含此界面并通过真机实测；补偿券是两人的情感约定，不是真实支付；道歉信/文案为项目内本地模板（不调用 AI）；「举牌认错照」/保存成图片/多轮台阶暂未做。
+- **甜窝同款（周期 010，女孩主线 1.0）**：这是图片模板工坊（模板社区 + 剪同款 + 发布到相册），不含公开社区/关注/评论，也不含视频卡点与 BGM（下一步）；模板为前端 Canvas 自绘（系统字体 + emoji），不同设备字体回退略有差异；导出 1080–1920 PNG 约 0.8–2 MB；`#同款` 作品作为相册普通照片（可被删除/收藏）。APK（周期 013）已包含同款工坊与缓冲协同，并通过真机实测。
+- **观影与部署（周期 009）**：缓冲协同/追帧/码率提示已上线 Web 并通过双端脚本验收（`scripts/test-buffer-sync.mjs`）；APK（周期 013）已包含缓冲协同/追帧/码率提示，真机实测通过；Jellyfin HLS/多码率转码未启用，高码率片源外网/走隧道仍可能卡——局域网 `http://192.168.3.6:8088` 直连或选 1080p ≤8 Mbps 片源；HTTPS 入口留给相机/通话/通知，大流量视频尽量不走隧道。一键部署（`Dockerfile` + `docker-compose.simple.yml` + `scripts/simple-deploy.sh`）只做了语法/干跑/防呆验证，本机无 Docker 未实际起栈（首次真实部署待目标机器确认；qB 首启需手改一次密码；VAPID 留空时系统通知不可用）。**曾出现 couple-* 容器全部 Paused 约 3 小时**（HTTPS 530 error 1033 / 内网超时），已 unpause 恢复；复现时先查容器状态（原因未查明）。
 - Android 真机安装与原生相机/通话/通知的真机验证尚未完成（本环境 adb 设备离线，`100.66.1.2:5555` 无法连接）；iOS 未在 Linux 上编译签名，需在 Mac + Xcode 中构建。
 - **相机与 HTTPS**：原生 App 用 `@capacitor/camera` 与系统相机；Web 端只有在 HTTPS（`https://couple.ppcat.online`）下启用应用内实时取景（`getUserMedia`，可切换前后摄像头），HTTP 局域网入口保留 `<input capture>` 调起系统相机/选文件。相册「从相册选」支持图片或视频。
 - **系统通知（Web Push）**：真实投递需在 HTTPS 浏览器中允许通知并用顶栏 🔔 订阅；iOS 需把站点「添加到主屏幕」后在 PWA 中允许通知（iOS 16.4+）。Android App 的 WebView 不支持 Web Push；App 内系统通知需另做 FCM 原生推送（未做）。

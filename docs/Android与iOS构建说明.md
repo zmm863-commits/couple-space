@@ -220,3 +220,23 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 已改：`web/capacitor.config.json` appName、`web/android/app/src/main/res/values/strings.xml`（app_name/title_activity_main）、`web/ios/App/App/Info.plist`（CFBundleDisplayName + 本地网络说明）、已同步的 `capacitor.config.json` 副本；iOS/Android 工程下次构建显示新名称。
 - **APK 未重建**：`dist/双人窝-Android-debug.apk` 是旧包（旧名 + 无周期 010/011 新功能）；重建完整包后输出 `dist/双人小窝-Android-debug.apk`（按约定打包前先确认；不要只改文件名冒充新包；禁止精简包）。重建命令见上文，构建后更新 README 大小/sha256 与 SKILL.md。
 - iOS 未在 Xcode 构建；如需显示新名需重新构建（`npx cap sync ios` 已带新配置）。
+
+## 周期 013（2026-12-19）：完整 APK 已重建并真机验收
+
+- **当前 APK**：`dist/双人小窝-Android-debug.apk`，**9,907,116 字节**，sha256 `fc05de37409ca81f0203149df915d95625fdb8be45a3edc7b5a7f43a6578ce9e`；Debug 签名；包名 `com.couplespace.app`、应用名「双人小窝」（aapt2 badging 已验证）、versionCode 1 / versionName 1.0；内嵌 `assets/public/LICENSE`（34,523 B，AGPL-3.0-only）、`index.html`（新 title）、`manifest.webmanifest`、`sw.js`、`assets/public/assets/index-DRVHKUHW.js`（415,563 B）、`index-DE6gBX3N.css`（109,629 B）。旧 `dist/双人窝-Android-debug.apk` 已删除（勿保留旧名旧包）。
+- **构建环境要点**：默认 `java` 是 17 → `@capacitor/camera` 的 Java toolchain 21 找不到导致 BUILD FAILED；改用：
+  ```bash
+  cd web && npm run build && npx cap sync android
+  export JAVA_HOME=/opt/jdk21 ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk LANG=C.UTF-8 LC_ALL=C.UTF-8
+  cd android && ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.installations.paths=/opt/jdk21
+  cp app/build/outputs/apk/debug/app-debug.apk "../../dist/双人小窝-Android-debug.apk"
+  ```
+  （JDK 21 在 `/opt/jdk21`；二次增量构建 ~11s，首次 ~1m41s。）
+- **真机测试流程**（本次用 `192.168.3.7:36969`，设备 XT2551-3，WebView 373×913@3.275）：
+  1. `adb connect 192.168.3.7:36969`；`adb -s … install -r dist/双人小窝-Android-debug.apk`；`adb -s … shell monkey -p com.couplespace.app -c android.intent.category.LAUNCHER 1`。
+  2. `adb -s … shell cat /proc/net/unix | grep webview_devtools_remote` 取 socket；`adb -s … forward tcp:9223 localabstract:<socket>`。
+  3. 服务端先 `node scripts/seed-demo.mjs`（小明/小红 test1234）→ 运行 `node scripts/verify-android-device.mjs`（自动清 token、登录、测同款 Canvas 与哄哄入口，并用 adb screencap 存 `docs/screenshots/device-*.png`；`ADB_SERIAL` 可覆盖设备）。测完用 `reset-test-data.mjs` 清数据。
+  * 截图坑：`adb exec-out screencap -p` 可能拿到损坏 PNG → 用 `adb shell screencap -p /sdcard/x.png && adb pull`；CDP `Page.captureScreenshot` 对 WebView 的硬件加速 Canvas 会截成空白（实际屏幕正常），真机截图一律用 adb。设备方向若横屏（w/h 互换）先 `settings put system user_rotation 0; accelerometer_rotation 0`。
+- **本次真机修复**：`Login.jsx` 在原生 App 隐藏「手机扫码打开」二维码（原在 APK 内指向 `localhost/`）；Web 登录页仍保留。修复后重新 build/sync/APK 构建/安装/真机复验通过。
+- 真机验收结果：登录页/标题/顶栏新名、无旧名/无 QR/无溢出；WS 已连接；同款工坊真机 Canvas 1080×1440 渲染 162–363ms（toDataURL 1,675,242 字符）；哄哄写卡 18 chips/185 字/预览卡；pageErrors 0；4 张真机截图 `docs/screenshots/device-{login,home,studio,soothe}.png`。
+- iOS：未在 Xcode 构建（无签名环境）。

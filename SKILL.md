@@ -35,7 +35,7 @@ node scripts/couple-cli.mjs help
 2. 后端/Compose：改 `server/` 或 `docker-compose.yml` → 通过 Arcane 部署/重启 `couple-app`；启动日志应有 `[push] Web Push 已启用`（VAPID 已配置时）。
 3. 新数据库表/列在 app 启动时自动创建（`CREATE TABLE IF NOT EXISTS` / `ADD COLUMN IF NOT EXISTS`），旧数据保留。
 4. 部署后验证（需测试用户）：`node scripts/test-memories-api.mjs`、`node scripts/test-extras-api.mjs`、`node scripts/test-extras-api.mjs` 与 `node scripts/verify-ui-extras.mjs`（默认 HTTPS 入口，无头浏览器 + 假摄像头/麦克风）；完成后清理。
-5. 移动端构建与签名见 `docs/Android与iOS构建说明.md`；APK 输出 `dist/双人小窝-Android-debug.apk`（更名前旧包仍是 `dist/双人窝-Android-debug.apk`，待重建替换），改完要更新大小与 sha256。
+5. 移动端构建与签名见 `docs/Android与iOS构建说明.md`；当前完整 APK 为 `dist/双人小窝-Android-debug.apk`（9,907,116 字节，sha256 fc05de37…f6578ce9e，2026-12-19 周期 013 重建并真机验收；旧 `dist/双人窝-Android-debug.apk` 已删除），改完要更新大小与 sha256；真机验收脚本 `scripts/verify-android-device.mjs`（ADB 192.168.3.7:36969）。
 
 ## 数据与备份
 

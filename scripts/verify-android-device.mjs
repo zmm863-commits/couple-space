@@ -1,0 +1,228 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// 真机验收：通过 adb forward 的 WebView DevTools 连接已安装的 Android APK，验证「双人小窝」登录页/顶栏、连接、同款工坊 Canvas、哄哄急救站入口
+// 用法：adb -s <手机IP:端口> forward tcp:9223 localabstract:webview_devtools_remote_<pid> ; node scripts/verify-android-device.mjs
+// 前置：服务端已 seed（小明/小红 test1234）；测试后请 reset-test-data
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import WebSocket from "ws";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = process.env.CDP_PORT || "9223";
+const ADB = process.env.ADB_BIN || "/opt/android-sdk/platform-tools/adb";
+const SERIAL = process.env.ADB_SERIAL || "192.168.3.7:36969";
+const SHOTS = path.join(ROOT, "docs", "screenshots");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const failures = [];
+const report = { shots: [] };
+let seq = 0;
+
+async function main() {
+  const list = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+  const target = list.find((t) => t.type === "page" && /localhost|192\.168|couplespace|https?:\/\//.test(t.url || ""));
+  if (!target) throw new Error("没有找到 WebView 调试页面：" + JSON.stringify(list.map((t) => t.url)));
+  report.target = { title: target.title, url: target.url };
+  const ws = new WebSocket(target.webSocketDebuggerUrl, { perMessageDeflate: false, maxPayload: 64 * 1024 * 1024 });
+  await new Promise((resolve, reject) => {
+    ws.once("open", resolve);
+    ws.once("error", reject);
+  });
+  const pending = new Map();
+  const events = [];
+  ws.on("message", (raw) => {
+    let msg;
+    try {
+      msg = JSON.parse(raw.toString());
+    } catch {
+      return;
+    }
+    if (msg.id && pending.has(msg.id)) {
+      const { resolve, reject } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) reject(new Error(msg.error.message || JSON.stringify(msg.error)));
+      else resolve(msg.result);
+    } else if (msg.method) {
+      events.push(msg);
+    }
+  });
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = ++seq;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  const evaluate = async (expression, awaitPromise = true) => {
+    const res = await send("Runtime.evaluate", { expression, awaitPromise, returnByValue: true });
+    if (res.exceptionDetails) throw new Error(res.exceptionDetails.text || "页面脚本异常");
+    return res.result?.value;
+  };
+  const waitFor = async (expr, timeout = 12000, label = expr) => {
+    const start = Date.now();
+    while (Date.now() - start < timeout) {
+      try {
+        if (await evaluate(expr)) return true;
+      } catch {
+        /* 页面切换瞬间 */
+      }
+      await sleep(300);
+    }
+    failures.push(`等待超时：${label}`);
+    return false;
+  };
+  // 真机截图用 adb screencap（真实屏幕合成，含硬件加速 Canvas；CDP captureScreenshot 在 WebView 上会把加速 Canvas 截成空白）
+  const shot = async (name) => {
+    const dest = path.join(SHOTS, name);
+    execFileSync(ADB, ["-s", SERIAL, "shell", "screencap", "-p", "/sdcard/__cdp_shot.png"], { stdio: "ignore" });
+    execFileSync(ADB, ["-s", SERIAL, "pull", "/sdcard/__cdp_shot.png", dest], { stdio: "ignore" });
+    report.shots.push(name);
+  };
+  const click = (text, sel = "button") =>
+    evaluate(`(() => {
+      const els = [...document.querySelectorAll(${JSON.stringify(sel)})];
+      const el = els.find((e) => (e.textContent || "").includes(${JSON.stringify(text)}));
+      if (!el) return false;
+      el.click();
+      return true;
+    })()`);
+  const setInput = (selector, value, index = 0) =>
+    evaluate(`(() => {
+      const el = document.querySelectorAll(${JSON.stringify(selector)})[${index}];
+      if (!el) return false;
+      const proto = el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, "value").set;
+      setter.call(el, ${JSON.stringify(value)});
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      return true;
+    })()`);
+
+  try {
+    await send("Runtime.enable");
+    await send("Page.enable");
+    await send("Log.enable");
+    report.initial = await evaluate(`({ href: location.href, title: document.title, ready: document.readyState, w: innerWidth, h: innerHeight, dpr: devicePixelRatio })`);
+
+    // 清掉本机旧登录态再刷新，确保从登录页开始（不依赖上次测试留下的 token）
+    await evaluate(`localStorage.removeItem("couple_token"); location.reload(); true`);
+    await sleep(1200);
+    await waitFor(`Boolean(document.querySelector(".login-card"))`, 15000, "登录卡");
+    await sleep(800);
+    const loginTab = await evaluate(`(() => {
+      const btns = [...document.querySelectorAll(".login-tabs button, button")].map((b) => b.textContent.trim());
+      return btns.slice(0, 6);
+    })()`);
+    report.loginTabs = loginTab;
+    const loginView = await evaluate(`({
+      title: document.title,
+      brand: document.querySelector(".login-brand, .login-card h1, .login-card")?.textContent?.replace(/\\s+/g, " ").trim().slice(0, 40) || "",
+      hasOld: document.body.textContent.includes("双人窝"),
+      qrVisible: Boolean(document.querySelector(".login-qr, .qr-card, canvas")),
+      qrText: (document.querySelector(".login-qr, .qr-card")?.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 70),
+      overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+      nativeUA: /Android/i.test(navigator.userAgent),
+    })`);
+    report.loginView = loginView;
+    if (loginView.hasOld) failures.push("登录页仍有旧名「双人窝」");
+    if (!loginView.title.startsWith("双人小窝")) failures.push(`页面标题异常：${loginView.title}`);
+    if (loginView.overflowX) failures.push("真机登录页横向溢出");
+    if (loginView.qrVisible) failures.push("原生 App 登录页仍显示指向 localhost 的扫码卡片");
+    await shot("device-login.png");
+
+    // 登录小明
+    await evaluate(`(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "登录"); b?.click(); return Boolean(b); })()`);
+    await sleep(400);
+    await setInput('.login-form input[type="text"]', "小明");
+    await setInput('.login-form input[type="password"]', "test1234");
+    await evaluate(`document.querySelector('.login-form button[type="submit"]')?.click()`);
+    const loggedIn = await waitFor(`Boolean(document.querySelector(".app .topbar"))`, 15000, "登录后顶栏");
+    if (!loggedIn) {
+      report.loginError = await evaluate(`document.body.textContent.replace(/\\s+/g, " ").slice(0, 260)`);
+    }
+    const wsOk = loggedIn ? await waitFor(`(document.querySelector(".pill")?.textContent || "").includes("已连接")`, 12000, "WS 已连接") : false;
+    await sleep(700);
+    if (loggedIn) {
+      const home = await evaluate(`({
+        title: document.title,
+        brand: document.querySelector(".topbar .brand, .topbar")?.textContent?.replace(/\\s+/g, " ").trim().slice(0, 50) || "",
+        pill: document.querySelector(".pill")?.textContent?.trim() || "",
+        hasOld: document.body.textContent.includes("双人窝"),
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+        tabs: [...document.querySelectorAll(".tabs .tab")].map((t) => t.textContent.trim()),
+      })`);
+      report.home = home;
+      if (!home.brand.includes("双人小窝")) failures.push("真机顶栏未显示「双人小窝」");
+      if (home.hasOld) failures.push("登录后页面仍有旧名");
+      if (!wsOk) failures.push("真机 WS 未显示「已连接」（检查手机到 NAS 的 WS 连接）");
+      await shot("device-home.png");
+
+      // 回忆 → 同款 → 双向奔赴 → Canvas 真机渲染
+      await click("回忆", ".tabs .tab");
+      await waitFor(`Boolean(document.querySelector(".memories-page"))`, 10000, "回忆页");
+      await sleep(700);
+      await click("同款", ".section-tab");
+      await waitFor(`document.querySelectorAll(".studio-card").length === 8`, 10000, "同款模板卡 8 张");
+      await sleep(500);
+      const t0 = Date.now();
+      await click("双向奔赴", ".studio-card");
+      await waitFor(`Boolean(document.querySelector(".studio-preview canvas"))`, 8000, "同款编辑器");
+      let canvasInfo = null;
+      const t1 = Date.now();
+      for (let i = 0; i < 40; i += 1) {
+        canvasInfo = await evaluate(`(() => {
+          const c = document.querySelector(".studio-preview canvas");
+          if (!c) return null;
+          try { const d = c.toDataURL("image/png"); return { w: c.width, h: c.height, len: d.length }; } catch (e) { return { error: String(e && e.message) }; }
+        })()`);
+        if (canvasInfo && !canvasInfo.error && canvasInfo.len > 500000) break;
+        await sleep(300);
+      }
+      report.studio = { openMs: Date.now() - t0, renderMs: Date.now() - t1, canvas: canvasInfo };
+      if (!canvasInfo || canvasInfo.error || canvasInfo.len < 500000) failures.push(`真机同款 Canvas 渲染异常：${JSON.stringify(canvasInfo)}`);
+      await shot("device-studio.png");
+      await evaluate(`document.querySelector(".studio-close")?.click()`);
+      await waitFor(`!document.querySelector(".studio-modal")`, 5000, "关闭同款编辑器");
+
+      // 聊天 → 哄哄急救站入口 → 写台阶卡
+      await click("聊天", ".tabs .tab");
+      await waitFor(`Boolean(document.querySelector(".soothe-banner"))`, 10000, "聊天页哄哄入口");
+      await sleep(400);
+      report.sootheBanner = await evaluate(`document.querySelector(".soothe-banner")?.textContent?.replace(/\\s+/g, " ").trim() || ""`);
+      await evaluate(`document.querySelector(".soothe-banner")?.click()`);
+      await waitFor(`Boolean(document.querySelector(".soothe-compose"))`, 8000, "哄哄写卡面板");
+      await sleep(600);
+      report.soothe = await evaluate(`({
+        chips: document.querySelectorAll(".soothe-chip").length,
+        textLen: document.querySelector(".soothe-compose textarea")?.value?.length || 0,
+        hasPreview: Boolean(document.querySelector(".soothe-preview .soothe-paper")),
+        overflowX: document.documentElement.scrollWidth > innerWidth + 1,
+      })`);
+      if (report.soothe.chips !== 18 || !report.soothe.textLen || !report.soothe.hasPreview) failures.push(`真机哄哄面板异常：${JSON.stringify(report.soothe)}`);
+      await shot("device-soothe.png");
+      await evaluate(`document.querySelector(".soothe-modal .studio-close")?.click()`);
+    }
+  } finally {
+    const errs = events.filter((e) => e.method === "Runtime.exceptionThrown" || (e.method === "Runtime.consoleAPICalled" && e.params.type === "error"));
+    report.pageErrors = errs.length;
+    report.errorSamples = errs.slice(0, 3).map((e) => JSON.stringify(e.params).slice(0, 220));
+    ws.close();
+  }
+
+  console.log("\n===== 真机验收报告（双人小窝 APK / 192.168.3.7:36969） =====");
+  for (const [k, v] of Object.entries(report)) {
+    if (k === "shots") continue;
+    console.log(k + ":", JSON.stringify(v));
+  }
+  console.log("shots:", report.shots.join(", "));
+  if (failures.length) {
+    console.log("\nFAILURES:");
+    for (const f of failures) console.log(" -", f);
+    process.exitCode = 1;
+  } else {
+    console.log("\n真机全部通过：登录页/标题/顶栏新名 + WS 已连接 + 同款工坊 Canvas + 哄哄入口与写卡面板");
+  }
+}
+
+main().catch((e) => {
+  console.error("真机验收异常:", e.message);
+  process.exitCode = 1;
+});

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { api } from "../api.js";
 import { Petals } from "./Decor.jsx";
+import { isNativeApp } from "../photo.js";
 
 export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
   const [mode, setMode] = useState("login");
@@ -167,7 +168,7 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
           </button>
         </form>
 
-        {qrDataUrl && (
+        {qrDataUrl && !isNativeApp() && (
           <div className="login-qr">
             <img src={qrDataUrl} alt="扫码在手机上打开双人小窝" />
             <div className="login-qr-text">
