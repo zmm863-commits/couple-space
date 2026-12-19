@@ -141,8 +141,17 @@ async function checkSite() {
 
 async function checkGithub() {
   const api = async (url, opts = {}) => {
-    const res = await fetch(url, { headers: { "User-Agent": "couple-space-release-check" }, signal: AbortSignal.timeout(30000), ...opts });
-    return res;
+    const { timeoutMs = 30000, retries = 3, ...rest } = opts;
+    let lastErr;
+    for (let attempt = 1; attempt <= retries; attempt += 1) {
+      try {
+        return await fetch(url, { headers: { "User-Agent": "couple-space-release-check" }, signal: AbortSignal.timeout(timeoutMs), ...rest });
+      } catch (err) {
+        lastErr = err;
+        if (attempt < retries) await new Promise((r) => setTimeout(r, 1500 * attempt));
+      }
+    }
+    throw lastErr;
   };
   const repoRes = await api(`https://api.github.com/repos/${REPO}`);
   const repo = await repoRes.json().catch(() => ({}));
@@ -165,7 +174,7 @@ async function checkGithub() {
   check("Release 含 SHA256SUMS.txt", assetNames.includes("SHA256SUMS.txt"));
   const apkAsset = assets.find((a) => a.name === APK_ASSET_NAME) || assets.find((a) => a.name.endsWith(".apk"));
   if (apkAsset) {
-    const dl = await api(apkAsset.browser_download_url);
+    const dl = await api(apkAsset.browser_download_url, { timeoutMs: 240000 });
     const buf = Buffer.from(await dl.arrayBuffer());
     const localBuf = fs.readFileSync(APK);
     report.checks.apkAsset = { name: apkAsset.name, size: buf.length, sha256: sha256(buf) };
@@ -175,21 +184,21 @@ async function checkGithub() {
   }
   const licAsset = assets.find((a) => a.name === "LICENSE");
   if (licAsset) {
-    const dl = await api(licAsset.browser_download_url);
+    const dl = await api(licAsset.browser_download_url, { timeoutMs: 120000 });
     const buf = Buffer.from(await dl.arrayBuffer());
     check("Release LICENSE 与仓库 LICENSE 一致", buf.equals(fs.readFileSync(path.join(ROOT, "LICENSE"))));
   }
   const sumsAsset = assets.find((a) => a.name === "SHA256SUMS.txt");
   if (sumsAsset && apkAsset) {
-    const txt = await (await api(sumsAsset.browser_download_url)).text();
+    const txt = await (await api(sumsAsset.browser_download_url, { timeoutMs: 120000 })).text();
     const localSha = sha256(fs.readFileSync(APK));
     check("SHA256SUMS.txt 含 APK 的 sha256", txt.includes(localSha), localSha.slice(0, 16));
   }
-  const raw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/README.md`);
+  const raw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/README.md`, { timeoutMs: 60000 });
   const readme = raw.ok ? await raw.text() : "";
   check("Release 对应 tag 的 README 可读取", raw.ok);
   check("README（tag）含 Release 与仓库链接", readme.includes(`https://github.com/${REPO}`) && readme.includes(`https://github.com/${REPO}/releases`));
-  const licenseRaw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/LICENSE`);
+  const licenseRaw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/LICENSE`, { timeoutMs: 60000 });
   check("仓库 tag 内含 LICENSE", licenseRaw.ok && /GNU AFFERO GENERAL PUBLIC LICENSE/.test(await licenseRaw.text().catch(() => "")));
   const pageRes = await api(`https://github.com/${REPO}`);
   check("GitHub 仓库网页可公开访问（200）", pageRes.status === 200, String(pageRes.status));

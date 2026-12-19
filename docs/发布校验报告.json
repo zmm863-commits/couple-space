@@ -1,0 +1,200 @@
+{
+  "repo": "zmm863-commits/couple-space",
+  "tag": "v1.0.0",
+  "base": "https://couple.ppcat.online",
+  "skipGithub": false,
+  "checks": {
+    "仓库未跟踪 .env": {
+      "ok": true,
+      "detail": ""
+    },
+    "仓库未跟踪 cloudflared 凭证 JSON": {
+      "ok": true,
+      "detail": ""
+    },
+    "跟踪文件不含 .env 中的真实密钥/口令/邀请码": {
+      "ok": true,
+      "detail": ""
+    },
+    "跟踪文件不含 Cloudflare 隧道密钥": {
+      "ok": true,
+      "detail": ""
+    },
+    "apk": {
+      "size": 8561511,
+      "sha256": "9bb96963ee6f1a1873baf450745a5644e4941d86b12ce9e78b5081282090f2d3"
+    },
+    "APK 内嵌 LICENSE": {
+      "ok": true,
+      "detail": ""
+    },
+    "APK 内嵌前端 JS": {
+      "ok": true,
+      "detail": "assets/public/assets/index-DxL6AlBl.js"
+    },
+    "APK JS 含源代码链接": {
+      "ok": true,
+      "detail": "github.com/zmm863-commits/couple-space"
+    },
+    "APK JS 含 AGPL 标识": {
+      "ok": true,
+      "detail": ""
+    },
+    "APK 登录页含「服务器地址」设置": {
+      "ok": true,
+      "detail": ""
+    },
+    "APK JS 含许可证链接": {
+      "ok": true,
+      "detail": ""
+    },
+    "APK 内嵌 LICENSE 为 AGPL 全文": {
+      "ok": true,
+      "detail": ""
+    },
+    "README 含仓库地址": {
+      "ok": true,
+      "detail": ""
+    },
+    "README 含 Release 链接": {
+      "ok": true,
+      "detail": ""
+    },
+    "README 含 AGPL-3.0-only 声明": {
+      "ok": true,
+      "detail": ""
+    },
+    "线上 /LICENSE 可访问（200）": {
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    "线上 /LICENSE 为 AGPL-3.0 全文": {
+      "ok": true,
+      "detail": ""
+    },
+    "loginLinks": [
+      {
+        "text": "AGPL-3.0-only · 源代码",
+        "href": "https://github.com/zmm863-commits/couple-space"
+      },
+      {
+        "text": "许可证",
+        "href": "/LICENSE"
+      }
+    ],
+    "登录页含「AGPL-3.0-only · 源代码」链接": {
+      "ok": true,
+      "detail": "[{\"text\":\"AGPL-3.0-only · 源代码\",\"href\":\"https://github.com/zmm863-commits/couple-space\"},{\"text\":\"许可证\",\"href\":\"/LICENSE\"}]"
+    },
+    "登录页含「许可证」链接指向 /LICENSE": {
+      "ok": true,
+      "detail": "[{\"text\":\"AGPL-3.0-only · 源代码\",\"href\":\"https://github.com/zmm863-commits/couple-space\"},{\"text\":\"许可证\",\"href\":\"/LICENSE\"}]"
+    },
+    "Web 登录页不显示原生「服务器地址」字段": {
+      "ok": true,
+      "detail": ""
+    },
+    "登录页无横向溢出": {
+      "ok": true,
+      "detail": ""
+    },
+    "登录页无 pageerror": {
+      "ok": true,
+      "detail": ""
+    },
+    "GitHub 仓库公开可访问": {
+      "ok": true,
+      "detail": "private=false"
+    },
+    "GitHub 许可证识别为 AGPL-3.0": {
+      "ok": true,
+      "detail": "AGPL-3.0"
+    },
+    "GitHub 默认分支存在": {
+      "ok": true,
+      "detail": "main"
+    },
+    "repo": {
+      "html_url": "https://github.com/zmm863-commits/couple-space",
+      "description": "双人小窝 · 只属于两个人的私有空间（自托管）：一起看/听、聊天、游戏、相册、同款工坊、哄哄急救站、小窝周报；AGPL-3.0-only 开源。",
+      "license": "AGPL-3.0",
+      "stars": 0,
+      "default_branch": "main"
+    },
+    "Tag v1.0.0 存在": {
+      "ok": true,
+      "detail": "200"
+    },
+    "GitHub Release v1.0.0 存在且已发布": {
+      "ok": true,
+      "detail": "name=双人小窝 v1.0.0 · 首个开源发布"
+    },
+    "release": {
+      "tag": "v1.0.0",
+      "name": "双人小窝 v1.0.0 · 首个开源发布",
+      "html_url": "https://github.com/zmm863-commits/couple-space/releases/tag/v1.0.0",
+      "assets": [
+        "couple-space-v1.0.0-android.apk",
+        "LICENSE",
+        "SHA256SUMS.txt"
+      ],
+      "published_at": "2026-12-19T04:05:25Z"
+    },
+    "Release 含 APK 附件": {
+      "ok": true,
+      "detail": "couple-space-v1.0.0-android.apk,LICENSE,SHA256SUMS.txt"
+    },
+    "Release 含 LICENSE 附件": {
+      "ok": true,
+      "detail": ""
+    },
+    "Release 含 SHA256SUMS.txt": {
+      "ok": true,
+      "detail": ""
+    },
+    "apkAsset": {
+      "name": "couple-space-v1.0.0-android.apk",
+      "size": 8561511,
+      "sha256": "9bb96963ee6f1a1873baf450745a5644e4941d86b12ce9e78b5081282090f2d3"
+    },
+    "Release APK 与本地 APK 字节一致（大小）": {
+      "ok": true,
+      "detail": "8561511 vs 8561511"
+    },
+    "Release APK 与本地 APK 字节一致（sha256）": {
+      "ok": true,
+      "detail": "9bb96963ee6f1a18"
+    },
+    "Release APK 大小与 API 声明一致": {
+      "ok": true,
+      "detail": "8561511 vs 8561511"
+    },
+    "Release LICENSE 与仓库 LICENSE 一致": {
+      "ok": true,
+      "detail": ""
+    },
+    "SHA256SUMS.txt 含 APK 的 sha256": {
+      "ok": true,
+      "detail": "9bb96963ee6f1a18"
+    },
+    "Release 对应 tag 的 README 可读取": {
+      "ok": true,
+      "detail": ""
+    },
+    "README（tag）含 Release 与仓库链接": {
+      "ok": true,
+      "detail": ""
+    },
+    "仓库 tag 内含 LICENSE": {
+      "ok": true,
+      "detail": ""
+    },
+    "GitHub 仓库网页可公开访问（200）": {
+      "ok": true,
+      "detail": "200"
+    }
+  },
+  "failures": [],
+  "finishedAt": "2026-12-19T04:12:19.802Z",
+  "durationSec": 311
+}
