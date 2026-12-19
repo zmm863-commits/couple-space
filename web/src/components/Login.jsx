@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { api } from "../api.js";
+import { api, getApiBase, setApiBase } from "../api.js";
 import { Petals } from "./Decor.jsx";
 import { isNativeApp } from "../photo.js";
+
+// AGPL-3.0-only 第 13 条：通过网络提供交互服务时，向用户显著提供对应源代码获取方式。
+// 自部署/再分发时可用构建变量 VITE_SOURCE_URL 指向你的对应源码地址（默认指向本项目公开仓库）。
+const SOURCE_URL =
+  (import.meta.env && import.meta.env.VITE_SOURCE_URL) ||
+  "https://github.com/zmm863-commits/couple-space";
 
 export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
   const [mode, setMode] = useState("login");
@@ -17,6 +23,10 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
   const [qrTarget, setQrTarget] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // 原生 App：登录页可修改「服务器地址」（自部署实例地址）；Web 端始终同源
+  const native = isNativeApp();
+  const [serverBase, setServerBase] = useState(() => (native ? getApiBase() : ""));
+  const [serverError, setServerError] = useState("");
 
   useEffect(() => {
     api("/api/auth/status", { auth: false })
@@ -27,6 +37,22 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function applyServerBase() {
+    if (!native) return true;
+    const raw = serverBase.trim();
+    if (raw && !/^https?:\/\//i.test(raw)) {
+      setServerError("服务器地址需以 http:// 或 https:// 开头");
+      return false;
+    }
+    setServerError("");
+    const next = setApiBase(raw);
+    setServerBase(next);
+    api("/api/auth/status", { auth: false })
+      .then(setStatus)
+      .catch(() => {});
+    return true;
+  }
 
   // 扫码打开：登录模式只打开站点；注册模式且已填邀请码时把邀请码带进二维码
   useEffect(() => {
@@ -53,6 +79,7 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!applyServerBase()) return;
     setError("");
     if (!name.trim() || !password) {
       setError("请填写昵称和口令");
@@ -125,6 +152,25 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
           </button>
         </div>
 
+        {native && (
+          <label className="login-server">
+            <span>服务器地址</span>
+            <input
+              type="url"
+              inputMode="url"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              value={serverBase}
+              onChange={(event) => setServerBase(event.target.value)}
+              onBlur={applyServerBase}
+              placeholder="https://你的域名 或 http://192.168.x.x:8088"
+              aria-label="服务器地址"
+            />
+            {serverError && <em className="login-server-error">{serverError}</em>}
+          </label>
+        )}
+
         <form onSubmit={submit} className="login-form">
           <label>
             <span>昵称</span>
@@ -193,6 +239,15 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
         </p>
       </div>
       <p className="login-foot">自托管在极空间 · 只属于你们两个人</p>
+      <p className="login-legal" aria-label="开源许可与源代码">
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer">
+          AGPL-3.0-only · 源代码
+        </a>
+        <span aria-hidden="true">·</span>
+        <a href="/LICENSE" target="_blank" rel="noreferrer">
+          许可证
+        </a>
+      </p>
     </div>
   );
 }

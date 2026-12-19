@@ -177,7 +177,7 @@ export default function App() {
         return;
       }
       if (!window.isSecureContext) {
-        showToast("系统通知需要 HTTPS 访问（https://couple.ppcat.online）");
+        showToast("系统通知需要 HTTPS 访问（请用 https:// 域名打开）");
         return;
       }
       await enablePush();

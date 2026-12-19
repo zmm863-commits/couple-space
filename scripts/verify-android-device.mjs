@@ -120,12 +120,19 @@ async function main() {
       qrText: (document.querySelector(".login-qr, .qr-card")?.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 70),
       overflowX: document.documentElement.scrollWidth > innerWidth + 1,
       nativeUA: /Android/i.test(navigator.userAgent),
+      serverField: Boolean(document.querySelector(".login-server input")),
+      serverBase: document.querySelector(".login-server input")?.value || "",
+      legalLinks: [...document.querySelectorAll(".login-legal a")].map((a) => a.getAttribute("href")),
     })`);
     report.loginView = loginView;
     if (loginView.hasOld) failures.push("登录页仍有旧名「双人窝」");
     if (!loginView.title.startsWith("双人小窝")) failures.push(`页面标题异常：${loginView.title}`);
     if (loginView.overflowX) failures.push("真机登录页横向溢出");
     if (loginView.qrVisible) failures.push("原生 App 登录页仍显示指向 localhost 的扫码卡片");
+    if (!loginView.serverField) failures.push("原生 App 登录页缺少「服务器地址」输入框");
+    if (!/^https?:\/\//.test(loginView.serverBase || "")) failures.push(`原生 App 默认服务器地址异常：${loginView.serverBase}`);
+    if (!(loginView.legalLinks || []).some((h) => String(h || "").includes("github.com/zmm863-commits/couple-space"))) failures.push("登录页缺少 AGPL 源代码链接");
+    if (!(loginView.legalLinks || []).some((h) => String(h || "").endsWith("/LICENSE"))) failures.push("登录页缺少许可证链接");
     await shot("device-login.png");
 
     // 登录小明

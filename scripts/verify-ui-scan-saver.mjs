@@ -11,7 +11,18 @@ const BASE = process.env.TEST_BASE || "https://couple.ppcat.online";
 const SHOTS = path.join(ROOT, "docs", "screenshots");
 const CHROME = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
 const PASSWORD = process.env.TEST_PASSWORD || "test1234";
-const INVITE = process.env.TEST_INVITE || "INVITE_CODE";
+const ENV_INVITE = (() => {
+  try {
+    const line = fs
+      .readFileSync(path.join(ROOT, ".env"), "utf8")
+      .split("\n")
+      .find((l) => l.trim().startsWith("INVITE_CODE="));
+    return line ? line.slice(line.indexOf("=") + 1).trim() : "";
+  } catch {
+    return "";
+  }
+})();
+const INVITE = process.env.TEST_INVITE || ENV_INVITE || "TESTCODE";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

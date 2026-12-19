@@ -343,6 +343,50 @@ select {
   font-size: 12px;
 }
 
+.login-legal {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: #5d6579;
+  font-size: 11.5px;
+}
+
+.login-legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.login-legal a:hover {
+  color: #f4b6c2;
+}
+
+.login-server {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.login-server input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.login-server-error {
+  font-style: normal;
+  color: var(--danger);
+  font-size: 11.5px;
+}
+
 /* —— 主布局 —— */
 .app {
   min-height: 100vh;
@@ -5650,8 +5694,13 @@ html[data-theme="sweet"] .login-qr-text strong {
 html[data-theme="sweet"] .login-qr-text,
 html[data-theme="sweet"] .login-qr-url,
 html[data-theme="sweet"] .login-hint,
-html[data-theme="sweet"] .login-foot {
+html[data-theme="sweet"] .login-foot,
+html[data-theme="sweet"] .login-legal {
   color: #a18890;
+}
+
+html[data-theme="sweet"] .login-legal a:hover {
+  color: #b1506c;
 }
 
 html[data-theme="sweet"] .login-hint code {

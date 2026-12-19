@@ -1,9 +1,9 @@
 {
   "name": "couple-space",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "license": "AGPL-3.0-only",
-  "description": "两人自用的情侣空间：一起看电影、听音乐、聊天、玩游戏，部署在极空间 NAS 容器中。",
+  "description": "双人小窝：只属于两个人的私有空间（自托管）——一起看/听、聊天、游戏、相册、同款、哄哄急救站、小窝周报；AGPL-3.0-only 开源。",
   "type": "module",
   "scripts": {
     "poc:server": "node pocs/sync-danmaku/server.mjs",

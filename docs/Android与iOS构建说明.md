@@ -6,13 +6,13 @@
 ## 一、前端与 API 地址
 
 - Web 版本（同源部署）：不设置 `VITE_API_BASE` 直接构建，前端使用同源 `/api` 与 `/ws`。
-- 原生 App：页面运行在 Capacitor WebView（`http://localhost`），前端会使用内置兜底地址 `http://192.168.3.6:8088`；也可以在构建时通过 `VITE_API_BASE` 指定：
+- 原生 App：页面运行在 Capacitor WebView（`http://localhost`），默认服务器地址为 `https://couple.ppcat.online`（作者实例）；**登录页「服务器地址」可改成任意自部署地址**（保存到 `localStorage.couple_api_base`，Web 端不显示该字段）；构建时也可用 `VITE_API_BASE` 覆盖默认值：
   ```bash
   cd web
-  VITE_API_BASE=http://192.168.3.6:8088 npm run build   # 局域网 NAS 地址
-  # 或正式 HTTPS 域名：VITE_API_BASE=https://couple.example.com npm run build
+  VITE_API_BASE=https://你的域名 npm run build          # 或 http://192.168.3.6:8088（局域网）
   npx cap sync
   ```
+- 登录页页脚的开源「源代码」链接默认指向 `https://github.com/zmm863-commits/couple-space`，自部署/再分发时用 `VITE_SOURCE_URL=你的对应源码地址 npm run build` 覆盖（AGPL-3.0-only 第 13 条）；「许可证」链接固定指向 `/LICENSE`。
 - 注意：重新执行 `npx cap sync` 会把当前 `server/public` 的产物复制到 `android/` 与 `ios/`。如果要更新 App 内的前端，先按上面的方式重新构建前端，再 `npx cap sync`，再重新打包。
 
 ## 二、Android
@@ -85,7 +85,7 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
    ```bash
    cd web
    npm install
-   VITE_API_BASE=http://192.168.3.6:8088 npm run build   # 或 HTTPS 域名
+   VITE_API_BASE=https://你的域名 npm run build   # 可选；App 登录页也可改服务器地址
    npx cap sync ios
    ```
 4. 打开工程：
@@ -134,7 +134,7 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
   - 原生相机/相册仍走 `@capacitor/camera`（优先）；HTML5 应用内实时相机仅在 Web 安全上下文（HTTPS 域名）下启用——原生 App 内仍用 Capacitor Camera。
   - App 内视频通话：WebView 通过 `getUserMedia` 需要 CAMERA/RECORD_AUDIO 权限；**未在真机验证**，首次使用请允许相机与麦克风权限。
   - 系统通知：WebView 不支持 Web Push（`PushManager` 不可用）；系统通知请用 HTTPS 浏览器访问 `https://couple.ppcat.online`（可添加到主屏）。App 内推送需另接 FCM（未做）。
-  - 当前 APK 默认 API 地址为局域网 `http://192.168.3.6:8088`；如需外网使用，用 `VITE_API_BASE=https://couple.ppcat.online npm run build && npx cap sync` 后重新打包（应用内相机/通话可用；系统通知仍不可用）。
+  - 当前 APK（v1.0.0）默认 API 地址为 `https://couple.ppcat.online`；自部署用户可在登录页「服务器地址」改成自己的实例地址，或在构建时用 `VITE_API_BASE` 覆盖（应用内相机/通话可用；系统通知在 WebView 中仍不可用）。
 - **真机验证仍未完成**：本环境 `adb devices` 中 `100.66.1.2:5555` 为 offline，`adb connect` 失败。需要在真机上确认：系统相机/相册权限弹窗与返回图片、应用内视频通话（CAMERA 权限）、界面显示正常。
 
 ### iOS
@@ -151,7 +151,7 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 | --- | --- | --- |
 | App 内视频通话打不开摄像头/麦克风 | 缺少运行时权限或 WebView 未授权 | 在系统设置中允许「双人窝」的相机与麦克风权限；仍不行则先用 HTTPS 浏览器通话；等待真机验证结果 |
 | App 内点 🔔 提示不支持 | Android WebView 不支持 PushManager | 用 HTTPS 浏览器访问并开启通知；App 原生推送未做 |
-| 外网 App 无法登录/加载 | APK 默认指向局域网地址 | 用 `VITE_API_BASE=https://couple.ppcat.online` 重新构建；或手机连回局域网/VPN |
+| App 无法登录/加载 | 登录页「服务器地址」填错（默认是作者实例 `https://couple.ppcat.online`） | 在登录页「服务器地址」改成你的实例地址；或构建时用 `VITE_API_BASE` 指定 |
 | APK 包体积变化 | 新增前端资源/权限/插件 | 本轮 9.5 MB（Debug）；sha256 见上 |
 
 ## Phase 5（2026-12-18）更新：手机客户端视觉升级

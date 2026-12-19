@@ -18,16 +18,50 @@ export function setToken(token) {
   }
 }
 
-export const API_BASE = (() => {
+// 服务器地址：Web 端默认同源；原生 App（Capacitor WebView）默认连作者实例的 HTTPS 入口，
+// 并可在登录页「服务器地址」里改成任意自部署地址（localStorage 记忆；构建时可用 VITE_API_BASE 覆盖默认值）。
+const API_BASE_KEY = "couple_api_base";
+
+function normalizeBase(value) {
+  return String(value || "").trim().replace(/\/+$/, "");
+}
+
+function readStoredBase() {
+  try {
+    return normalizeBase(localStorage.getItem(API_BASE_KEY) || "");
+  } catch {
+    return "";
+  }
+}
+
+function computeDefaultBase() {
   const injected = import.meta.env.VITE_API_BASE;
-  if (injected) return String(injected).replace(/\/$/, "");
-  // Capacitor 打包后的 WebView 页面不在 NAS 源上，默认指向局域网地址（构建时可用 VITE_API_BASE 覆盖）
+  if (injected) return normalizeBase(injected);
   const isCapacitor =
     window.location.protocol === "capacitor:" ||
     (window.location.hostname === "localhost" && !window.location.port);
-  if (isCapacitor) return "http://192.168.3.6:8088";
+  if (isCapacitor) return "https://couple.ppcat.online";
   return "";
-})();
+}
+
+let apiBase = readStoredBase() || computeDefaultBase();
+
+export function getApiBase() {
+  return apiBase;
+}
+
+// 传入空串 = 恢复默认地址；返回实际生效的地址
+export function setApiBase(value) {
+  const next = normalizeBase(value);
+  apiBase = next || computeDefaultBase();
+  try {
+    if (next) localStorage.setItem(API_BASE_KEY, next);
+    else localStorage.removeItem(API_BASE_KEY);
+  } catch {
+    /* 忽略隐私模式下的存储失败 */
+  }
+  return apiBase;
+}
 
 export async function api(path, { method = "GET", body, form, auth = true } = {}) {
   const headers = {};
@@ -42,7 +76,7 @@ export async function api(path, { method = "GET", body, form, auth = true } = {}
     headers["Content-Type"] = "application/json";
     payload = JSON.stringify(body);
   }
-  const res = await fetch(API_BASE + path, { method, headers, body: payload });
+  const res = await fetch(apiBase + path, { method, headers, body: payload });
   const text = await res.text();
   let data;
   try {
@@ -61,11 +95,11 @@ export async function api(path, { method = "GET", body, form, auth = true } = {}
 export function mediaUrl(path) {
   const token = getToken();
   const sep = path.includes("?") ? "&" : "?";
-  return `${API_BASE}${path}${sep}token=${encodeURIComponent(token)}`;
+  return `${apiBase}${path}${sep}token=${encodeURIComponent(token)}`;
 }
 
 export function wsUrl() {
-  const base = API_BASE || window.location.origin;
+  const base = apiBase || window.location.origin;
   return `${base.replace(/^http/, "ws")}/ws?token=${encodeURIComponent(getToken())}`;
 }
 
