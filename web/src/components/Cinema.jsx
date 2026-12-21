@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { formatTime, mediaUrl } from "../api.js";
 
 const DANMAKU_TRAVEL_MS = 8000;
@@ -14,6 +14,7 @@ export default function Cinema({
   roomState,
   danmaku,
   clockOffset,
+  netRtt,
   user,
   partner,
   online,
@@ -34,13 +35,26 @@ export default function Cinema({
   const bufferingRef = useRef(false);
   const autoPausedRef = useRef(false);
   const anyBufferingRef = useRef(false);
+  const bufferingSinceRef = useRef(0);
+  const lastSyncUiRef = useRef(0);
+  const lastBufferUiRef = useRef(0);
+  const retryRef = useRef({ count: 0, at: 0, timer: null });
+  const refreshRef = useRef(onRefresh);
+  refreshRef.current = onRefresh;
+  // 诊断信息（同步偏差/延迟/缓冲）直接写 DOM，避免每秒 setState 触发整组件重渲染
+  const statusRef = useRef(null);
+  const syncTextRef = useRef(null);
+  const bufferTextRef = useRef(null);
+  const netRttRef = useRef(netRtt);
+  netRttRef.current = netRtt;
+  const lastDiffRef = useRef(0);
+  const lastAheadRef = useRef(0);
 
   const [muted, setMuted] = useState(true);
   const [danmakuOn, setDanmakuOn] = useState(true);
   const [color, setColor] = useState("#ffffff");
   const [dragging, setDragging] = useState(false);
   const [dragValue, setDragValue] = useState(0);
-  const [syncDiff, setSyncDiff] = useState(0);
   const [buffering, setBuffering] = useState(false);
   const [, bumpBufferTick] = useState(0);
   const [needsGesture, setNeedsGesture] = useState(false);
@@ -71,8 +85,98 @@ export default function Cinema({
     const val = Boolean(next);
     if (bufferingRef.current === val) return;
     bufferingRef.current = val;
+    if (val) bufferingSinceRef.current = Date.now();
+    else bufferingSinceRef.current = 0;
     setBuffering(val);
     if (connected) send({ type: "player:buffer", buffering: val });
+  }
+
+  // 当前已缓冲到播放位置前方多少秒（TimeRanges；MDN: HTMLMediaElement.buffered）
+  function bufferAheadOf(el, at = el?.currentTime || 0) {
+    try {
+      for (let i = 0; i < el.buffered.length; i += 1) {
+        if (el.buffered.start(i) <= at + 0.25 && el.buffered.end(i) >= at) {
+          return el.buffered.end(i) - at;
+        }
+      }
+    } catch {
+      /* 忽略 */
+    }
+    return 0;
+  }
+
+  // 卡顿/中断自愈：保留房间进度，重新 load 后在 metadata 就绪时 seek 回目标位置并继续播放
+  function recoverPlayback(reason) {
+    const el = mediaRef.current;
+    if (!el || !roomState?.mediaId) return;
+    const now = Date.now();
+    const state = retryRef.current;
+    if (now - state.at > 30000) state.count = 0;
+    if (state.count >= 3) {
+      if (now - (state.gaveUp || 0) > 20000) {
+        state.gaveUp = now;
+        showToast("播放中断：请刷新页面，或让房主重新选片");
+      }
+      return;
+    }
+    state.count += 1;
+    state.at = now;
+    showToast(reason === "error" ? "播放中断，正在重连…" : "网络有点慢，正在重新加载…");
+    const target = Math.max(0, computeTargetMs(roomState)) / 1000;
+    clearTimeout(state.timer);
+    state.timer = setTimeout(() => {
+      const v = mediaRef.current;
+      if (!v) return;
+      try {
+        v.load();
+        const seekOnReady = () => {
+          try {
+            v.currentTime = target;
+          } catch {
+            /* 忽略 */
+          }
+          v.removeEventListener("loadedmetadata", seekOnReady);
+        };
+        v.addEventListener("loadedmetadata", seekOnReady);
+        const p = v.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch {
+        /* 忽略 */
+      }
+    }, 500 * state.count);
+  }
+
+  function handleMediaError() {
+    recoverPlayback("error");
+  }
+
+  function updateStatusUi(diffMs, aheadSec) {
+    lastDiffRef.current = diffMs;
+    lastAheadRef.current = aheadSec;
+    if (document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (now - lastSyncUiRef.current < 2000) return;
+    lastSyncUiRef.current = now;
+    // 只在文本/数值真的变化时写 DOM，避免无谓的样式重算
+    const absSync = Math.round(Math.abs(diffMs || 0) / 10) * 10;
+    const rtt = Number.isFinite(netRttRef.current) ? Math.round(netRttRef.current) : null;
+    const syncText = `同步偏差 ${absSync} ms${rtt != null ? ` · 延迟 ${rtt} ms` : ""}`;
+    if (syncTextRef.current && syncTextRef.current.textContent !== syncText) {
+      syncTextRef.current.textContent = syncText;
+    }
+    const aheadText = `缓冲 ${Number(aheadSec || 0).toFixed(1)}s`;
+    if (bufferTextRef.current && bufferTextRef.current.textContent !== aheadText) {
+      bufferTextRef.current.textContent = aheadText;
+    }
+    const st = statusRef.current;
+    if (st) {
+      const nextSync = String(absSync);
+      const nextAhead = Number(aheadSec || 0).toFixed(1);
+      if (st.dataset.syncMs !== nextSync) st.dataset.syncMs = nextSync;
+      if (st.dataset.bufferAhead !== nextAhead) st.dataset.bufferAhead = nextAhead;
+      const nextRtt = rtt != null ? String(rtt) : "";
+      if (st.dataset.rttMs !== nextRtt) st.dataset.rttMs = nextRtt;
+    }
   }
 
   function clearActive() {
@@ -91,15 +195,17 @@ export default function Cinema({
   }
 
   function correctDrift(el, s, baseRate) {
-    // 缓冲感知的追帧：缓冲中/未就绪时不硬跳（避免 seek 后重新拉流越卡越远）；
-    // 小偏差用 ±12%~18% 的轻微变速追，只有偏差超过 3.5s 且已就绪、未在 seek 时才硬对齐。
+    // 缓冲感知的追帧（周期 019 调优）：
+    //  - 仅偏差 >150ms 才微变速，上限 ±12%（比旧版 ±18% 更不突兀）；
+    //  - 落后时先看缓冲余量：前方不足 2.5s 不加速（避免越追越卡）；缓冲中不追帧；
+    //  - 偏差 >3s 且已就绪、缓冲 >0.8s、未在 seek 时才硬对齐；
+    //  - 刚载入正在播放的房间（晚加入/刷新/切媒体，currentTime<0.75s）直接定位当前进度。
     if (!el || el.readyState < 1 || dragging) return;
     const target = computeTargetMs(s);
     const diff = target - el.currentTime * 1000;
-    setSyncDiff(diff);
     if (el.seeking) return;
-    // 刚载入正在播放的房间（晚加入/刷新/刚切媒体）：直接定位到当前进度，
-    // 不从 0 开始用 ±18% 微变速慢慢追（否则晚加入者会落后数秒、十几秒才追上）。
+    const ahead = bufferAheadOf(el);
+    updateStatusUi(diff, ahead);
     if (el.currentTime < 0.75 && Math.abs(diff) > 800) {
       try {
         el.currentTime = Math.max(0, target) / 1000;
@@ -109,16 +215,20 @@ export default function Cinema({
       el.playbackRate = baseRate;
       return;
     }
-    const canHardSeek = el.readyState >= 3 && !bufferingRef.current;
-    if (Math.abs(diff) > 3500 && canHardSeek) {
+    const canHardSeek = el.readyState >= 3 && !bufferingRef.current && ahead > 0.8;
+    if (Math.abs(diff) > 3000 && canHardSeek) {
       try {
         el.currentTime = Math.max(0, target) / 1000;
       } catch {
         /* 忽略 */
       }
       el.playbackRate = baseRate;
-    } else if (Math.abs(diff) > 150 && !bufferingRef.current) {
-      const adjust = Math.max(-0.12, Math.min(0.18, diff / 5000));
+      return;
+    }
+    if (Math.abs(diff) > 150 && !bufferingRef.current) {
+      let adjust = Math.max(-0.12, Math.min(0.12, diff / 6000));
+      // 落后追帧会消耗前方缓冲：余量不足时先不加速（等缓冲追上来）
+      if (diff > 0 && ahead < 2.5) adjust = Math.min(adjust, 0);
       el.playbackRate = baseRate * (1 + adjust);
     } else {
       el.playbackRate = baseRate;
@@ -153,20 +263,30 @@ export default function Cinema({
     }
   }
 
-  // 媒体切换：清空弹幕状态
+  // 媒体切换：清空弹幕状态；新片载入期间先上报「缓冲中」，房主点播放会等双方就绪再真正开播
   useEffect(() => {
     clearActive();
     shownRef.current = new Set();
     seenRef.current = new Set();
     lastVideoMsRef.current = 0;
     setTimeMs(0);
+    lastSyncUiRef.current = 0;
+    updateStatusUi(0, 0);
     setLocalDuration(0);
     setNeedsGesture(false);
     setDragging(false);
     bufferingRef.current = false;
+    bufferingSinceRef.current = 0;
     setBuffering(false);
     autoPausedRef.current = false;
+    clearTimeout(retryRef.current.timer);
+    retryRef.current = { count: 0, at: 0, timer: null };
     if (connected && roomState?.mediaId) send({ type: "player:buffer", buffering: false });
+    const readyTimer = setTimeout(() => {
+      const el = mediaRef.current;
+      if (el && roomState?.mediaId && el.readyState < 3 && !el.error) reportBuffering(true);
+    }, 250);
+    return () => clearTimeout(readyTimer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomState?.mediaId]);
 
@@ -181,6 +301,10 @@ export default function Cinema({
     if (!hasMedia) return undefined;
     const timer = setInterval(() => {
       if (bufferingRef.current && connected) send({ type: "player:buffer", buffering: true });
+      // 缓冲超过 15s 仍没恢复：自动重载流并从房间进度续播（卡死自愈）
+      if (bufferingRef.current && bufferingSinceRef.current && Date.now() - bufferingSinceRef.current > 15000) {
+        recoverPlayback("stall");
+      }
     }, 1500);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -216,6 +340,18 @@ export default function Cinema({
     const el = mediaRef.current;
     if (!el || !roomState?.mediaId) return;
     applyState(el, roomState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roomState, clockOffset]);
+
+  // 回到前台时立即重新对齐（后台标签页的定时器会被浏览器节流，不能等 500ms 轮询）
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const el = mediaRef.current;
+      if (el && roomState?.mediaId) applyState(el, roomState);
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomState, clockOffset]);
 
@@ -263,8 +399,9 @@ export default function Cinema({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [danmaku]);
 
-  // 逐帧循环：时间轴触发弹幕、移动弹幕、刷新时间
+  // 逐帧循环：时间轴触发弹幕、移动弹幕、刷新时间（暂停时停掉 rAF，省电少占主线程）
   useEffect(() => {
+    if (!roomState?.playing) return undefined;
     let raf = 0;
     const tick = () => {
       const el = mediaRef.current;
@@ -296,13 +433,13 @@ export default function Cinema({
           d.el.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
         }
       }
-      setTimeMs((prev) => (Math.abs(prev - videoMs) > 200 ? videoMs : prev));
+      setTimeMs((prev) => (Math.abs(prev - videoMs) > 500 ? videoMs : prev));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [danmaku, danmakuOn, roomState?.mediaId]);
+  }, [danmaku, danmakuOn, roomState?.mediaId, roomState?.playing]);
 
   const onLoadedMetadata = () => {
     const el = mediaRef.current;
@@ -323,8 +460,15 @@ export default function Cinema({
     clearActive();
     shownRef.current = new Set();
     lastVideoMsRef.current = el ? el.currentTime * 1000 : 0;
+    setTimeMs(el ? el.currentTime * 1000 : 0);
     setNeedsGesture(false);
   };
+
+  const handlePlaying = () => {
+    reportBuffering(false);
+    retryRef.current.count = 0;
+  };
+
 
   const togglePlay = () => {
     autoPausedRef.current = false;
@@ -388,21 +532,26 @@ export default function Cinema({
     }
   };
 
-  const chooseMedia = (item) => {
-    if (!isHost) {
-      showToast("只有房主可以选择播放内容");
-      return;
-    }
-    sendCommand("media", {
-      media: {
-        id: item.id,
-        type: item.type,
-        title: item.title,
-        artist: item.artist,
-        durationMs: item.durationMs,
-      },
-    });
-  };
+  const chooseMedia = useCallback(
+    (item) => {
+      if (!isHost) {
+        showToast("只有房主可以选择播放内容");
+        return;
+      }
+      sendCommand("media", {
+        media: {
+          id: item.id,
+          type: item.type,
+          title: item.title,
+          artist: item.artist,
+          durationMs: item.durationMs,
+        },
+      });
+    },
+    [isHost, sendCommand, showToast],
+  );
+  const refreshStable = useCallback(() => refreshRef.current?.(), []);
+  const onPosterError = useCallback((id) => setPosterFailed((prev) => ({ ...prev, [id]: true })), []);
 
   const showTime = dragging ? dragValue : timeMs;
   const maxTime = durationMs || Math.max(1000, showTime);
@@ -433,9 +582,10 @@ export default function Cinema({
                   onEnded={() => setTimeMs(durationMs)}
                   onWaiting={() => reportBuffering(true)}
                   onStalled={() => reportBuffering(true)}
-                  onPlaying={() => reportBuffering(false)}
+                  onPlaying={handlePlaying}
                   onCanPlay={() => reportBuffering(false)}
                   onLoadedData={() => reportBuffering(false)}
+                  onError={handleMediaError}
                 />
               </div>
             ) : (
@@ -452,9 +602,10 @@ export default function Cinema({
                   onEnded={() => setTimeMs(durationMs)}
                   onWaiting={() => reportBuffering(true)}
                   onStalled={() => reportBuffering(true)}
-                  onPlaying={() => reportBuffering(false)}
+                  onPlaying={handlePlaying}
                   onCanPlay={() => reportBuffering(false)}
                   onLoadedData={() => reportBuffering(false)}
+                  onError={handleMediaError}
                 />
                 <div className="danmaku-layer" ref={layerRef} aria-hidden="true" />
                 {(buffering || peerBuffers.length > 0) && (
@@ -544,13 +695,12 @@ export default function Cinema({
         )}
 
         {hasMedia && (
-          <div className="status-line">
+          <div className="status-line" ref={statusRef} data-sync-ms="0" data-buffer-ahead="0">
             <span>
               {isHost ? "你是房主 · 可控制播放与选片" : "跟随房主 · 自动对齐播放进度"}
             </span>
-            <span className="mono">
-              同步偏差 {Math.round(Math.abs(syncDiff))} ms
-            </span>
+            <span className="mono" ref={syncTextRef}>同步偏差 0 ms</span>
+            <span className="mono" ref={bufferTextRef}>缓冲 0.0s</span>
             <span>{partnerOnline ? `${partner?.name || "对方"} 在线` : `${partner?.name || "对方"} 不在线`}</span>
             {currentBitrate > 8000000 && (
               <span className="bitrate-tip">
@@ -594,70 +744,100 @@ export default function Cinema({
         )}
       </section>
 
-      <aside className="library">
-        <div className="library-head">
-          <h2>{kind === "music" ? "音乐库" : "电影库"}</h2>
-          <button type="button" className="btn ghost small" onClick={onRefresh} disabled={mediaState?.loading}>
-            {mediaState?.loading ? "刷新中…" : "刷新"}
-          </button>
-        </div>
-        {mediaState?.error && (
-          <div className="library-error">
-            Jellyfin 暂时不可用：{mediaState.error}
-            <br />
-            媒体下载入库后会自动出现在这里。
-          </div>
-        )}
-        {!mediaState?.loading && !mediaState?.error && items.length === 0 && (
-          <div className="library-empty">
-            <p>媒体库里还没有{kind === "music" ? "音乐" : "电影"}。</p>
-            <p className="muted">
-              去「下载」页添加磁力或种子，下载完成后会自动入库；也可以把文件放进 NAS 的 media 目录并在
-              Jellyfin 中扫描。
-            </p>
-          </div>
-        )}
-        <ul className="media-list">
-          {items.map((item) => {
-            const active = roomState?.mediaId === item.id;
-            const failed = posterFailed[item.id];
-            return (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  className={`media-item ${active ? "active" : ""}`}
-                  onClick={() => chooseMedia(item)}
-                  title={isHost ? "播放这个" : "只有房主可以选择"}
-                >
-                  <div className="poster">
-                    {!failed && item.imageUrl ? (
-                      <img
-                        src={mediaUrl(item.imageUrl)}
-                        alt=""
-                        loading="lazy"
-                        onError={() => setPosterFailed((prev) => ({ ...prev, [item.id]: true }))}
-                      />
-                    ) : (
-                      <span>{(item.title || "?").slice(0, 1)}</span>
-                    )}
-                  </div>
-                  <div className="media-info">
-                    <div className="media-title">{item.title}</div>
-                    <div className="media-sub">
-                      {item.artist ? `${item.artist} · ` : ""}
-                      {formatTime(item.durationMs)}
-                      {Number(item.bitrate) > 0
-                        ? ` · ${(Number(item.bitrate) / 1000000).toFixed(1)} Mbps`
-                        : ""}
-                    </div>
-                  </div>
-                  {active && <span className="now-badge">正在{isMusic ? "听" : "看"}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </aside>
+      <MediaLibrary
+        kind={kind}
+        items={items}
+        activeId={roomState?.mediaId}
+        isHost={isHost}
+        loading={Boolean(mediaState?.loading)}
+        error={mediaState?.error}
+        onRefresh={refreshStable}
+        onChoose={chooseMedia}
+        posterFailed={posterFailed}
+        onPosterError={onPosterError}
+      />
     </div>
   );
 }
+
+// 媒体库列表单独 memo：播放时的同步偏差/时间/缓冲等高频状态变化不会重渲染整个片库
+const MediaLibrary = memo(function MediaLibrary({
+  kind,
+  items,
+  activeId,
+  isHost,
+  loading,
+  error,
+  onRefresh,
+  onChoose,
+  posterFailed,
+  onPosterError,
+}) {
+  const isMusic = kind === "music";
+  return (
+    <aside className="library">
+      <div className="library-head">
+        <h2>{isMusic ? "音乐库" : "电影库"}</h2>
+        <button type="button" className="btn ghost small" onClick={onRefresh} disabled={loading}>
+          {loading ? "刷新中…" : "刷新"}
+        </button>
+      </div>
+      {error && (
+        <div className="library-error">
+          Jellyfin 暂时不可用：{error}
+          <br />
+          媒体下载入库后会自动出现在这里。
+        </div>
+      )}
+      {!loading && !error && items.length === 0 && (
+        <div className="library-empty">
+          <p>媒体库里还没有{isMusic ? "音乐" : "电影"}。</p>
+          <p className="muted">
+            去「下载」页添加磁力或种子，下载完成后会自动入库；也可以把文件放进 NAS 的 media 目录并在
+            Jellyfin 中扫描。
+          </p>
+        </div>
+      )}
+      <ul className="media-list">
+        {items.map((item) => {
+          const active = activeId === item.id;
+          const failed = posterFailed[item.id];
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={`media-item ${active ? "active" : ""}`}
+                onClick={() => onChoose(item)}
+                title={isHost ? "播放这个" : "只有房主可以选择"}
+              >
+                <div className="poster">
+                  {!failed && item.imageUrl ? (
+                    <img
+                      src={mediaUrl(item.imageUrl)}
+                      alt=""
+                      loading="lazy"
+                      onError={() => onPosterError(item.id)}
+                    />
+                  ) : (
+                    <span>{(item.title || "?").slice(0, 1)}</span>
+                  )}
+                </div>
+                <div className="media-info">
+                  <div className="media-title">{item.title}</div>
+                  <div className="media-sub">
+                    {item.artist ? `${item.artist} · ` : ""}
+                    {formatTime(item.durationMs)}
+                    {Number(item.bitrate) > 0
+                      ? ` · ${(Number(item.bitrate) / 1000000).toFixed(1)} Mbps`
+                      : ""}
+                  </div>
+                </div>
+                {active && <span className="now-badge">正在{isMusic ? "听" : "看"}</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+});

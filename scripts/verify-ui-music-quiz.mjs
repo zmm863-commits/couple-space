@@ -30,7 +30,7 @@ async function login(page, name) {
   await page.type('.login-form input[type="text"]', name);
   await page.type('.login-form input[type="password"]', "test1234");
   await page.click('.login-form button[type="submit"]');
-  await page.waitForSelector(".app .topbar", { timeout: 8000 });
+  await page.waitForSelector(".app .topbar", { timeout: 15000 });
   await page.waitForFunction(() => document.querySelector(".pill")?.textContent.includes("已连接"), {
     timeout: 8000,
   });
@@ -93,6 +93,8 @@ try {
   // —— 默契问答 ——
   await clickTab(host, "游戏");
   await clickTab(follower, "游戏");
+  await host.waitForSelector(".game-card .btn", { timeout: 8000 });
+  await follower.waitForSelector(".game-card .btn", { timeout: 8000 });
   await host.evaluate(() => {
     [...document.querySelectorAll(".game-card .btn")].find((b) => b.textContent.includes("开始问答"))?.click();
   });

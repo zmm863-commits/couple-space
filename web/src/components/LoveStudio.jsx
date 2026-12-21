@@ -2,9 +2,9 @@
 // 甜窝同款 · Love Studio（情侣版「剪同款」模板工坊）
 // 选一个模板 → 放入相册里的照片 → 写一句话 → Canvas 生成海报/头像/壁纸 → 保存或发到我们的相册（TA 立即可见）
 // 所有模板与装饰均为本项目 Canvas 自绘（系统字体 + emoji）；无外部素材、无网络字体。
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
 import { api, mediaUrl } from "../api.js";
-import VideoStudio from "./VideoStudio.jsx";
+const VideoStudio = lazy(() => import("./VideoStudio.jsx"));
 
 const SANS = '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 const SERIF = '"Songti SC", "STSong", "Noto Serif SC", Georgia, serif';
@@ -1436,14 +1436,16 @@ export default function LoveStudio({ photos = [], user, partner, togetherDays, t
     return (
       <div className="studio">
         {modeTabs}
-        <VideoStudio
-          photos={photos}
-          user={user}
-          partner={partner}
-          togetherDays={togetherDays}
-          onPublished={onPublished}
-          showToast={showToast}
-        />
+        <Suspense fallback={<div className="tab-loading" role="status">加载中…</div>}>
+          <VideoStudio
+            photos={photos}
+            user={user}
+            partner={partner}
+            togetherDays={togetherDays}
+            onPublished={onPublished}
+            showToast={showToast}
+          />
+        </Suspense>
       </div>
     );
   }

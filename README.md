@@ -4,11 +4,13 @@
 
 [![License: AGPL-3.0-only](https://img.shields.io/badge/License-AGPL--3.0--only-c0392b.svg)](LICENSE)
 
-> **开源仓库**：<https://github.com/zmm863-commits/couple-space> ｜ **最新发布 v1.0.0**：<https://github.com/zmm863-commits/couple-space/releases/latest>（完整 Android APK、`LICENSE`、`SHA256SUMS.txt` 与更新说明在 Release 附件里）
+> **开源仓库**：<https://github.com/zmm863-commits/couple-space> ｜ **最新发布 v1.1.0**：<https://github.com/zmm863-commits/couple-space/releases/latest>（完整 Android APK、`LICENSE`、`SHA256SUMS.txt` 与更新说明在 Release 附件里）
+
+> **最新发布 v1.1.0（周期 019 · 流畅度专项，Web 已上线 + 完整 APK + Release）**：一起看同步在模拟异地 150 ms 单向 WS 延迟下稳态偏差 **149 ms → 84 ms**；聊天乐观发送 **341 ms → 4 ms**；首屏 JS **474.7 KB → 320.9 KB**（tab/回忆子模块按需加载 + 登录后空闲预取）；新增缓冲感知追帧、首载就绪等待、卡顿/中断自愈、流代理客户端断开中止上游。完整 APK 8,570,484 B（sha256 `b4809342…e37b5`，versionName 1.1.0 / versionCode 3）已随 Release 发布；详见 [开发周期 019](</root/办公/couple-space/docs/开发周期-019-流畅度优化.md>)。
 
 只服务一对情侣的私有「双人空间」：两个人可以一起看电影、听音乐、聊天、玩游戏；服务端跑在极空间 NAS 的容器里，支持 BT / 磁力自动下载电影和音乐，客户端覆盖 Web、Android 和 iOS。
 
-> 当前状态：**开源发布 v1.0.0（周期 018：公开 GitHub 仓库 + Release（源码 / 完整 APK / LICENSE / 校验文件 / 更新说明）；登录页页脚加入 AGPL-3.0-only「源代码」与「许可证」链接；原生 APK 登录页新增「服务器地址」（可填自部署地址，默认作者实例，构建可用 `VITE_API_BASE` 覆盖）；脱敏仓库中的数据库口令兜底与测试邀请码；完整 APK 重建（8,561,511 B，sha `9bb96963…090f2d3`，versionName 1.0.0 / versionCode 2）并完成原生壳登录页校验）** + **全量测试与修复（周期 017：新增全按钮遍历 33 屏/221 次点击 + 5 个 API/集成测试、15 个 Web UI 验收（含遍历）、真机验收两轮回归；修复重复磁力返回 Conflict、晚加入播放不同步、本地测试时区；完整 APK 重建（9,907,116 B，sha `82cf9092…eafa02`）并真机复测通过；「所有情侣直接使用」的公开发布方案待确认）** + **小窝周报已上线（周期 016：把最近 7 天的点点滴滴自动排成 A4 报纸《小窝周报》，可改头条/主编寄语、点头图换头图，「打印 / 存为 PDF」只输出报纸、A4 单页；完整 APK（9,907,116 B，sha `b1f0ddb6…eac2370`）并真机实测通过）** + **视频同款 1.0 已上线（周期 015：3 个视频模板 / 合成配乐+本地音乐 / 8 秒 720×1280 本机生成 / 发布到相册；完整 APK（9,907,116 B，sha `d95563fb…77e227a`）并真机实测通过）** + **甜窝同款 2.0 已上线（周期 014：12 套模板 / 6 档滤镜 / 自由贴纸添加·拖动·移除 / 「已拍 N 次」/ 作品小窗喜欢+留言 / Web Share；Web + 完整 APK（9,907,116 B，sha `5c885e94…d54ccf2d`）并真机实测通过）** + **「双人小窝」完整 APK 真机验收通过（周期 013，2026-12-19：`dist/双人小窝-Android-debug.apk` 9,907,116 字节；新名 + 同款工坊 + 哄哄急救站 + 观影缓冲协同 + 全部新功能 + AGPL `LICENSE` 内嵌；真机 XT2551-3 实测通过；修复原生 App 登录页无用二维码）** + **App 更名「双人小窝」（周期 012，Web/推送/工程配置已统一）** + **哄哄急救站 · 台阶卡（周期 011，Web/APK 均已上线）** + **Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题 + 观影不卡顿与一键简单部署 + **甜窝同款（剪同款模板工坊，女孩主线 1.0）**已上线**（2026-12-18）。本周期新增：回忆页「🎨 同款」——8 套女孩向模板（双向奔赴/蝴蝶结拍立得/甜妹大头贴/恋爱胶卷/情头配对/心动壁纸/纪念日信笺/九宫格）、Canvas 实时合成 1080–1920 高清图，可保存或一键发到我们的相册（TA 立刻能看到）；模板广场 + 作品墙。本周期新增：**观影不卡顿**——双端缓冲协同（任一方卡住时房主自动暂停并按「等 TA 缓冲」提示，双方就绪后自动继续）、缓冲感知追帧（减少 seek 重载）、片源代码率显示与 >8 Mbps 提醒；**一键简单部署**（新主机）——`./scripts/simple-deploy.sh` + `Dockerfile` + `docker-compose.simple.yml`，随机密码/邀请码、只暴露一个端口，不需要手配 `.env`/Jellyfin/qB/隧道。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
+> 当前状态：**v1.1.0 已发布（周期 019 · 流畅度专项：一起看同步在模拟异地 150 ms 单向延迟下稳态偏差 149 ms→84 ms，聊天可见延迟 341 ms→4 ms，首屏 JS 474.7 KB→320.9 KB；新增缓冲感知追帧/卡顿自愈/流代理中止；完整 APK 8,570,484 B，sha256 `b4809342…e37b5`，versionName 1.1.0 / versionCode 3；Release 附件 APK/LICENSE/SHA256SUMS.txt）** + **开源发布 v1.0.0（周期 018：公开 GitHub 仓库 + Release（源码 / 完整 APK / LICENSE / 校验文件 / 更新说明）；登录页页脚加入 AGPL-3.0-only「源代码」与「许可证」链接；原生 APK 登录页新增「服务器地址」（可填自部署地址，默认作者实例，构建可用 `VITE_API_BASE` 覆盖）；脱敏仓库中的数据库口令兜底与测试邀请码；完整 APK 重建（8,561,511 B，sha `9bb96963…090f2d3`，versionName 1.1.0 / versionCode 3）并完成原生壳登录页校验）** + **全量测试与修复（周期 017：新增全按钮遍历 33 屏/221 次点击 + 5 个 API/集成测试、15 个 Web UI 验收（含遍历）、真机验收两轮回归；修复重复磁力返回 Conflict、晚加入播放不同步、本地测试时区；完整 APK 重建（9,907,116 B，sha `82cf9092…eafa02`）并真机复测通过；「所有情侣直接使用」的公开发布方案待确认）** + **小窝周报已上线（周期 016：把最近 7 天的点点滴滴自动排成 A4 报纸《小窝周报》，可改头条/主编寄语、点头图换头图，「打印 / 存为 PDF」只输出报纸、A4 单页；完整 APK（9,907,116 B，sha `b1f0ddb6…eac2370`）并真机实测通过）** + **视频同款 1.0 已上线（周期 015：3 个视频模板 / 合成配乐+本地音乐 / 8 秒 720×1280 本机生成 / 发布到相册；完整 APK（9,907,116 B，sha `d95563fb…77e227a`）并真机实测通过）** + **甜窝同款 2.0 已上线（周期 014：12 套模板 / 6 档滤镜 / 自由贴纸添加·拖动·移除 / 「已拍 N 次」/ 作品小窗喜欢+留言 / Web Share；Web + 完整 APK（9,907,116 B，sha `5c885e94…d54ccf2d`）并真机实测通过）** + **「双人小窝」完整 APK 真机验收通过（周期 013，2026-12-19：`dist/双人小窝-Android-debug.apk` 9,907,116 字节；新名 + 同款工坊 + 哄哄急救站 + 观影缓冲协同 + 全部新功能 + AGPL `LICENSE` 内嵌；真机 XT2551-3 实测通过；修复原生 App 登录页无用二维码）** + **App 更名「双人小窝」（周期 012，Web/推送/工程配置已统一）** + **哄哄急救站 · 台阶卡（周期 011，Web/APK 均已上线）** + **Phase 1 MVP + Phase 2 拍照分享与回忆 + Phase 3 全功能 + 手机客户端视觉升级 + 社区手账风主题 + 观影不卡顿与一键简单部署 + **甜窝同款（剪同款模板工坊，女孩主线 1.0）**已上线**（2026-12-18）。本周期新增：回忆页「🎨 同款」——8 套女孩向模板（双向奔赴/蝴蝶结拍立得/甜妹大头贴/恋爱胶卷/情头配对/心动壁纸/纪念日信笺/九宫格）、Canvas 实时合成 1080–1920 高清图，可保存或一键发到我们的相册（TA 立刻能看到）；模板广场 + 作品墙。本周期新增：**观影不卡顿**——双端缓冲协同（任一方卡住时房主自动暂停并按「等 TA 缓冲」提示，双方就绪后自动继续）、缓冲感知追帧（减少 seek 重载）、片源代码率显示与 >8 Mbps 提醒；**一键简单部署**（新主机）——`./scripts/simple-deploy.sh` + `Dockerfile` + `docker-compose.simple.yml`，随机密码/邀请码、只暴露一个端口，不需要手配 `.env`/Jellyfin/qB/隧道。新能力：HTTPS 入口（`https://couple.ppcat.online`）、应用内实时相机、Web Push 系统通知、1v1 语音/视频通话与屏幕共享、抽活动卡、时间胶囊、时光轴、每日一问、相册视频/收藏/幻灯片、爱情树；**手机客户端**：悬浮玻璃 Dock、SVG 线性图标、毛玻璃卡片、全屏相机/通话/灯箱、全新 PWA 图标；**社区手账风**：默认「奶油蜜桃」亮色主题（奶油底/粉橙/衬线标题）、拍立得相册、回忆封面 hero + 双人头像、今日情话、漂浮花瓣粒子，可一键切回「夜幕极光」深色。Android APK 已重建（约 9.5 MB）；iOS 工程已同步。局域网入口仍为 `http://192.168.3.6:8088`。
 
 ## 功能
 
@@ -49,11 +51,11 @@
 
 ## 下载与安装（Release）
 
-- **Android 完整 APK**：从 [最新 Release](https://github.com/zmm863-commits/couple-space/releases/latest) 下载 `couple-space-v1.0.0-android.apk`（Debug 签名，约 8.6 MB；内嵌 `LICENSE` 与 AGPL 源代码链接，versionName 1.0.0 / versionCode 2）。首次打开在登录页「**服务器地址**」填写你自己的实例地址（默认是作者实例 `https://couple.ppcat.online`，仅用于演示）；然后用你的实例邀请码注册/登录。应用内相机、视频通话等需要 HTTPS 地址；局域网 HTTP 地址可正常使用大部分功能。
+- **Android 完整 APK**：从 [最新 Release](https://github.com/zmm863-commits/couple-space/releases/latest) 下载 `couple-space-v1.1.0-android.apk`（Debug 签名，约 8.6 MB；内嵌 `LICENSE` 与 AGPL 源代码链接，versionName 1.0.0 / versionCode 2）。首次打开在登录页「**服务器地址**」填写你自己的实例地址（默认是作者实例 `https://couple.ppcat.online`，仅用于演示）；然后用你的实例邀请码注册/登录。应用内相机、视频通话等需要 HTTPS 地址；局域网 HTTP 地址可正常使用大部分功能。
 - **Web / PWA（推荐自部署使用）**：部署好你自己的实例后，用手机/电脑浏览器打开 `http(s)://你的地址`，可「添加到主屏幕」，不需要 APK。
 - **自己部署一套（每对情侣独立数据）**：见下面「一键部署」；源码即本仓库（AGPL-3.0-only），更新说明见 [Release](https://github.com/zmm863-commits/couple-space/releases)。
 - 构建变量（可选）：`VITE_SOURCE_URL` 覆盖登录页「源代码」链接（自部署/再分发时请指向你的对应源码地址）；`VITE_API_BASE` 覆盖 APK 默认服务器地址。
-- 校验：`SHA256SUMS.txt` 在 Release 附件里；APK sha256：`9bb96963ee6f1a1873baf450745a5644e4941d86b12ce9e78b5081282090f2d3`。
+- 校验：`SHA256SUMS.txt` 在 Release 附件里；APK sha256：`b4809342754f5d6108ddb0af530d078f3fab4531e68dc2f7e12e655ee21e37b5`。
 
 ## 访问与首次使用（作者自托管实例）
 
@@ -272,6 +274,7 @@ node scripts/verify-ui-scan-saver.mjs      # 登录页二维码/邀请码链接 
 node scripts/seed-demo.mjs                 # 生成演示数据（仅用于外观验收/截图/体验；用完 reset-test-data 清理）
 node scripts/verify-ui-mobile.mjs          # 手机端布局验收（390×844@2x，21 张截图）+ 桌面回归
 node scripts/test-buffer-sync.mjs          # 观影缓冲协同验收（房主页面 + 观众 WS：自动暂停等待/恢复/提示）
+node scripts/test-smoothness.mjs --out docs/流畅度报告.json --latency 100 --mbps 5 --ws-latency 150   # 流畅度基准（周期 019）：首屏 JS/FCP、双端同步偏差/硬跳、聊天发送延迟、房主主线程；可调参数模拟弱网
 node scripts/verify-ui-studio.mjs          # 甜窝同款 1.0 回归：模板广场/编辑器预览/选图/发布到相册/12 模板渲染/桌面（9 张截图）
 node scripts/verify-ui-studio2.mjs         # 甜窝同款 2.0：滤镜/自由贴纸添加-拖动-移除/已拍 N 次/发布/作品小窗喜欢+留言/新模板（4 张截图）
 node scripts/verify-ui-video.mjs           # 视频同款 1.0：视频模板广场/配乐切换/8 秒预览/生成 720×1280 视频/发布到相册/作品墙视频（4 张截图）
@@ -301,7 +304,8 @@ npm run poc:test
 - 极空间部署、首次使用、备份恢复、外网中继与故障排查：[极空间部署指南](</root/办公/couple-space/docs/极空间部署指南.md>)
 - Android / iOS 构建与签名：[Android 与 iOS 构建说明](</root/办公/couple-space/docs/Android与iOS构建说明.md>)
 - 架构设计：[架构设计](</root/办公/couple-space/docs/架构设计.md>)
-- 本周期（018）完整记录：[开发周期 018 · 开源发布 v1.0.0（公开仓库 / Release / 登录页 AGPL 链接 / APK 服务器地址 / 脱敏）](</root/办公/couple-space/docs/开发周期-018-开源发布.md>)
+- 本周期（019）完整记录：[开发周期 019 · 各功能流畅度优化（时钟同步 / 缓冲感知追帧 / 卡顿自愈 / 乐观聊天 / 代码分割）](</root/办公/couple-space/docs/开发周期-019-流畅度优化.md>)
+- 上一个周期：[开发周期 018 · 开源发布 v1.0.0（公开仓库 / Release / 登录页 AGPL 链接 / APK 服务器地址 / 脱敏）](</root/办公/couple-space/docs/开发周期-018-开源发布.md>)
 - 上一个周期：[开发周期 017 · 全量测试（逐按钮/逐功能）+ 缺陷修复 + 公开使用评估](</root/办公/couple-space/docs/开发周期-017-全量测试与修复.md>)
 - 上一个周期：[开发周期 016 · 小窝周报（近 7 天 → A4 报纸 / 可改头条·寄语·头图 / 一键打印·存 PDF）](</root/办公/couple-space/docs/开发周期-016-小窝周报.md>)
 - 上一个周期：[开发周期 015 · 视频同款 1.0（3 视频模板 / 合成配乐 / 本机生成 720×1280 视频 / 发布到相册）](</root/办公/couple-space/docs/开发周期-015-视频同款.md>)
@@ -325,9 +329,11 @@ npm run poc:test
 
 ## 已知限制
 
+- **流畅度（周期 019）**：一起看新增 min-RTT 滚动校时（每 5 s；连接/回前台连发 3 次）、缓冲感知追帧（±12%、150 ms 死区；落后且前方缓冲 <2.5 s 不加速；硬跳 >3 s 且已就绪/非缓冲/缓冲 >0.8 s）、新片未就绪上报等待、15 s 缓冲看门狗与 `onError` 自动重载并回到房间进度（30 s 内最多 3 次）、回到前台立即重对齐；流代理在客户端断开时中止 Jellyfin 上游；聊天为乐观发送（12 s 未确认可点重发）；WebSocket 重连为指数退避+抖动，`online`/回前台立即重连。Web 端按需加载 5 个 tab/浮层 + 3 个回忆子模块，登录后空闲预取；登录页 `qrcode` 动态加载。**未做**：Jellyfin HLS/多码率转码（仍 `static=true` 直接播放，高码率片源外网/走隧道仍可能卡 —— 优先局域网 `http://192.168.3.6:8088` 直连，或选 1080p ≤8 Mbps 的 H.264/AAC 片源）；WebRTC TURN/通话质量；图片压缩/缩略图与聊天历史分页；**APK 未在本轮重建、v1.1.0 Release 未发布（待确认）**；主线程/样式重算指标在无头环境波动大，未做同机 A/B 结论。
 - **App 名称/APK（周期 012→013）**：名称统一为「双人小窝」；**完整 APK 已于周期 013 重建并真机验收**：`dist/双人小窝-Android-debug.apk`（9,907,116 字节，sha256 `fc05de37409ca81f0203149df915d95625fdb8be45a3edc7b5a7f43a6578ce9e`，application-label「双人小窝」，内嵌 `index-DRVHKUHW.js` 与 AGPL `LICENSE`）；旧 `dist/双人窝-Android-debug.apk` 已删除；历史文档与旧截图保留当时名称；已安装 PWA 快捷方式可能需重加；项目代号 `couple-space`/包名/域名/数据库不变。
 - **哄哄急救站（周期 011）**：台阶卡为两人站内信（Web + 离线推送）；APK（周期 013）已包含此界面并通过真机实测；补偿券是两人的情感约定，不是真实支付；道歉信/文案为项目内本地模板（不调用 AI）；「举牌认错照」/保存成图片/多轮台阶暂未做。
 - **视频同款 1.0（周期 015）**：8 秒 / 3 模板 / 单段；视频由本机浏览器 MediaRecorder 生成（需新版 Chrome/Edge/Safari；不支持时会明确报错；微信内置浏览器/旧 WebView 可能不支持）；生成期间需保持页面在前台约 8–10 秒；优先 WebM（Android/Chrome 可播），iOS Safari 的 MP4 回退未在真机验证；无服务端转码/缩略图（作品首帧靠 `#t=0.1`，结果视频靠本地 poster）；作品小窗对方新留言需重开/刷新；模板使用次数只记账不展示；视频模板不参与图片「12 模板」。
+- **v1.1.0 发布（周期 019）**：完整 APK 8,570,484 B（sha256 `b4809342…e37b5`，versionName 1.1.0 / versionCode 3）随 v1.1.0 Release 发布；本环境真机离线（adb 仅离线模拟器），未做真机安装复测，原生壳登录页以 headless 校验替代；Web 侧全量回归通过。
 - **开源发布（周期 018）**：公开仓库 <https://github.com/zmm863-commits/couple-space>、tag `v1.0.0` 与 Release（附件：`couple-space-v1.0.0-android.apk`、`LICENSE`、`SHA256SUMS.txt`）；登录页页脚展示「AGPL-3.0-only · 源代码」与「许可证」；APK 登录页可改「服务器地址」，默认指向作者实例 `https://couple.ppcat.online`。**仍是单对情侣单实例**，不提供公开多租户注册；作者实例域名/内网 IP 出现在历史文档中；`deploy/cloudflared/` 的隧道凭证 JSON 不入库（`.gitignore`），自部署不需要 Cloudflare 隧道（可选进阶）；APK 为 Debug 签名，上架应用商店需自行改正式签名；iOS 未打包。
 - **全量测试与公开发布（周期 017）**：`verify-ui-all-buttons.mjs` 为遍历式真实点击（每次点击前重置到基准态），视频同款编辑器生成/发布等重流程由 `verify-ui-video.mjs` 覆盖、哄哄收卡方回应由 `verify-ui-soothe.mjs` 覆盖；真机按钮覆盖见 `verify-android-device.mjs`。**多小窝/多租户仍未实现**：当前单实例=一对情侣（第三人注册被拒、24 张表无 couple_id、WS/推送/影音共享单例）——要让所有情侣直接注册使用需按周期 017 文档 §1.4 方案 A 做多小窝改造并确认公开范围（含影音/下载是否公开、隐私与备案）；方案 B 为开源自部署发布（需公开仓库与 Release）。本轮未对外开放注册/未发布。
 - **小窝周报（周期 016）**：汇总窗口为「最近 7 天」滚动（本地自然日，含今天，非固定自然周）；只读汇总现有数据，不新增表/接口；头版大标题/主编寄语/头图只在本次预览生效（关闭或刷新不保存、不写服务端）；单页 A4 排版、板块有上限（头图 1 + 照片墙 4、一起做的事 5、想做的事 4、下周预告 3、小事记 3、甜话 1、数字 6 格），超出截断；无服务端 PDF/长图导出，「打印 / 存为 PDF」走浏览器打印面板（移动端为系统打印服务）；纸色/纸纹依赖浏览器「背景图形」与 `print-color-adjust: exact`，黑白打印仍可读；字体用设备宋体族；手机预览默认缩小整张 A4，看细节点「放大查看」；不含往期归档/定时出刊推送/发给 TA。

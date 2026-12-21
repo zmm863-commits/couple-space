@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { useEffect, useState } from "react";
-import QRCode from "qrcode";
 import { api, getApiBase, setApiBase } from "../api.js";
 import { Petals } from "./Decor.jsx";
 import { isNativeApp } from "../photo.js";
@@ -60,12 +59,17 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
     const url = new URL(window.location.origin + window.location.pathname);
     if (mode === "register" && inviteCode.trim()) url.searchParams.set("invite", inviteCode.trim());
     setQrTarget(url.toString());
-    QRCode.toDataURL(url.toString(), {
-      width: 240,
-      margin: 1,
-      errorCorrectionLevel: "M",
-      color: { dark: "#0b0f17", light: "#ffffff" },
-    })
+    if (native) return undefined; // 原生壳不展示扫码卡，无需加载 qrcode
+    // qrcode 体积较大：动态加载，避免阻塞首屏
+    import("qrcode")
+      .then((mod) =>
+        (mod.default || mod).toDataURL(url.toString(), {
+          width: 240,
+          margin: 1,
+          errorCorrectionLevel: "M",
+          color: { dark: "#0b0f17", light: "#ffffff" },
+        }),
+      )
       .then((dataUrl) => {
         if (active) setQrDataUrl(dataUrl);
       })
@@ -75,7 +79,8 @@ export default function Login({ onLogin, theme = "sweet", onToggleTheme }) {
     return () => {
       active = false;
     };
-  }, [mode, inviteCode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, inviteCode, native]);
 
   const submit = async (event) => {
     event.preventDefault();

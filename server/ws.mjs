@@ -331,6 +331,7 @@ async function handleChatSend(client, msg) {
     "insert into messages(author_id, kind, text, attachment) values($1,$2,$3,$4) returning id, created_at",
     [userId, kind, text || null, attachment],
   );
+  const clientId = typeof msg.clientId === "string" ? msg.clientId.slice(0, 48) : null;
   const message = {
     id: r.rows[0].id,
     authorId: userId,
@@ -339,6 +340,7 @@ async function handleChatSend(client, msg) {
     text: text || null,
     attachment,
     createdAt: r.rows[0].created_at,
+    ...(clientId ? { clientId } : {}),
   };
   broadcast({ type: "chat:new", message });
   try {

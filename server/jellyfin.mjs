@@ -238,8 +238,18 @@ export async function streamMedia(id, req, res) {
     : `${config.jellyfin.url}/Videos/${encodeURIComponent(id)}/stream`;
   const headers = { ...authHeaders() };
   if (req.headers.range) headers.Range = req.headers.range;
+  // 客户端拖动/切换/断开时立即中止上游请求，避免继续占用 NAS 带宽与 Jellyfin 连接
+  const upstreamController = new AbortController();
+  const abortUpstream = () => {
+    try {
+      upstreamController.abort();
+    } catch {
+      /* 忽略 */
+    }
+  };
+  res.on("close", abortUpstream);
   // static=true 表示尽量直接输出原文件（Direct Play），不做转码
-  const upstream = await fetch(`${base}?static=true`, { headers });
+  const upstream = await fetch(`${base}?static=true`, { headers, signal: upstreamController.signal });
   if (!upstream.ok && upstream.status !== 206) {
     res.status(upstream.status === 404 ? 404 : 502).json({
       error: `Jellyfin 流请求失败（${upstream.status}）。请确认文件编码为浏览器可直出的格式（H.264/AAC 的 MP4、MP3 等）。`,
@@ -259,7 +269,19 @@ export async function streamMedia(id, req, res) {
   }
   res.writeHead(upstream.status, outHeaders);
   if (upstream.body) {
-    Readable.fromWeb(upstream.body).pipe(res);
+    const bodyStream = Readable.fromWeb(upstream.body);
+    bodyStream.on("error", () => {
+      try {
+        res.destroy();
+      } catch {
+        /* 忽略 */
+      }
+    });
+    res.on("close", () => {
+      bodyStream.destroy();
+      abortUpstream();
+    });
+    bodyStream.pipe(res);
   } else {
     res.end();
   }
@@ -281,6 +303,8 @@ export async function proxyImage(id, req, res) {
   res.setHeader("Content-Type", upstream.headers.get("content-type") || "image/jpeg");
   res.setHeader("Cache-Control", "public, max-age=86400");
   const buf = Buffer.from(await upstream.arrayBuffer());
+  // 海报/封面可被浏览器私有缓存，切换 tab 不重复回源 Jellyfin
+  res.setHeader("Cache-Control", "private, max-age=3600");
   res.end(buf);
 }
 

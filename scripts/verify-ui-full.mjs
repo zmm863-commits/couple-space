@@ -157,6 +157,8 @@ try {
   // 五子棋
   await clickTab(host, "游戏");
   await clickTab(follower, "游戏");
+  await host.waitForSelector(".game-card .btn", { timeout: 8000 });
+  await follower.waitForSelector(".game-card .btn", { timeout: 8000 });
   await host.evaluate(() => {
     [...document.querySelectorAll(".game-card .btn")].find((b) => b.textContent.includes("开始对局"))?.click();
   });

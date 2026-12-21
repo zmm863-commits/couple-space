@@ -1,18 +1,20 @@
 {
   "base": "http://127.0.0.1:3100",
-  "finishedAt": "2026-12-18T20:14:03.078Z",
-  "durationSec": 663,
+  "finishedAt": "2026-12-20T03:45:04.683Z",
+  "durationSec": 669,
   "screens": [
     {
       "screen": "login",
-      "clicked": 4,
+      "clicked": 6,
       "disabled": 0,
       "error": 0,
       "controls": [
         "✓ 切换主题",
         "✓ 登录",
         "✓ 创建账号",
-        "✓ 进入双人小窝"
+        "✓ 进入双人小窝",
+        "✓ AGPL-3.0-only · 源代码",
+        "✓ 许可证"
       ]
     },
     {
@@ -28,7 +30,7 @@
     },
     {
       "screen": "cinema",
-      "clicked": 14,
+      "clicked": 15,
       "disabled": 0,
       "error": 0,
       "controls": [
@@ -43,6 +45,7 @@
         "✓ 颜色 #86efac",
         "✓ 发送",
         "✓ 刷新",
+        "✓ 播放这个",
         "✓ 播放这个",
         "✓ 播放这个",
         "✓ 播放这个"
@@ -62,12 +65,11 @@
     },
     {
       "screen": "chat",
-      "clicked": 6,
+      "clicked": 5,
       "disabled": 0,
       "error": 0,
       "controls": [
         "✓ 🧸她生气了？先别讲道理写张认错信 + 补偿券，递一张台阶卡给她哄哄急救站 →",
-        "✓ ",
         "✓ 拍照发送",
         "✓ 从相册选图片发送",
         "✓ 录一段语音",
@@ -99,21 +101,21 @@
         "✓ ★ 收藏",
         "✓ 切换为网格视图",
         "✓ 切换为拍立得视图",
-        "✓ ▶一起拍的两秒小片段小红 · 12月18日 20:02☆",
+        "✓ ▶一起拍的两秒小片段小红 · 12月20日 03:33☆",
         "✓ 收藏",
-        "✓ ▶一起拍的两秒小片段小红 · 12月18日 20:02★",
+        "✓ ▶一起拍的两秒小片段小红 · 12月20日 03:33★",
         "✓ 取消收藏",
-        "✓ 巷子口那家常去的店小红 · 12月18日 20:02☆",
+        "✓ 巷子口那家常去的店小红 · 12月20日 03:33☆",
         "✓ 收藏",
-        "✓ 巷子口那家常去的店小红 · 12月18日 20:02★",
-        "✓ 周末一起做的早餐小明 · 12月18日 20:02☆",
-        "✓ 海边捡到的贝壳小红 · 12月18日 20:02★",
+        "✓ 巷子口那家常去的店小红 · 12月20日 03:33★",
+        "✓ 周末一起做的早餐小明 · 12月20日 03:33☆",
+        "✓ 海边捡到的贝壳小红 · 12月20日 03:33★",
         "✓ 取消收藏",
-        "✓ 海边捡到的贝壳小红 · 12月18日 20:02☆",
+        "✓ 海边捡到的贝壳小红 · 12月20日 03:33☆",
         "✓ 收藏",
-        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02★",
+        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月20日 03:33★",
         "✓ 取消收藏",
-        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02☆"
+        "✓ 窗外的晚霞，像不像你喜欢的颜色？小明 · 12月20日 03:33☆"
       ]
     },
     {
@@ -148,7 +150,7 @@
         "✓ 保存原图",
         "✓ ☆ 收藏",
         "✓ ★ 已收藏",
-        "✓ 删除 → 照片已删除",
+        "✓ 删除",
         "✓ 关闭",
         "✓ ◀ 上一张",
         "✓ ▶ 播放幻灯片",
@@ -432,12 +434,13 @@
     },
     {
       "screen": "downloads",
-      "clicked": 3,
+      "clicked": 4,
       "disabled": 0,
       "error": 0,
       "controls": [
         "✓ 添加磁力 / 种子地址 → 请填写磁力链接或种子地址",
         "✓ 上传 .torrent 文件",
+        "✓ 移除 → 任务已移除",
         "✓ 添加规则 → 请填写规则名称和 RSS 地址"
       ]
     },
@@ -547,6 +550,22 @@
       "label": "进入双人小窝",
       "action": "clicked",
       "note": "表单提交已覆盖（空/错误邀请码/满员）"
+    },
+    {
+      "screen": "login",
+      "tag": "a",
+      "cls": "",
+      "label": "AGPL-3.0-only · 源代码",
+      "action": "clicked",
+      "note": "已点击"
+    },
+    {
+      "screen": "login",
+      "tag": "a",
+      "cls": "",
+      "label": "许可证",
+      "action": "clicked",
+      "note": "已点击"
     },
     {
       "screen": "topbar",
@@ -741,6 +760,18 @@
       "atLogin": false
     },
     {
+      "screen": "cinema",
+      "tag": "button",
+      "cls": "media-item",
+      "label": "播放这个",
+      "action": "clicked",
+      "toast": "",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
       "screen": "music",
       "tag": "button",
       "cls": "btn.primary",
@@ -801,18 +832,6 @@
         ".studio-modal",
         ".soothe-modal"
       ],
-      "atLogin": false
-    },
-    {
-      "screen": "chat",
-      "tag": "a",
-      "cls": "",
-      "label": "",
-      "action": "clicked",
-      "toast": "",
-      "printCalls": 0,
-      "shareCalls": 0,
-      "overlays": [],
       "atLogin": false
     },
     {
@@ -943,7 +962,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "▶一起拍的两秒小片段小红 · 12月18日 20:02☆",
+      "label": "▶一起拍的两秒小片段小红 · 12月20日 03:33☆",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -969,7 +988,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "▶一起拍的两秒小片段小红 · 12月18日 20:02★",
+      "label": "▶一起拍的两秒小片段小红 · 12月20日 03:33★",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -995,7 +1014,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "巷子口那家常去的店小红 · 12月18日 20:02☆",
+      "label": "巷子口那家常去的店小红 · 12月20日 03:33☆",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1021,7 +1040,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "巷子口那家常去的店小红 · 12月18日 20:02★",
+      "label": "巷子口那家常去的店小红 · 12月20日 03:33★",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1035,7 +1054,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "周末一起做的早餐小明 · 12月18日 20:02☆",
+      "label": "周末一起做的早餐小明 · 12月20日 03:33☆",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1049,7 +1068,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "海边捡到的贝壳小红 · 12月18日 20:02★",
+      "label": "海边捡到的贝壳小红 · 12月20日 03:33★",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1075,7 +1094,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "海边捡到的贝壳小红 · 12月18日 20:02☆",
+      "label": "海边捡到的贝壳小红 · 12月20日 03:33☆",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1101,7 +1120,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02★",
+      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月20日 03:33★",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1127,7 +1146,7 @@
       "screen": "memories-photos",
       "tag": "div",
       "cls": "photo-card",
-      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月18日 20:02☆",
+      "label": "窗外的晚霞，像不像你喜欢的颜色？小明 · 12月20日 03:33☆",
       "action": "clicked",
       "toast": "",
       "printCalls": 0,
@@ -1237,10 +1256,12 @@
       "cls": "btn.small",
       "label": "删除",
       "action": "clicked",
-      "toast": "照片已删除",
+      "toast": "",
       "printCalls": 0,
       "shareCalls": 0,
-      "overlays": [],
+      "overlays": [
+        ".lightbox"
+      ],
       "atLogin": false
     },
     {
@@ -3146,6 +3167,18 @@
     {
       "screen": "downloads",
       "tag": "button",
+      "cls": "btn.ghost.small",
+      "label": "移除",
+      "action": "clicked",
+      "toast": "任务已移除",
+      "printCalls": 0,
+      "shareCalls": 0,
+      "overlays": [],
+      "atLogin": false
+    },
+    {
+      "screen": "downloads",
+      "tag": "button",
       "cls": "btn.primary",
       "label": "添加规则",
       "action": "clicked",
@@ -3355,7 +3388,9 @@
         "切换主题",
         "登录",
         "创建账号",
-        "进入双人小窝"
+        "进入双人小窝",
+        "AGPL-3.0-only · 源代码",
+        "许可证"
       ]
     },
     "topbar": {
@@ -3371,8 +3406,8 @@
     },
     "chatFlows": {
       "initial": {
-        "texts": 5,
-        "images": 1,
+        "texts": 0,
+        "images": 0,
         "audios": 0
       },
       "textSent": true,
@@ -3400,7 +3435,7 @@
     },
     "wishFlow": {
       "added": true,
-      "doneText": "全按钮遍历小愿望小明 在 12月18日 20:11 完成了删除"
+      "doneText": "全按钮遍历小愿望小明 在 12月20日 03:42 完成了删除"
     },
     "diaryFlow": {
       "added": true
@@ -3422,7 +3457,7 @@
       "magnetToast": "已提交到下载器",
       "tasks": 1,
       "testTask": {
-        "id": "10",
+        "id": "12",
         "name": "allbtn-test",
         "status": "downloading"
       }
@@ -3444,9 +3479,9 @@
       "submittedText": "已提交，等待 小红 作答…"
     },
     "activities": {
-      "drawTitle1": "🏠 宅家 抽到一起做一顿饭从买菜开始，不许点外卖☆ 收藏这个再抽一张",
+      "drawTitle1": "🏠 宅家 抽到模仿对方的一天学对方说话和走路，看看谁最像☆ 收藏这个再抽一张",
       "favBtn": "★ 已收藏",
-      "drawTitle2": "🏠 宅家 抽到在家看一部老电影猜拳选片，谁都不许中途看手机☆ 收藏这个再抽一张"
+      "drawTitle2": "🏠 宅家 抽到一起玩一局桌游或卡牌输的人负责洗碗☆ 收藏这个再抽一张"
     },
     "dailyEdit": {
       "edit": true,
@@ -3455,7 +3490,7 @@
     },
     "daily": {
       "dailyForm": false,
-      "dailyText": "2026年12月19日 · 今日一问十年后的某一天，你们希望自己在哪里、在做什么？我的回答去海边看一场日落。修改回答小红 的回答去哪都行，和"
+      "dailyText": "2026年12月20日 · 今日一问你觉得对方最需要被照顾的时候是什么时候？我的回答去海边看一场日落。修改回答小红 的回答去哪都行，和你一起"
     },
     "callPanel": {
       "panelOpen": true,
@@ -3510,7 +3545,7 @@
   "consoleErrors": [],
   "totals": {
     "screens": 33,
-    "clicked": 221,
+    "clicked": 224,
     "disabled": 2,
     "error": 0
   }

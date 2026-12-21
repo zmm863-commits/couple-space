@@ -156,13 +156,19 @@ export default function Chat({ messages, user, partner, online, send, showToast,
         {messages.map((message) => {
           const mine = message.authorId === user.id;
           return (
-            <div key={message.id} className={`chat-row ${mine ? "mine" : ""}`}>
+            <div
+              key={message.id}
+              className={`chat-row ${mine ? "mine" : ""} ${message.pending ? "pending" : ""} ${message.failed ? "failed" : ""}`}
+            >
               <div className={`avatar ${mine ? "mine" : "partner"}`} aria-hidden="true">
                 {(message.authorName || "?").slice(0, 1)}
               </div>
               <div className="chat-bubble-wrap">
                 <div className="chat-meta">
-                  <span>{mine ? "我" : message.authorName}</span>
+                  <span>
+                    {mine ? "我" : message.authorName}
+                    {message.pending ? " · 发送中…" : message.failed ? " · 未送达" : ""}
+                  </span>
                   <span>{formatClock(message.createdAt)}</span>
                 </div>
                 <div className={`chat-bubble ${message.kind}`}>
@@ -181,6 +187,23 @@ export default function Chat({ messages, user, partner, online, send, showToast,
                     <audio controls preload="none" src={mediaUrl(message.attachment)} />
                   )}
                 </div>
+                {message.failed && mine && (
+                  <button
+                    type="button"
+                    className="chat-retry"
+                    onClick={() =>
+                      send({
+                        type: "chat:send",
+                        kind: message.kind,
+                        text: message.text || "",
+                        attachment: message.attachment || undefined,
+                        clientId: message.clientId,
+                      })
+                    }
+                  >
+                    发送失败，点这里重发
+                  </button>
+                )}
               </div>
             </div>
           );

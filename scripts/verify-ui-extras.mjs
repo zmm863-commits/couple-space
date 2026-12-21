@@ -60,6 +60,8 @@ async function clickTab(page, label) {
 }
 
 async function clickSection(page, label) {
+  // 回忆 tab 是按需加载的：等分段导航出现后再点（周期 019 起）
+  await page.waitForSelector(".section-tab", { timeout: 8000 });
   await page.evaluate((text) => {
     [...document.querySelectorAll(".section-tab")].find((el) => el.textContent.includes(text))?.click();
   }, label);
@@ -278,6 +280,7 @@ try {
   await waitText(host, "等 TA 写下答案", 8000);
 
   await clickTab(follower, "游戏");
+  await follower.waitForSelector(".game-card .btn.primary", { timeout: 8000 });
   await clickByText(follower, ".game-card .btn.primary", "回答今天的问题");
   await follower.waitForSelector(".daily-card", { timeout: 8000 });
   await setValue(follower, ".daily-answer-form textarea", "我也很开心！");

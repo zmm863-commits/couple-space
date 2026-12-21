@@ -14,11 +14,11 @@ import puppeteer from "puppeteer-core";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = process.env.REPO || "zmm863-commits/couple-space";
-const TAG = process.env.TAG || "v1.0.0";
+const TAG = process.env.TAG || "v1.1.0";
 const BASE = (process.env.TEST_BASE || "https://couple.ppcat.online").replace(/\/$/, "");
 const SKIP_GITHUB = process.env.SKIP_GITHUB === "1";
 const APK = path.join(ROOT, "dist", "双人小窝-Android-debug.apk");
-const APK_ASSET_NAME = process.env.APK_ASSET || "couple-space-v1.0.0-android.apk";
+const APK_ASSET_NAME = process.env.APK_ASSET || "couple-space-v1.1.0-android.apk";
 const REPORT_PATH = path.join(ROOT, "docs", "发布校验报告.json");
 const CHROME = process.env.CHROME_PATH || "/usr/local/bin/google-chrome";
 const failures = [];

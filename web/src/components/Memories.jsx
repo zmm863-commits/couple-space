@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, mediaUrl } from "../api.js";
 import { isNativeApp, pickNativeImage } from "../photo.js";
 import CameraModal, { canUseLiveCamera } from "../CameraModal.jsx";
-import LoveStudio from "./LoveStudio.jsx";
-import Weekly from "./Weekly.jsx";
+// 同款工坊 / 视频同款 / 周报体积较大：切到对应分段再加载，回忆首屏更快
+const LoveStudio = lazy(() => import("./LoveStudio.jsx"));
+const Weekly = lazy(() => import("./Weekly.jsx"));
 
 const MOODS = ["😊", "😍", "🥰", "😢", "😴", "🤔", "😡", "🥳", "🌧️", "☀️"];
 
@@ -782,16 +783,18 @@ export default function Memories({ refreshTick, user, partner, showToast, chat =
       </div>
 
       {section === "studio" && (
-        <LoveStudio
-          photos={photos}
-          user={user}
-          partner={partner}
-          togetherDays={togetherDays}
-          together={together}
-          onPublished={loadPhotos}
-          showToast={showToast}
-          onOpenAlbum={() => setSection("photos")}
-        />
+        <Suspense fallback={<div className="tab-loading" role="status">加载中…</div>}>
+          <LoveStudio
+            photos={photos}
+            user={user}
+            partner={partner}
+            togetherDays={togetherDays}
+            together={together}
+            onPublished={loadPhotos}
+            showToast={showToast}
+            onOpenAlbum={() => setSection("photos")}
+          />
+        </Suspense>
       )}
 
       {section === "photos" && (
@@ -1371,7 +1374,9 @@ export default function Memories({ refreshTick, user, partner, showToast, chat =
       )}
 
       {section === "weekly" && (
-        <Weekly chat={chat} user={user} partner={partner} showToast={showToast} onClose={() => setSection("photos")} />
+        <Suspense fallback={<div className="tab-loading" role="status">加载中…</div>}>
+          <Weekly chat={chat} user={user} partner={partner} showToast={showToast} onClose={() => setSection("photos")} />
+        </Suspense>
       )}
 
       {section === "tree" && (

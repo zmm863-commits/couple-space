@@ -9508,3 +9508,36 @@ html[data-theme="dark"] .weekly-options {
     print-color-adjust: exact !important;
   }
 }
+
+/* —— 按需加载占位 & 聊天乐观发送状态（周期 019） —— */
+.tab-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 24px;
+}
+
+.chat-row.pending .chat-bubble {
+  opacity: 0.62;
+}
+
+.chat-row.failed .chat-bubble {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.chat-retry {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--danger);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

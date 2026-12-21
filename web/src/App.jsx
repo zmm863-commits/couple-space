@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { api, getToken, setToken, wsUrl } from "./api.js";
 import Login from "./components/Login.jsx";
 import Cinema from "./components/Cinema.jsx";
-import Chat from "./components/Chat.jsx";
-import Games from "./components/Games.jsx";
-import Downloads from "./components/Downloads.jsx";
-import Memories from "./components/Memories.jsx";
 import CallOverlay from "./CallOverlay.jsx";
-import SootheLayer from "./components/Soothe.jsx";
 import { callBus } from "./callBus.js";
 import { Petals } from "./components/Decor.jsx";
 import { getPushStatus, enablePush, disablePush, sendTestPush } from "./push.js";
+
+// 非首屏 tab 与较重浮层按需加载（代码分割）：登录/首屏只加载主壳 + 一起看
+const Chat = lazy(() => import("./components/Chat.jsx"));
+const Games = lazy(() => import("./components/Games.jsx"));
+const Downloads = lazy(() => import("./components/Downloads.jsx"));
+const Memories = lazy(() => import("./components/Memories.jsx"));
+const SootheLayer = lazy(() => import("./components/Soothe.jsx"));
 
 const THEME_KEY = "couple_theme";
 
@@ -126,6 +128,7 @@ export default function App() {
   const [game, setGame] = useState(null);
   const [media, setMedia] = useState({ items: [], loading: true, error: null });
   const [clockOffset, setClockOffset] = useState(0);
+  const [netRtt, setNetRtt] = useState(null);
   const [toast, setToast] = useState("");
   const [mediaTick, setMediaTick] = useState(0);
   const [pushState, setPushState] = useState({ supported: false, subscribed: false, permission: "default", secure: false });
@@ -136,6 +139,7 @@ export default function App() {
   const roomRef = useRef(null);
   const tabRef = useRef("cinema");
   const offsetBestRef = useRef(null);
+  const clockSamplesRef = useRef([]);
   const toastTimer = useRef(null);
 
   const showToast = useCallback((text) => {
@@ -227,14 +231,42 @@ export default function App() {
   const send = useCallback(
     (payload) => {
       const ws = wsRef.current;
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify(payload));
+      if (!(ws && ws.readyState === WebSocket.OPEN)) {
+        showToast("连接已断开，正在重连…");
+        return false;
+      }
+      // 聊天乐观发送：本地立即出现气泡（发送中…），服务端广播回来时用 clientId 对账替换
+      if (payload && payload.type === "chat:send" && user) {
+        const clientId = String(
+          payload.clientId || `c-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        ).slice(0, 48);
+        const optimistic = {
+          id: `pending-${clientId}`,
+          clientId,
+          pending: true,
+          authorId: user.id,
+          authorName: user.name,
+          kind: payload.kind === "image" ? "image" : payload.kind === "audio" ? "audio" : "text",
+          text: typeof payload.text === "string" ? payload.text : "",
+          attachment: payload.attachment || null,
+          createdAt: new Date().toISOString(),
+        };
+        setChat((prev) => [
+          ...prev.filter((m) => !(m.clientId && m.clientId === clientId)),
+          optimistic,
+        ]);
+        setTimeout(() => {
+          setChat((prev) =>
+            prev.map((m) => (m.id === optimistic.id && m.pending ? { ...m, pending: false, failed: true } : m)),
+          );
+        }, 12000);
+        ws.send(JSON.stringify({ ...payload, clientId }));
         return true;
       }
-      showToast("连接已断开，正在重连…");
-      return false;
+      ws.send(JSON.stringify(payload));
+      return true;
     },
-    [showToast],
+    [showToast, user],
   );
 
   const sendCommand = useCallback(
@@ -262,6 +294,9 @@ export default function App() {
     let closed = false;
     let retryTimer = null;
     let pingTimer = null;
+    let retryCount = 0;
+    let burstTimers = [];
+    clockSamplesRef.current = [];
 
     const handleMessage = (msg) => {
       switch (msg.type) {
@@ -276,10 +311,11 @@ export default function App() {
           setGame(msg.game || null);
           setOnline(msg.online || []);
           setBufferStates({});
-          if (typeof msg.serverTimeMs === "number") {
-            const off = msg.serverTimeMs - Date.now();
-            offsetBestRef.current = { rtt: 0, off };
-            setClockOffset(off);
+          if (typeof msg.serverTimeMs === "number" && !clockSamplesRef.current.length) {
+            // 首包只有单向延迟误差，先作临时偏移；sync:pong 的首批样本（min-RTT）到达后替换
+            const provisional = msg.serverTimeMs - Date.now();
+            offsetBestRef.current = { rtt: Infinity, off: provisional };
+            setClockOffset(provisional);
           }
           break;
         case "room:state":
@@ -292,10 +328,23 @@ export default function App() {
         case "danmaku:history":
           setDanmaku(msg.items || []);
           break;
-        case "chat:new":
-          setChat((prev) => [...prev, msg.message]);
+        case "chat:new": {
+          const incoming = msg.message;
+          setChat((prev) => {
+            const idx = incoming?.clientId
+              ? prev.findIndex((m) => m.clientId && m.clientId === incoming.clientId)
+              : -1;
+            if (idx >= 0) {
+              const next = [...prev];
+              next[idx] = incoming;
+              return next;
+            }
+            if (incoming && prev.some((m) => m.id === incoming.id)) return prev;
+            return [...prev, incoming];
+          });
           if (tabRef.current !== "chat") setUnread((n) => n + 1);
           break;
+        }
         case "game:state":
           setGame(msg.state || null);
           break;
@@ -372,13 +421,27 @@ export default function App() {
           showToast(msg.message || msg.code);
           break;
         case "sync:pong": {
+          const t0 = Number(msg.t0);
+          const tServer = Number(msg.tServer);
           const t1 = Date.now();
-          const rtt = t1 - msg.t0;
-          const off = msg.tServer - (msg.t0 + t1) / 2;
-          if (!offsetBestRef.current || rtt <= offsetBestRef.current.rtt) {
-            offsetBestRef.current = { rtt, off };
-          }
-          setClockOffset(offsetBestRef.current.off);
+          if (!Number.isFinite(t0) || !Number.isFinite(tServer)) break;
+          const rtt = Math.max(0, t1 - t0);
+          const off = tServer - (t0 + t1) / 2;
+          if (!Number.isFinite(off) || rtt > 5000) break;
+          // 连续时钟同步（类 Cristian/NTP 思路）：保留 120s 窗口内的最近样本，取 RTT 最小者，
+          // 抵消单向延迟对称性的误差；每 5s 一次，连接建立时连发 3 次快速收敛。
+          const now = Date.now();
+          const samples = clockSamplesRef.current.filter((x) => now - x.at < 120000 && x.rtt < 5000);
+          samples.push({ rtt, off, at: now });
+          if (samples.length > 10) samples.splice(0, samples.length - 10);
+          clockSamplesRef.current = samples;
+          let best = samples[0];
+          for (const x of samples) if (x.rtt <= best.rtt) best = x;
+          const prevBest = offsetBestRef.current;
+          offsetBestRef.current = best;
+          // 迟滞：偏移/延迟变化 <3ms 不触发 App 重渲染
+          if (!prevBest || Math.abs(prevBest.off - best.off) > 3) setClockOffset(best.off);
+          if (!prevBest || Math.abs((prevBest.rtt ?? 0) - best.rtt) >= 3) setNetRtt(Math.round(best.rtt));
           break;
         }
         default:
@@ -395,16 +458,39 @@ export default function App() {
       }
     };
 
+    const burstSync = () => {
+      for (const delay of [0, 250, 600]) burstTimers.push(setTimeout(syncClock, delay));
+    };
+
+    // 指数退避 + 随机抖动（上限 8s）；网络恢复/回到前台时立即重连，不等退避计时
+    const scheduleRetry = () => {
+      if (closed) return;
+      clearTimeout(retryTimer);
+      const base = Math.min(8000, 600 * 1.7 ** retryCount);
+      const delay = Math.round(base + Math.random() * 300);
+      retryCount += 1;
+      retryTimer = setTimeout(connect, delay);
+    };
+
     const connect = () => {
-      const ws = new WebSocket(wsUrl());
+      let ws;
+      try {
+        ws = new WebSocket(wsUrl());
+      } catch {
+        scheduleRetry();
+        return;
+      }
       wsRef.current = ws;
       ws.onopen = () => {
+        if (wsRef.current !== ws) return;
+        retryCount = 0;
         setConnected(true);
-        syncClock();
         clearInterval(pingTimer);
-        pingTimer = setInterval(syncClock, 10000);
+        burstSync();
+        pingTimer = setInterval(syncClock, 5000);
       };
       ws.onmessage = (event) => {
+        if (wsRef.current !== ws) return;
         let msg;
         try {
           msg = JSON.parse(event.data);
@@ -414,24 +500,93 @@ export default function App() {
         handleMessage(msg);
       };
       ws.onclose = () => {
+        if (wsRef.current !== ws) return;
         setConnected(false);
         clearInterval(pingTimer);
-        if (!closed) retryTimer = setTimeout(connect, 1500);
+        scheduleRetry();
       };
-      ws.onerror = () => ws.close();
+      ws.onerror = () => {
+        try {
+          ws.close();
+        } catch {
+          /* 忽略 */
+        }
+      };
     };
+
+    const reconnectNow = () => {
+      if (closed) return;
+      const cur = wsRef.current;
+      if (cur && (cur.readyState === 0 || cur.readyState === 1)) return;
+      clearTimeout(retryTimer);
+      retryCount = 0;
+      connect();
+    };
+    const onOnline = () => reconnectNow();
+    const onVisibility = () => {
+      if (document.visibilityState !== "visible") return;
+      reconnectNow();
+      if (wsRef.current?.readyState === WebSocket.OPEN) {
+        clearInterval(pingTimer);
+        burstSync();
+        pingTimer = setInterval(syncClock, 5000);
+      }
+    };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisibility);
 
     connect();
     return () => {
       closed = true;
       clearTimeout(retryTimer);
       clearInterval(pingTimer);
+      for (const t of burstTimers) clearTimeout(t);
+      burstTimers = [];
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (wsRef.current) {
-        wsRef.current.onclose = null;
-        wsRef.current.close();
+        const ws = wsRef.current;
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onclose = null;
+        ws.onerror = null;
+        wsRef.current = null;
+        try {
+          ws.close();
+        } catch {
+          /* 忽略 */
+        }
       }
     };
   }, [user, showToast]);
+
+  // 登录后空闲时预取懒加载 tab/浮层分块：首次切换几乎即时，同时不拖慢首屏
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    const prefetch = () => {
+      if (cancelled) return;
+      const loads = [
+        import("./components/Chat.jsx"),
+        import("./components/Games.jsx"),
+        import("./components/Downloads.jsx"),
+        import("./components/Memories.jsx"),
+        import("./components/Soothe.jsx"),
+        import("./components/LoveStudio.jsx"),
+        import("./components/VideoStudio.jsx"),
+        import("./components/Weekly.jsx"),
+      ];
+      for (const p of loads) p.catch(() => {});
+    };
+    const idleId = window.requestIdleCallback
+      ? window.requestIdleCallback(prefetch, { timeout: 2500 })
+      : setTimeout(prefetch, 900);
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
+    };
+  }, [user]);
 
   const handleLogin = useCallback(async (data) => {
     setToken(data.token);
@@ -461,6 +616,8 @@ export default function App() {
     setBufferStates({});
     setUnread(0);
     setMemoriesUnread(0);
+    setNetRtt(null);
+    clockSamplesRef.current = [];
     setTab("cinema");
   }, []);
 
@@ -548,6 +705,7 @@ export default function App() {
       </nav>
 
       <main className="main">
+        <Suspense fallback={<div className="tab-loading" role="status">加载中…</div>}>
         {(tab === "cinema" || tab === "music") && (
           <Cinema
             kind={tab === "music" ? "music" : "movie"}
@@ -557,6 +715,7 @@ export default function App() {
             roomState={roomState}
             danmaku={danmaku}
             clockOffset={clockOffset}
+            netRtt={netRtt}
             user={user}
             partner={partner}
             online={online}
@@ -599,6 +758,7 @@ export default function App() {
           />
         )}
         {tab === "downloads" && <Downloads showToast={showToast} />}
+        </Suspense>
       </main>
 
       <CallOverlay
@@ -610,15 +770,17 @@ export default function App() {
         connected={connected}
       />
 
-      <SootheLayer
-        cards={sootheCards}
-        setCards={setSootheCards}
-        user={user}
-        partner={partner}
-        showToast={showToast}
-        open={sootheOpen}
-        onOpenChange={setSootheOpen}
-      />
+      <Suspense fallback={null}>
+        <SootheLayer
+          cards={sootheCards}
+          setCards={setSootheCards}
+          user={user}
+          partner={partner}
+          showToast={showToast}
+          open={sootheOpen}
+          onOpenChange={setSootheOpen}
+        />
+      </Suspense>
 
       {toast && (
         <div className="toast" role="status">

@@ -254,3 +254,10 @@ keytool -genkey -v -keystore couple-release.jks -keyalg RSA -keysize 2048 -valid
 - 构建同前（`npm run build && npx cap sync android` → `JAVA_HOME=/opt/jdk21 … ./gradlew assembleDebug --no-daemon -Dorg.gradle.java.installations.paths=/opt/jdk21`，增量 ~7s）。
 - 真机（XT2551-3 / 192.168.3.7:36969）视频同款实测：视频模板 3 张；心动卡点静态首帧 720×1280；点生成 → 9.7 秒后得到 720×1280 / 1.95MB WEBM（readyState 4）并发布到相册（mediaType video）。脚本 `scripts/verify-android-device.mjs` 已含视频步骤；注意真机页面 origin 是 `http://localhost`，脚本里直接 `fetch` API 必须写绝对地址 `http://192.168.3.6:8088/...`（产品代码 `api()` 自带 base）。
 - 兼容性：Android WebView（Chrome）支持 `captureStream`+`MediaRecorder`（webm/vp9+opus 已验）；iOS Safari 的 MP4 回退未真机验证；旧 WebView 不支持时会提示「这台设备暂不支持视频生成」。生成期间保持应用在前台约 8–10 秒。生成结果视频带 poster 帧（录制后画一帧 JPEG）；作品墙/小窗视频用 `#t=0.1` 显示首帧。
+
+## 周期 019（2026-12-21）：流畅度专项 APK（v1.1.0）
+
+- **当前 APK**：`dist/双人小窝-Android-debug.apk`，**8,570,484 字节**，sha256 `b4809342754f5d6108ddb0af530d078f3fab4531e68dc2f7e12e655ee21e37b5`；Debug 签名；包名 `com.couplespace.app`，application-label「双人小窝」，versionCode 3 / versionName 1.1.0（minSdk 24 / targetSdk 36）。
+- 构建：`cd web && npm run build && npx cap sync android` → `cd android && JAVA_HOME=/opt/jdk21 ANDROID_HOME=/opt/android-sdk LANG=C.UTF-8 LC_ALL=C.UTF-8 ./gradlew assembleDebug --no-daemon`（JDK 17 会因 Capacitor Camera 插件 `jvmToolchain(21)` 失败，必须用 `/opt/jdk21`）。APK 内嵌 `assets/public/LICENSE`（34,523 B）、`assets/public/assets/index-CVzlTHIK.js`（295,039 B，入口）与全部懒加载分块、`index-Dlvd5ncl.css`。
+- 校验：`verify-release.mjs` 本地/线上校验通过；`verify-native-login.mjs`（先 `seed-demo`）通过（服务器地址默认值/非法拦截/保存恢复/HTTPS 登录/AGPL 链接/pageerror 0）。**真机离线**（`adb devices` 仅 `emulator-5576 offline`，且本机无 emulator 可执行文件），本轮未做真机安装复测。
+- 发布：tag `v1.1.0` + Release（`couple-space-v1.1.0-android.apk`、`LICENSE`、`SHA256SUMS.txt`）。
