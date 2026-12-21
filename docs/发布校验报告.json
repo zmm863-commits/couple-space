@@ -2,7 +2,7 @@
   "repo": "zmm863-commits/couple-space",
   "tag": "v1.1.0",
   "base": "https://couple.ppcat.online",
-  "skipGithub": true,
+  "skipGithub": false,
   "checks": {
     "仓库未跟踪 .env": {
       "ok": true,
@@ -101,9 +101,100 @@
     "登录页无 pageerror": {
       "ok": true,
       "detail": ""
+    },
+    "GitHub 仓库公开可访问": {
+      "ok": true,
+      "detail": "private=false"
+    },
+    "GitHub 许可证识别为 AGPL-3.0": {
+      "ok": true,
+      "detail": "AGPL-3.0"
+    },
+    "GitHub 默认分支存在": {
+      "ok": true,
+      "detail": "main"
+    },
+    "repo": {
+      "html_url": "https://github.com/zmm863-commits/couple-space",
+      "description": "双人小窝 · 只属于两个人的私有空间（自托管）：一起看/听、聊天、游戏、相册、同款工坊、哄哄急救站、小窝周报；AGPL-3.0-only 开源。",
+      "license": "AGPL-3.0",
+      "stars": 0,
+      "default_branch": "main"
+    },
+    "Tag v1.1.0 存在": {
+      "ok": true,
+      "detail": "200"
+    },
+    "GitHub Release v1.1.0 存在且已发布": {
+      "ok": true,
+      "detail": "name=双人小窝 v1.1.0 · 流畅度专项"
+    },
+    "release": {
+      "tag": "v1.1.0",
+      "name": "双人小窝 v1.1.0 · 流畅度专项",
+      "html_url": "https://github.com/zmm863-commits/couple-space/releases/tag/v1.1.0",
+      "assets": [
+        "couple-space-v1.1.0-android.apk",
+        "LICENSE",
+        "SHA256SUMS.txt"
+      ],
+      "published_at": "2026-12-21T07:24:38Z"
+    },
+    "Release 含 APK 附件": {
+      "ok": true,
+      "detail": "couple-space-v1.1.0-android.apk,LICENSE,SHA256SUMS.txt"
+    },
+    "Release 含 LICENSE 附件": {
+      "ok": true,
+      "detail": ""
+    },
+    "Release 含 SHA256SUMS.txt": {
+      "ok": true,
+      "detail": ""
+    },
+    "apkAsset": {
+      "name": "couple-space-v1.1.0-android.apk",
+      "size": 8570484,
+      "sha256": "b4809342754f5d6108ddb0af530d078f3fab4531e68dc2f7e12e655ee21e37b5"
+    },
+    "Release APK 与本地 APK 字节一致（大小）": {
+      "ok": true,
+      "detail": "8570484 vs 8570484"
+    },
+    "Release APK 与本地 APK 字节一致（sha256）": {
+      "ok": true,
+      "detail": "b4809342754f5d61"
+    },
+    "Release APK 大小与 API 声明一致": {
+      "ok": true,
+      "detail": "8570484 vs 8570484"
+    },
+    "Release LICENSE 与仓库 LICENSE 一致": {
+      "ok": true,
+      "detail": ""
+    },
+    "SHA256SUMS.txt 含 APK 的 sha256": {
+      "ok": true,
+      "detail": "b4809342754f5d61"
+    },
+    "Release 对应 tag 的 README 可读取": {
+      "ok": true,
+      "detail": ""
+    },
+    "README（tag）含 Release 与仓库链接": {
+      "ok": true,
+      "detail": ""
+    },
+    "仓库 tag 内含 LICENSE": {
+      "ok": true,
+      "detail": ""
+    },
+    "GitHub 仓库网页可公开访问（200）": {
+      "ok": true,
+      "detail": "200"
     }
   },
   "failures": [],
-  "finishedAt": "2026-12-21T01:59:26.877Z",
-  "durationSec": 6
+  "finishedAt": "2026-12-21T08:35:08.888Z",
+  "durationSec": 73
 }

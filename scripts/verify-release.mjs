@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 
@@ -31,6 +31,10 @@ function check(name, ok, detail = "") {
   return ok;
 }
 const sha256 = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
+// 大附件 / raw 下载走 curl（强制 IPv4、自动重定向与重试），避免容器内 IPv6 优先或网络抖动导致的 fetch failed
+const downloadBuf = (url, timeoutMs = 240000) => new Promise((resolve, reject) => {
+  execFile("curl", ["-4", "-sS", "-L", "--retry", "3", "--retry-delay", "2", "-m", String(Math.max(30, Math.round(timeoutMs / 1000))), url], { encoding: "buffer", maxBuffer: 512 * 1024 * 1024 }, (err, stdout) => (err ? reject(err) : resolve(stdout)));
+});
 const gitFiles = () => execFileSync("git", ["-C", ROOT, "ls-files", "-z"], { maxBuffer: 64 * 1024 * 1024 }).toString().split("\0").filter(Boolean);
 const unzipList = () => execFileSync("unzip", ["-Z1", APK], { maxBuffer: 64 * 1024 * 1024 }).toString().split("\n").filter(Boolean);
 const unzipFile = (name) => execFileSync("unzip", ["-p", APK, name], { maxBuffer: 128 * 1024 * 1024 });
@@ -174,8 +178,7 @@ async function checkGithub() {
   check("Release 含 SHA256SUMS.txt", assetNames.includes("SHA256SUMS.txt"));
   const apkAsset = assets.find((a) => a.name === APK_ASSET_NAME) || assets.find((a) => a.name.endsWith(".apk"));
   if (apkAsset) {
-    const dl = await api(apkAsset.browser_download_url, { timeoutMs: 240000 });
-    const buf = Buffer.from(await dl.arrayBuffer());
+    const buf = await downloadBuf(apkAsset.browser_download_url, 600000);
     const localBuf = fs.readFileSync(APK);
     report.checks.apkAsset = { name: apkAsset.name, size: buf.length, sha256: sha256(buf) };
     check("Release APK 与本地 APK 字节一致（大小）", buf.length === localBuf.length, `${buf.length} vs ${localBuf.length}`);
@@ -184,22 +187,22 @@ async function checkGithub() {
   }
   const licAsset = assets.find((a) => a.name === "LICENSE");
   if (licAsset) {
-    const dl = await api(licAsset.browser_download_url, { timeoutMs: 120000 });
-    const buf = Buffer.from(await dl.arrayBuffer());
+    const buf = await downloadBuf(licAsset.browser_download_url, 180000);
     check("Release LICENSE 与仓库 LICENSE 一致", buf.equals(fs.readFileSync(path.join(ROOT, "LICENSE"))));
   }
   const sumsAsset = assets.find((a) => a.name === "SHA256SUMS.txt");
   if (sumsAsset && apkAsset) {
-    const txt = await (await api(sumsAsset.browser_download_url, { timeoutMs: 120000 })).text();
+    const txt = (await downloadBuf(sumsAsset.browser_download_url, 120000)).toString("utf8");
     const localSha = sha256(fs.readFileSync(APK));
     check("SHA256SUMS.txt 含 APK 的 sha256", txt.includes(localSha), localSha.slice(0, 16));
   }
-  const raw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/README.md`, { timeoutMs: 60000 });
-  const readme = raw.ok ? await raw.text() : "";
-  check("Release 对应 tag 的 README 可读取", raw.ok);
+  let readme = "";
+  try { readme = (await downloadBuf(`https://raw.githubusercontent.com/${REPO}/${TAG}/README.md`, 90000)).toString("utf8"); } catch { /* 读取失败按空处理 */ }
+  check("Release 对应 tag 的 README 可读取", readme.length > 0);
   check("README（tag）含 Release 与仓库链接", readme.includes(`https://github.com/${REPO}`) && readme.includes(`https://github.com/${REPO}/releases`));
-  const licenseRaw = await api(`https://raw.githubusercontent.com/${REPO}/${TAG}/LICENSE`, { timeoutMs: 60000 });
-  check("仓库 tag 内含 LICENSE", licenseRaw.ok && /GNU AFFERO GENERAL PUBLIC LICENSE/.test(await licenseRaw.text().catch(() => "")));
+  let tagLicense = "";
+  try { tagLicense = (await downloadBuf(`https://raw.githubusercontent.com/${REPO}/${TAG}/LICENSE`, 90000)).toString("utf8"); } catch { /* 读取失败按空处理 */ }
+  check("仓库 tag 内含 LICENSE", /GNU AFFERO GENERAL PUBLIC LICENSE/.test(tagLicense));
   const pageRes = await api(`https://github.com/${REPO}`);
   check("GitHub 仓库网页可公开访问（200）", pageRes.status === 200, String(pageRes.status));
 }
