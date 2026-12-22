@@ -318,9 +318,9 @@ npm run poc:test
 
 ## 开源许可证（AGPL-3.0-only）
 
-本项目以 **GNU Affero General Public License v3.0 only（SPDX：`AGPL-3.0-only`）** 发布——OSI 认可的开源许可证中 copyleft 最强、约束最严的一种（锁定 3.0 版本，不启用 “or-later”）。完整条款见 [LICENSE](</root/办公/couple-space/LICENSE>)；Web 部署后亦可通过 `/LICENSE` 访问（`web/public/LICENSE`）。
+本项目以 **GNU Affero General Public License v3.0 only（SPDX：`AGPL-3.0-only`）** 发布。完整条款见 [LICENSE](</root/办公/couple-space/LICENSE>)；Web 部署后亦可通过 `/LICENSE` 访问（`web/public/LICENSE`）。
 
-- 修改、复制、分发本项目及其衍生作品，必须以 AGPL-3.0-only 或兼容的更强 copyleft 条款提供完整对应源代码，并保留许可与版权声明。
+- 修改、复制、分发本项目及其衍生作品，须按 AGPL-3.0-only 提供完整对应源代码，并保留许可与版权声明。
 - **网络交互同样触发义务**（AGPL 第 13 条）：修改本程序并通过网络向用户提供服务（包括自托管 Web / API 实例）时，必须向这些用户提供获取对应源代码的显著方式（如页面源码链接）。
 - 不得附加额外法律条款或技术措施限制用户行使 AGPL 授予的权利；衍生作品不得改为闭源或更宽松的许可证。
 - AGPL **允许商业使用**，但商业使用同样必须履行上述开源义务（它不是“禁止商用”的许可证；若要限制商业/云厂商使用，需改用 SSPL、BSL 等非 OSI 开源许可——本项目不采用）。
